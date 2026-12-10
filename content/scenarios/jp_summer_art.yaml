@@ -1,0 +1,1445 @@
+# 垂直スライス用シナリオ（1家庭・1地域・3視点・1つの共通の希望）
+# すべて架空。生成の重みや確率は統計ではなく game_assumption（ゲーム上の仮定）。
+scenario:
+  id: jp_summer_art
+  version: 1
+  title: 夏の美術講座
+  summary: 中学2年のハルは、絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。その希望は、誰に、どう届くだろう。
+  country: JP
+  fictional: true
+  start_month: 6
+  start_day: 1
+  end_day: 90
+  setting: 日本のある地方都市（架空）。バスで30分のとなり町に市民文化センターがある。
+  focus_aspiration: asp_workshop
+  people:
+    - id: p_child
+      role: child
+      name: ハル
+      age: 13
+      description: 中学2年生。放課後はよく地域の学習スペース「ひだまり」に寄る。ノートの端に絵を描くのが好き。
+      weekly_hours: 10
+    - id: p_caregiver
+      role: caregiver
+      name: "{caregiver}"
+      age: 42
+      description: ハルと二人で暮らしている。仕事をしながら家計をやりくりしている。
+      weekly_hours: 4
+    - id: p_supporter
+      role: supporter
+      name: サエキさん
+      age: 34
+      description: 地域の学習スペース「ひだまり」（架空のNPO）のスタッフ。学校や行政の決定権はもたない。できるのは、話を聞くこと、一緒に方法を探すこと、本人の同意を得て関係者とつなぐこと。
+      weekly_hours: 6
+  household:
+    money: 15000
+    members: [p_child, p_caregiver]
+  relationships:
+    - { from: p_child, to: p_caregiver, trust: 2 }
+    - { from: p_caregiver, to: p_child, trust: 3 }
+    - { from: p_child, to: p_supporter, trust: 1 }
+    - { from: p_supporter, to: p_child, trust: 2 }
+    - { from: p_caregiver, to: p_supporter, trust: 1 }
+  facts:
+    asp_workshop: ハルは、夏の美術講座に参加したいと思っている
+    child_likes_drawing: ハルは絵を描くのが好き
+    child_quiet_lately: ハルは最近、少し口数が少ない
+    res_art_workshop: 市民文化センターの夏の美術講座（参加費12,000円・交通費1,200円）
+    res_culture_grant: 市の「こども体験活動応援金」（架空）。申請には保護者の署名が必要
+    res_library_sketch: 図書館の無料スケッチ会（架空）
+  initial_knowledge:
+    - { person: p_supporter, fact: res_library_sketch, source: observation }
+    - { person: p_child, fact: res_art_workshop, source: observation }
+  generation:
+    - key: caregiver_kind
+      person: p_caregiver
+      trait: kind
+      evidence_kind: game_assumption
+      note: 養育者の続柄。統計に基づく割合ではなく、多様な家庭を描くための均等な仮置き。
+      options:
+        - { value: mother, weight: 1 }
+        - { value: father, weight: 1 }
+        - { value: grandmother, weight: 1 }
+    - key: caregiver_shift
+      person: p_caregiver
+      trait: shift
+      evidence_kind: game_assumption
+      note: 勤務形態。夜勤があると、子どもとゆっくり話せる時間が週4→2時間に減るという仮定。
+      options:
+        - { value: day, weight: 2, vars: { person.p_caregiver.weekly_hours: 4 } }
+        - { value: night_some, weight: 1, vars: { person.p_caregiver.weekly_hours: 2 } }
+    - key: caregiver_values
+      person: p_caregiver
+      trait: values
+      evidence_kind: game_assumption
+      note: 養育者の価値観。行動の重みにだけ影響し、善悪の分類ではない。
+      options:
+        - { value: child_choice, weight: 1 }
+        - { value: education_first, weight: 1 }
+        - { value: unsure, weight: 1 }
+    - key: household_money
+      evidence_kind: game_assumption
+      note: 今月、自由に使えるお金。所得統計ではない仮置き。講座（13,200円）が払える／払えない両方の家庭を生むための値。
+      options:
+        - { value: tight, weight: 1, vars: { household.money: 6000 } }
+        - { value: middle, weight: 1, vars: { household.money: 15000 } }
+        - { value: room, weight: 1, vars: { household.money: 30000 } }
+    - key: supporter_workload
+      person: p_supporter
+      trait: workload
+      evidence_kind: game_assumption
+      note: 支援者の業務量。ハルのために使える時間が週6→3時間に減るという仮定。
+      options:
+        - { value: normal, weight: 1, vars: { person.p_supporter.weekly_hours: 6 } }
+        - { value: heavy, weight: 1, vars: { person.p_supporter.weekly_hours: 3 } }
+    - key: child_temperament
+      person: p_child
+      trait: temperament
+      evidence_kind: game_assumption
+      note: 気持ちを言葉にするまでの時間。性格の良し悪しではない。
+      options:
+        - { value: open, weight: 1 }
+        - { value: reserved, weight: 1 }
+    - key: caregiver_knows_supporter
+      evidence_kind: game_assumption
+      note: 養育者と支援者が顔見知りかどうか。
+      options:
+        - { value: "yes", weight: 1, flags: [caregiver_knows_supporter] }
+        - { value: "no", weight: 1 }
+  labels:
+    caregiver:
+      person: p_caregiver
+      trait: kind
+      map: { mother: お母さん, father: お父さん, grandmother: おばあちゃん, default: 家の人 }
+  initial_events:
+    - { event: breakfast, day: 0 }
+    - { event: poster, day: 2 }
+    - { event: hidamari_checkin, day: 3 }
+    - { event: decide_to_tell, day: 5 }
+    - { event: caregiver_overtime, day: 8 }
+    - { event: hidamari_budget, day: 10 }
+    - { event: deadline, day: 29, priority: 10 }
+    - { event: alt_sketch, day: 45 }
+    - { event: workshop, day: 64 }
+    - { event: after_summer, day: 80 }
+    - { event: ending, day: 90, priority: -10 }
+  resources: [res_art_workshop, res_culture_grant, res_library_sketch]
+  source_refs: []
+  review_status: draft
+
+# 繰り返し使う効果（YAML アンカー）
+x-effects:
+  tell_caregiver: &tell_caregiver
+    - op: voice
+      aspiration: asp_workshop
+      by: p_child
+      to: p_caregiver
+      method: spoken
+      content: 夏の美術講座に行きたい。本物の画家に教わって、5日間ずっと描いてみたい。
+      received: true
+    - { op: know, person: p_caregiver, fact: asp_workshop, source: statement, from: p_child }
+    - { op: set_flag, key: voiced }
+    - { op: aspiration, id: asp_workshop, status: formed }
+    - { op: schedule, event: caregiver_response, delay_days: 0 }
+  tell_supporter: &tell_supporter
+    - op: voice
+      aspiration: asp_workshop
+      by: p_child
+      to: p_supporter
+      method: spoken
+      content: 夏の美術講座に行きたい。でも、お金のことを家で言い出せない。
+      received: true
+    - { op: know, person: p_supporter, fact: asp_workshop, source: statement, from: p_child }
+    - { op: set_flag, key: voiced }
+    - { op: aspiration, id: asp_workshop, status: formed }
+    - { op: schedule, event: supporter_response, delay_days: 1 }
+  family_meeting_common: &family_meeting_common
+    - op: voice
+      aspiration: asp_workshop
+      by: p_child
+      to: p_caregiver
+      method: spoken
+      content: （サエキさんと一緒に）夏の美術講座に行きたい。
+      received: true
+    - { op: know, person: p_caregiver, fact: asp_workshop, source: statement, from: p_child }
+    - { op: share, from: p_supporter, to: p_caregiver, fact: res_culture_grant, purpose: 講座費用の相談, consent: granted }
+    - { op: know, person: p_caregiver, fact: res_culture_grant, source: statement, from: p_supporter }
+  start_plan: &start_plan
+    - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人の希望と心配を聞く }
+    - { op: decision, aspiration: asp_workshop, by: p_supporter, outcome: pending, considered: true, feedback: brief, review_path: true }
+    - { op: schedule, event: ask_share_consent, delay_days: 1 }
+    - { op: schedule, event: resource_search, delay_days: 2 }
+
+events:
+  # ---------- 日常 ----------
+  - id: breakfast
+    version: 1
+    fictional: true
+    country: JP
+    title: 朝ごはん
+    actor: child
+    tags: [daily]
+    narrative:
+      child: 6月の朝。台所からみそ汁のにおいがする。{caregiver}は、もう仕事に出る準備をしている。机の上には、きのうの夜に描いた猫の絵が置きっぱなしだ。
+      caregiver: 6月の朝。仕事に出る前の、あわただしい時間。ハルはまだ眠そうだ。
+    choices:
+      - id: show_drawing
+        label: きのう描いた絵を見せる
+        effects:
+          - { op: know, person: p_caregiver, fact: child_likes_drawing, source: observation }
+          - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
+        result: "{caregiver}は「うまいじゃん」と言って、少し笑った。それから急いで靴をはいて出ていった。"
+        observed:
+          caregiver: ハルが猫の絵を見せてくれた。思っていたより、ずっとうまい。
+        npc:
+          weight: 1
+          reason: 日常を分かち合う
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 2, reason: 気持ちを表に出しやすい }
+      - id: hurry
+        label: 急いで学校へ行く
+        result: パンを持って家を出た。絵は机に置いたまま。
+        observed:
+          caregiver: ハルはパンを持って、急いで出ていった。
+        npc: { weight: 1, reason: 朝はいそがしい }
+    review_status: draft
+
+  - id: poster
+    version: 1
+    fictional: true
+    country: JP
+    title: 図書館のポスター
+    actor: child
+    tags: [daily, turning]
+    rights_articles: [31]
+    narrative:
+      child: 放課後、図書館の掲示板に一枚のポスター。「夏の美術講座 — 画家といっしょに5日間、描いてみよう」。場所はとなり町の市民文化センター。参加費12,000円。申込締切は6月30日。胸が少しどきどきした。
+    choices:
+      - id: take_form
+        label: 申込用紙を1枚もらって帰る
+        effects:
+          - { op: aspiration, id: asp_workshop, owner: p_child, text: 夏の美術講座に参加したい, status: formed }
+          - { op: set_flag, key: has_form }
+        result: 用紙を折りたたんで、かばんの奥にしまった。
+        npc: { weight: 1, reason: 興味が行動になる }
+      - id: pass_by
+        label: 気になるけど、そのまま帰る
+        effects:
+          - { op: aspiration, id: asp_workshop, owner: p_child, text: 夏の美術講座に参加したい, status: forming }
+        result: 通り過ぎたあとも、ポスターの絵が頭から離れなかった。
+        npc: { weight: 1, reason: まだ自分ごとにしきれない }
+    review_status: draft
+
+  - id: hidamari_checkin
+    version: 1
+    fictional: true
+    country: JP
+    title: 放課後の「ひだまり」
+    actor: supporter
+    tags: [daily]
+    narrative:
+      supporter: 放課後の学習スペース「ひだまり」。今日は8人の中高生が来ている。ハルは隅の席で、ノートの端に何かを描いている。最近、少し口数が少ない気がする。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+      child: 放課後、「ひだまり」に寄った。宿題をするつもりが、気づくとノートの端に絵を描いていた。
+    choices:
+      - id: check_in
+        label: ハルに「最近どう？」と声をかける
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: door_opened }
+          - { op: trust, from: p_child, to: p_supporter, delta: 1 }
+          - { op: know, person: p_supporter, fact: child_likes_drawing, source: observation }
+          - { op: know, person: p_supporter, fact: child_quiet_lately, source: observation }
+        result: 「……まあまあ」とハルは言った。ノートの絵を見て「いい線だね」と言うと、少しだけ顔を上げた。
+        observed:
+          child: サエキさんが「最近どう？」と声をかけてきた。ノートの絵を「いい線だね」と言ってくれた。
+        npc:
+          weight: 2
+          reason: 気になる様子に声をかける
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 0.4, reason: 業務が多く手が回らない }
+      - id: other_kids
+        label: ほかの子の宿題を見る
+        effects:
+          - { op: know, person: p_supporter, fact: child_quiet_lately, source: observation }
+        result: 数学の質問が3人から続き、気づけば閉館の時間になっていた。
+        observed:
+          child: サエキさんは、ほかの子の数学の質問に答えるのにいそがしそうだった。
+        npc: { weight: 1, reason: 目の前の対応を優先 }
+    review_status: draft
+
+  # ---------- 意見形成・表明 ----------
+  - id: decide_to_tell
+    version: 1
+    fictional: true
+    country: JP
+    title: 話すかどうか
+    actor: child
+    tags: [rights, turning]
+    rights_articles: [12]
+    narrative:
+      child: 講座のことが、ずっと頭にある。締切まで、あと25日。誰かに話してみる？
+    choices:
+      - id: tell_caregiver
+        label: "{caregiver}に話してみる"
+        effects: *tell_caregiver
+        result: 夕ごはんのあと、思い切って講座の話をした。
+        observed:
+          caregiver: 夕ごはんのあと、ハルが「ちょっと話がある」と言ってきた。
+        npc:
+          weight: 1
+          reason: 家族に相談する
+          modifiers:
+            - { when: { op: trust_gte, from: p_child, to: p_caregiver, value: 3 }, factor: 2, reason: 家の人に話しやすい }
+            - { when: { op: trait_is, person: p_child, key: temperament, value: reserved }, factor: 0.6, reason: 言葉にするのに時間がかかる }
+      - id: tell_supporter
+        label: サエキさんに話してみる
+        conditions: [{ op: flag, key: door_opened }]
+        unavailable_text: まだ、そこまで話せる気がしない
+        effects: *tell_supporter
+        result: 「ひだまり」で、サエキさんに「ちょっと相談があるんだけど」と話しかけた。
+        observed:
+          supporter: ハルが「ちょっと相談があるんだけど」と話しかけてきた。
+        npc:
+          weight: 1.5
+          reason: 声をかけてくれた大人に話す
+      - id: stay_silent
+        label: 今はまだ、誰にも話さない
+        tags: [silence]
+        effects:
+          - { op: voice, aspiration: asp_workshop, by: p_child, to: null, method: none, content: "", received: false }
+          - { op: aspiration, id: asp_workshop, status: held }
+          - { op: set_flag, key: silent_once }
+          - { op: schedule, event: caregiver_notice, delay_days: 6 }
+          - { op: schedule, event: supporter_notice, delay_days: 7 }
+          - { op: schedule, event: second_chance, delay_days: 9 }
+        result: 用紙はかばんの奥のまま。言葉にしたら、「だめ」と言われる気がした。
+        npc:
+          weight: 1
+          reason: 今は話さないことを選ぶ
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: reserved }, factor: 1.8, reason: 言葉にするのに時間がかかる }
+    review_status: draft
+
+  - id: caregiver_notice
+    version: 1
+    fictional: true
+    country: JP
+    title: 机の上の用紙
+    actor: caregiver
+    tags: [daily]
+    conditions:
+      - { op: flag, key: has_form }
+      - { op: not_flag, key: voiced }
+    narrative:
+      caregiver: 夜、ハルの机の上に、美術講座の申込用紙が出しっぱなしになっているのに気づいた。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+    choices:
+      - id: ask_form
+        label: 「これ、行きたいの？」と聞いてみる
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - { op: know, person: p_caregiver, fact: asp_workshop, source: inference }
+          - { op: set_flag, key: caregiver_asked }
+        result: 「これ、行きたいの？」。ハルは少しびっくりした顔をした。
+        observed:
+          child: "{caregiver}が、机の上の申込用紙を見て「これ、行きたいの？」と聞いてきた。"
+        npc:
+          weight: 1.5
+          reason: 気づいたことを聞いてみる
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: child_choice }, factor: 2, reason: 子どもの希望を大事にしたい }
+      - id: let_it_be
+        label: 気づかなかったことにする
+        result: ハルから言ってくるまで、待つことにした。
+        npc: { weight: 1, reason: 本人から話すのを待つ }
+    review_status: draft
+
+  - id: supporter_notice
+    version: 1
+    fictional: true
+    country: JP
+    title: スマホの画面
+    actor: supporter
+    tags: [daily]
+    conditions:
+      - { op: not_flag, key: voiced }
+    narrative:
+      supporter: ハルが、スマホでポスターの写真をじっと見ている。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: ask_what
+        label: 「何見てるの？」と聞いてみる
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: door_opened }
+          - { op: trust, from: p_child, to: p_supporter, delta: 1 }
+          - { op: know, person: p_supporter, fact: asp_workshop, source: inference }
+        result: ハルはあわててスマホを伏せた。「……美術の講座」とだけ言った。
+        observed:
+          child: サエキさんに「何見てるの？」と聞かれた。あわててスマホを伏せた。
+        npc:
+          weight: 1
+          reason: 気になる様子に声をかける
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 0.4, reason: 業務が多く手が回らない }
+      - id: leave_alone
+        label: そっとしておく
+        result: 本人のペースもある。今日は声をかけずにおいた。
+        npc: { weight: 1, reason: 本人のペースを尊重 }
+    review_status: draft
+
+  - id: second_chance
+    version: 1
+    fictional: true
+    country: JP
+    title: もう一度、考える
+    actor: child
+    tags: [rights, turning]
+    rights_articles: [12]
+    conditions:
+      - { op: not_flag, key: voiced }
+    narrative:
+      child:
+        - when: { op: flag, key: caregiver_asked }
+          text: "{caregiver}に「これ、行きたいの？」と聞かれてから、ずっと考えている。締切まで、あと16日。"
+        - text: 締切まで、あと16日。ポスターの写真を、もう何回も見ている。
+    choices:
+      - id: tell_caregiver_2
+        label: "{caregiver}に話してみる"
+        effects: *tell_caregiver
+        result: 思い切って、講座の話をした。
+        observed:
+          caregiver: ハルが、講座の話をしてきた。
+        npc:
+          weight: 1
+          reason: 家族に相談する
+          modifiers:
+            - { when: { op: flag, key: caregiver_asked }, factor: 3, reason: 聞いてもらえたので話しやすくなった }
+      - id: tell_supporter_2
+        label: サエキさんに話してみる
+        conditions: [{ op: flag, key: door_opened }]
+        unavailable_text: まだ、そこまで話せる気がしない
+        effects: *tell_supporter
+        result: 「ひだまり」で、サエキさんに講座のことを話した。
+        observed:
+          supporter: ハルが、講座のことを話してくれた。
+        npc: { weight: 1.5, reason: 声をかけてくれた大人に話す }
+      - id: keep_silent
+        label: やっぱり、話さないでおく
+        tags: [silence]
+        effects:
+          - { op: aspiration, id: asp_workshop, status: held }
+          - { op: set_flag, key: silent_final }
+        result: 話さないと決めた。それも、ハルが選んだことだ。
+        npc:
+          weight: 1
+          reason: 今は話さないことを選ぶ
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: reserved }, factor: 1.5, reason: 言葉にするのに時間がかかる }
+    review_status: draft
+
+  # ---------- 受け手の反応（親・養育者） ----------
+  - id: caregiver_response
+    version: 1
+    fictional: true
+    country: JP
+    title: 講座の話を聞いて
+    actor: caregiver
+    once: false
+    tags: [rights, turning]
+    rights_articles: [12, 3]
+    narrative:
+      caregiver:
+        - when:
+            op: all
+            of:
+              - { op: knows_via, person: p_caregiver, fact: asp_workshop, source: hearsay }
+              - { op: not, cond: { op: knows_via, person: p_caregiver, fact: asp_workshop, source: statement } }
+          text: サエキさんから電話があった。ハルが夏の美術講座に行きたがっているらしい。本人からは何も聞いていない。今月使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+        - text: ハルが、夏の美術講座に行きたいと言う。参加費は12,000円、交通費もかかる。今月使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+      child: "{caregiver}は、箸を置いて、こちらを見た。"
+    choices:
+      - id: listen
+        label: 手を止めて、どうして行きたいのか聞く
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: 画家に教わって、5日間じっくり描いてみたい, rewritten: false }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: pending, considered: true, feedback: brief, review_path: true }
+          - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
+          - { op: know, person: p_caregiver, fact: child_likes_drawing, source: statement }
+          - { op: schedule, event: caregiver_money, delay_days: 2 }
+        result: ハルは、画家に教わってみたいこと、5日間ずっと描いていられることを、いつもより早口で話した。「少し考えさせて。方法を一緒に探そう」と伝えた。
+        observed:
+          child: "{caregiver}は最後まで聞いてくれた。「少し考えさせて。方法を一緒に探そう」と言われた。"
+        npc:
+          weight: 1.5
+          reason: 話を聞く
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: child_choice }, factor: 2, reason: 子どもの希望を大事にしたい }
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: education_first }, factor: 0.6, reason: 勉強を優先したい }
+      - id: refuse_cost
+        label: 「お金がかかるのは無理」と答える
+        effects:
+          - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: お金のかかる習い事をしたい, rewritten: false }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: false, reason: 費用, feedback: brief, review_path: false }
+          - { op: trust, from: p_child, to: p_caregiver, delta: -1 }
+          - { op: set_flag, key: caregiver_refused }
+          - { op: schedule, event: retry_ask, delay_days: 3 }
+        result: 「ごめん、今はお金がかかるのは無理」。それ以上は聞かなかった。ハルは「わかった」とだけ言った。
+        observed:
+          child: 「ごめん、今はお金がかかるのは無理」。それで話は終わった。
+        npc:
+          weight: 1
+          reason: 家計を守る
+          modifiers:
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: trait_is, person: p_caregiver, key: shift, value: night_some }, factor: 1.5, reason: 夜勤明けで疲れている }
+      - id: redirect_study
+        label: 「絵もいいけど、夏は塾の講習のほうが」と話す
+        effects:
+          - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: 夏休みに何かに打ち込みたい（→勉強の講習がよい）, rewritten: true }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rewritten, considered: false, feedback: brief, review_path: false }
+          - { op: schedule, event: retry_ask, delay_days: 3 }
+        result: 「夏は大事な時期だから、塾の夏期講習を考えたら？」と提案した。ハルは黙ってうなずいた。
+        observed:
+          child: 「夏は塾の講習のほうがいいんじゃない？」と言われた。話したかったのは、そういうことじゃなかった。
+        npc:
+          weight: 0.6
+          reason: 将来のためを思う
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: education_first }, factor: 3, reason: 勉強を優先したい }
+      - id: promise_weekend
+        label: 「週末にちゃんと話そう」と約束する
+        conditions: [{ op: not_flag, key: weekend_promised }]
+        effects:
+          - { op: set_flag, key: weekend_promised }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: deferred, considered: false, feedback: brief, review_path: true }
+          - { op: schedule, event: weekend_talk, delay_days: 7 }
+        result: 今夜は時間も気力もない。「来週末、ちゃんと話そう」と約束した。
+        observed:
+          child: 「来週末、ちゃんと話そう」と言われた。
+        npc:
+          weight: 0.7
+          reason: 落ち着いて話す時間をつくりたい
+          modifiers:
+            - { when: { op: var_lt, var: person.p_caregiver.hours, value: 1 }, factor: 4, reason: 今週は時間がない }
+    review_status: draft
+
+  - id: weekend_talk
+    version: 1
+    fictional: true
+    country: JP
+    title: 約束の週末
+    actor: caregiver
+    tags: [rights]
+    rights_articles: [12]
+    narrative:
+      caregiver: 約束の週末。今週ゆっくり話せる時間は{hours:p_caregiver}時間。
+      child: 約束の週末になった。
+    choices:
+      - id: talk_listen
+        label: 約束どおり、じっくり話を聞く
+        conditions: [{ op: chance, key: weekend_kept, p: 0.75, evidence_kind: game_assumption, note: 急な仕事が入らない確率の仮置き }]
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: 画家に教わって、5日間じっくり描いてみたい, rewritten: false }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: pending, considered: true, feedback: brief, review_path: true }
+          - { op: schedule, event: caregiver_money, delay_days: 1 }
+        result: 二人でお茶をいれて、講座の話を最後まで聞いた。「方法を一緒に探そう」と伝えた。
+        observed:
+          child: "{caregiver}は約束どおり、最後まで聞いてくれた。"
+        npc: { weight: 2, reason: 約束を守る }
+      - id: talk_refuse
+        label: 話したうえで「やっぱり無理」と伝える
+        conditions: [{ op: chance, key: weekend_kept, p: 0.75, evidence_kind: game_assumption, note: 急な仕事が入らない確率の仮置き }]
+        effects:
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: false, reason: 費用, feedback: brief, review_path: false }
+          - { op: set_flag, key: caregiver_refused }
+          - { op: schedule, event: retry_ask, delay_days: 2 }
+        result: 「やっぱり、今は無理」と伝えた。
+        observed:
+          child: 「やっぱり、今は無理」と言われた。
+        npc:
+          weight: 1
+          reason: 家計を守る
+          modifiers:
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+      - id: swamped
+        label: 急な仕事が入り、話せなかった
+        conditions: [{ op: not, cond: { op: chance, key: weekend_kept, p: 0.75, evidence_kind: game_assumption, note: 急な仕事が入らない確率の仮置き } }]
+        effects:
+          - { op: set_flag, key: promise_dropped }
+          - { op: schedule, event: retry_ask, delay_days: 2 }
+        result: 週末に急な仕事が入った。帰ってきたときには、ハルはもう寝ていた。
+        observed:
+          child: "{caregiver}は急な仕事で出かけていった。約束の話は、できなかった。"
+        npc: { weight: 1, reason: 仕事を断れない }
+    review_status: draft
+
+  - id: retry_ask
+    version: 1
+    fictional: true
+    country: JP
+    title: あきらめる？
+    actor: child
+    tags: [rights, turning]
+    rights_articles: [12]
+    conditions:
+      - { op: not_flag, key: applied }
+      - { op: not_flag, key: missed }
+    narrative:
+      child: 講座のことが、まだ頭から離れない。
+    choices:
+      - id: ask_again
+        label: もう一度、{caregiver}に話してみる
+        conditions: [{ op: not_flag, key: asked_again }]
+        effects:
+          - { op: set_flag, key: asked_again }
+          - { op: voice, aspiration: asp_workshop, by: p_child, to: p_caregiver, method: spoken, content: やっぱり、講座に行きたい。どうしたら行けるか一緒に考えてほしい。, received: true }
+          - { op: schedule, event: caregiver_response, delay_days: 0 }
+        result: もう一度、言ってみた。今度は「一緒に考えてほしい」と付け加えた。
+        observed:
+          caregiver: ハルが、もう一度講座の話をしてきた。「一緒に考えてほしい」と言う。
+        npc:
+          weight: 1
+          reason: あきらめずに伝える
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 2, reason: 気持ちを表に出しやすい }
+      - id: ask_supporter
+        label: サエキさんに相談する
+        conditions: [{ op: flag, key: door_opened }, { op: not, cond: { op: knows, person: p_supporter, fact: asp_workshop } }]
+        unavailable_text: 相談できそうな大人が、ほかに思いつかない
+        effects: *tell_supporter
+        result: 「ひだまり」で、サエキさんに講座のこと、家で言われたことを話した。
+        observed:
+          supporter: ハルが「家ではだめって言われたんだけど」と、講座のことを話してくれた。
+        npc: { weight: 1.5, reason: 別の大人に相談する }
+      - id: give_up
+        label: もういい、とあきらめる
+        tags: [silence]
+        effects:
+          - { op: aspiration, id: asp_workshop, status: held }
+          - { op: set_flag, key: gave_up }
+        result: もういいや、と思うことにした。でも、ポスターの写真は消せなかった。
+        npc: { weight: 1, reason: これ以上言っても変わらないと感じる }
+    review_status: draft
+
+  - id: caregiver_money
+    version: 1
+    fictional: true
+    country: JP
+    title: 家計簿を開く
+    actor: caregiver
+    tags: [turning]
+    rights_articles: [31]
+    conditions:
+      - { op: not_flag, key: missed }
+    narrative:
+      caregiver: 家計簿を開く。今月、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
+    choices:
+      - id: pay
+        label: 家計から出す
+        costs: [{ var: household.money, amount: 13200 }]
+        effects:
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
+          - { op: resource, resource: res_art_workshop, status: applied }
+          - { op: set_flag, key: applied }
+        result: ほかの出費を少しずつ削ることにした。申込書に名前を書いて、ハルにわたした。
+        observed:
+          child: "{caregiver}が申込書に名前を書いてくれた。「楽しんでおいで」。"
+        npc:
+          weight: 2
+          reason: 払えるなら応援したい
+      - id: ask_supporter_cg
+        label: ハルに断ってから、「ひだまり」のサエキさんに使える制度がないか相談する
+        conditions: [{ op: flag, key: caregiver_knows_supporter }]
+        unavailable_text: 相談できそうな相手が思いつかない
+        effects:
+          - { op: share, from: p_caregiver, to: p_supporter, fact: asp_workshop, purpose: 費用の相談, consent: granted }
+          - { op: know, person: p_supporter, fact: asp_workshop, source: hearsay, from: p_caregiver }
+          - { op: set_flag, key: caregiver_involved }
+          - { op: schedule, event: supporter_referral, delay_days: 1 }
+        result: ハルに「サエキさんに相談してもいい？」と聞くと、うなずいた。その夜、「ひだまり」に電話した。
+        observed:
+          child: "{caregiver}が「サエキさんに相談してもいい？」と聞いてきた。うなずいた。"
+        npc:
+          weight: 1.5
+          reason: 使える制度を探す
+          modifiers:
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+      - id: explain_no
+        label: 今回は見送る。理由を正直に話し、ほかの方法を一緒に考える
+        effects:
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 今月の費用, feedback: explained, review_path: true }
+          - { op: set_flag, key: alternative_offered }
+        result: 「今月はどうしても難しい。ごめん。でも、描くことは応援したい」。図書館や学校でできることを一緒に調べよう、と話した。
+        observed:
+          child: "{caregiver}は、お金が足りない理由を正直に話してくれた。くやしいけど、ちゃんと聞いてもらえた気がした。"
+        npc:
+          weight: 1
+          reason: できないことは正直に伝える
+          modifiers:
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+    review_status: draft
+
+  # ---------- 支援者の対応 ----------
+  - id: supporter_response
+    version: 1
+    fictional: true
+    country: JP
+    title: ハルの相談
+    actor: supporter
+    tags: [rights, turning]
+    rights_articles: [12, 16]
+    narrative:
+      supporter:
+        - when: { op: flag, key: caregiver_refused }
+          text: ハルが、夏の美術講座に行きたいと話してくれた。家では「無理」と言われたらしい。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+        - text: ハルが、夏の美術講座に行きたいと話してくれた。費用のことを家で言い出せずにいるらしい。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+      child: サエキさんは、手を止めてこちらを向いた。
+    choices:
+      - id: plan_together
+        label: じっくり聞いて、一緒に方法を探そうと提案する
+        costs: [{ var: person.p_supporter.hours, amount: 2 }]
+        effects: *start_plan
+        result: ハルの話を最後まで聞いた。「費用や行き方、一緒に考えよう」。
+        observed:
+          child: サエキさんは最後まで聞いてくれて、「一緒に考えよう」と言った。
+        npc:
+          weight: 2
+          reason: 本人と一緒に考える
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 0.5, reason: 業務が多く手が回らない }
+      - id: promise_later
+        label: 「いいね、今度調べておくね」と答える
+        effects:
+          - { op: set_flag, key: promise_made }
+          - { op: decision, aspiration: asp_workshop, by: p_supporter, outcome: deferred, considered: false, feedback: brief, review_path: false }
+          - { op: schedule, event: promise_check, delay_days: 7 }
+        result: 「いいね、今度調べておくね」。その日は、ほかの子の対応に追われた。
+        observed:
+          child: 「いいね、今度調べておくね」と言ってくれた。
+        npc:
+          weight: 1
+          reason: 後で対応しようと考える
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 2.5, reason: 業務が多く手が回らない }
+      - id: call_family
+        label: すぐに保護者へ電話して伝える
+        effects:
+          - { op: share, from: p_supporter, to: p_caregiver, fact: asp_workshop, purpose: 早く知らせたほうがよいと判断, consent: not_asked }
+          - { op: know, person: p_caregiver, fact: asp_workshop, source: hearsay, from: p_supporter }
+          - { op: trust, from: p_child, to: p_supporter, delta: -2 }
+          - { op: rights, article: 16, status: at_risk, note: 本人の同意を確認せずに、希望を保護者へ伝えた }
+          - { op: set_flag, key: family_contacted }
+          - { op: schedule, event: caregiver_response, delay_days: 1 }
+        result: 保護者に電話して、講座のことを伝えた。早く動いたほうがいいと思った。
+        observed:
+          child: 次の日、{caregiver}がもう講座のことを知っていた。サエキさんから電話があったらしい。まだ自分で言う準備ができていなかったのに。
+        npc: { weight: 0.4, reason: 早く解決しようとする }
+    review_status: draft
+
+  - id: supporter_referral
+    version: 1
+    fictional: true
+    country: JP
+    title: 保護者からの相談
+    actor: supporter
+    tags: [turning]
+    narrative:
+      supporter: "{caregiver}から電話。ハルが美術講座に行きたいが、費用が厳しいという。ハル本人も相談することを了承しているそうだ。今週、ハルのために使える時間は残り{hours:p_supporter}時間。"
+      caregiver: サエキさんに電話で相談した。
+    choices:
+      - id: plan_with_family
+        label: ハルと保護者と一緒に方法を探す
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人と保護者の希望・心配を聞く }
+          - { op: schedule, event: resource_search, delay_days: 1 }
+        result: 「ハルさんにも話を聞かせてください。使える制度を調べてみます」と答えた。
+        observed:
+          caregiver: サエキさんは「使える制度を調べてみます」と言ってくれた。
+          child: サエキさんが「講座のこと、聞いたよ。一緒に考えよう」と声をかけてきた。
+        npc: { weight: 2, reason: 家庭と一緒に考える }
+      - id: promise_later_ref
+        label: 「調べて、また連絡します」とだけ答える
+        effects:
+          - { op: set_flag, key: promise_made }
+          - { op: schedule, event: promise_check, delay_days: 7 }
+        result: 「調べて、また連絡します」と答えた。
+        observed:
+          caregiver: サエキさんは「調べて、また連絡します」と言った。
+        npc:
+          weight: 1
+          reason: 後で対応しようと考える
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 2.5, reason: 業務が多く手が回らない }
+    review_status: draft
+
+  - id: promise_check
+    version: 1
+    fictional: true
+    country: JP
+    title: 約束から1週間
+    actor: supporter
+    tags: [turning]
+    conditions:
+      - { op: flag, key: promise_made }
+      - { op: not_flag, key: missed }
+    narrative:
+      supporter: ハルに「調べておくね」と言ってから1週間がたった。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: follow_through
+        label: 約束どおり、ハルと話して一緒に調べる
+        costs: [{ var: person.p_supporter.hours, amount: 2 }]
+        effects: *start_plan
+        result: 「この前の講座のこと、ちゃんと話そう」とハルに声をかけた。
+        observed:
+          child: サエキさんが「この前の講座のこと、ちゃんと話そう」と声をかけてくれた。
+        npc: { weight: 1.5, reason: 約束を守る }
+      - id: drop
+        label: いそがしさに追われ、そのままになる
+        effects:
+          - { op: set_flag, key: promise_dropped }
+        result: 面談と書類に追われ、ハルとの約束は後回しになった。
+        observed:
+          child: サエキさんから、その後の話はなかった。
+          caregiver: サエキさんから、その後の連絡はなかった。
+        npc:
+          weight: 1
+          reason: 目の前の対応で手いっぱい
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 3, reason: 業務が多く手が回らない }
+    review_status: draft
+
+  - id: ask_share_consent
+    version: 1
+    fictional: true
+    country: JP
+    title: 家の人に話していい？
+    actor: child
+    tags: [rights, turning]
+    rights_articles: [12, 16]
+    conditions:
+      - { op: not_flag, key: caregiver_involved }
+      - { op: not_flag, key: family_contacted }
+    narrative:
+      child: サエキさんが聞いてきた。「応援金のような制度がないか調べてみる。使うには、おうちの人の協力が必要になると思う。おうちの人に、私から話してもいい？」
+      supporter: 制度を使うには、保護者の協力が要りそうだ。ハルに、保護者へ話してよいかを確認した。
+    choices:
+      - id: consent_yes
+        label: 「うん、話していいよ」
+        effects:
+          - { op: plan, aspiration: asp_workshop, action: consent, consent: granted }
+        result: 少し考えてから、うなずいた。
+        observed:
+          supporter: ハルは少し考えてから、うなずいた。
+        npc:
+          weight: 1
+          reason: 支援者を信頼する
+          modifiers:
+            - { when: { op: trust_gte, from: p_child, to: p_caregiver, value: 2 }, factor: 1.5, reason: 家の人との関係は悪くない }
+      - id: self_tell
+        label: 「自分で話す。でも、一緒にいてほしい」
+        effects:
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 本人が保護者に話す（サエキさん同席） }
+          - { op: set_flag, key: child_self_tell }
+        result: 「自分で言いたい。でも、一緒にいてほしい」と伝えた。
+        observed:
+          supporter: 「自分で言いたい。でも、一緒にいてほしい」とハルは言った。その形で進めることにした。
+        npc:
+          weight: 1
+          reason: 自分の言葉で伝えたい
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 1.5, reason: 気持ちを表に出しやすい }
+      - id: consent_no
+        label: 「まだ言わないで」
+        effects:
+          - { op: plan, aspiration: asp_workshop, action: consent, consent: refused }
+          - { op: set_flag, key: consent_refused }
+        result: 「まだ言わないで」と頼んだ。
+        observed:
+          supporter: 「まだ言わないで」。その気持ちは尊重しようと思った。
+        npc:
+          weight: 0.7
+          reason: まだ家族に知られたくない
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: reserved }, factor: 1.5, reason: 言葉にするのに時間がかかる }
+            - { when: { op: flag, key: caregiver_refused }, factor: 2, reason: 家ではすでに断られている }
+    review_status: draft
+
+  # ---------- 実現支援・資源 ----------
+  - id: resource_search
+    version: 1
+    fictional: true
+    country: JP
+    title: 使える資源を探す
+    actor: supporter
+    tags: [turning]
+    conditions:
+      - { op: not_flag, key: missed }
+    narrative:
+      supporter: ハルの希望に使えそうな制度や機会を探す。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: search
+        label: 市のサイトや他の団体に問い合わせて調べる
+        costs: [{ var: person.p_supporter.hours, amount: 2 }]
+        effects:
+          - { op: know, person: p_supporter, fact: res_culture_grant, source: observation }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する }
+          - { op: schedule, event: grant_check, delay_days: 2 }
+        result: 電話を3本かけて、市の「こども体験活動応援金」（架空）を見つけた。申請には保護者の署名が要る。
+        observed:
+          child: サエキさんが「使えそうな制度があったよ。いま確認してる」と教えてくれた。
+        npc: { weight: 3, reason: 資源を探す }
+      - id: postpone
+        label: 今週は時間がない。来週に回す
+        effects:
+          - { op: schedule, event: resource_search_retry, delay_days: 7 }
+        result: 今週は面談が詰まっている。来週に回すことにした。
+        npc:
+          weight: 0.5
+          reason: 時間を確保できない
+          modifiers:
+            - { when: { op: var_lt, var: person.p_supporter.hours, value: 2 }, factor: 10, reason: 今週の時間が足りない }
+    review_status: draft
+
+  - id: resource_search_retry
+    version: 1
+    fictional: true
+    country: JP
+    title: 先週の続き
+    actor: supporter
+    tags: [turning]
+    conditions:
+      - { op: not_flag, key: missed }
+    narrative:
+      supporter: 先週できなかった、ハルのための制度探し。今週、使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: search_retry
+        label: 時間をつくって調べる
+        costs: [{ var: person.p_supporter.hours, amount: 2 }]
+        effects:
+          - { op: know, person: p_supporter, fact: res_culture_grant, source: observation }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する }
+          - { op: schedule, event: grant_check, delay_days: 2 }
+        result: なんとか時間をつくり、市の「こども体験活動応援金」（架空）を見つけた。
+        observed:
+          child: サエキさんが「遅くなってごめん。使えそうな制度があったよ」と言った。
+        npc: { weight: 3, reason: 資源を探す }
+      - id: suspend_support
+        label: 手が回らず、支援が止まってしまう
+        effects:
+          - { op: plan, aspiration: asp_workshop, action: suspend }
+          - { op: set_flag, key: plan_suspended }
+        result: 今週も時間がとれなかった。ハルへの連絡も、途切れてしまった。
+        observed:
+          child: サエキさんからの連絡が、しばらく来ない。
+        npc:
+          weight: 0.2
+          reason: 人手が足りない
+          modifiers:
+            - { when: { op: var_lt, var: person.p_supporter.hours, value: 2 }, factor: 10, reason: 今週の時間が足りない }
+    review_status: draft
+
+  - id: grant_check
+    version: 1
+    fictional: true
+    country: JP
+    title: 応援金の枠
+    actor: system
+    tags: [turning]
+    narrative:
+      supporter: 市の窓口から、応援金の受付状況について返事が来た。
+    choices:
+      - id: grant_open
+        label: 枠が残っている
+        conditions:
+          - op: chance
+            key: grant_slots
+            p: 0.65
+            evidence_kind: game_assumption
+            note: 架空制度の枠が残っている確率の仮置き。実在制度の充足率ではない。
+        effects:
+          - { op: resource, resource: res_culture_grant, status: open }
+          - { op: set_flag, key: grant_open }
+          - { op: schedule, event: family_meeting, delay_days: 2 }
+          - { op: schedule, event: no_consent_path, delay_days: 1 }
+        observed:
+          supporter: 応援金には、まだ枠が残っていた。
+        npc: { weight: 1, reason: 制度の状況 }
+      - id: grant_full
+        label: 枠が埋まっている
+        effects:
+          - { op: resource, resource: res_culture_grant, status: full }
+          - { op: set_flag, key: grant_full }
+          - { op: schedule, event: family_meeting, delay_days: 2 }
+          - { op: schedule, event: no_consent_path, delay_days: 1 }
+          - { op: schedule, event: gap_report, delay_days: 4 }
+        observed:
+          supporter: 今年度の応援金は、すでに申込が定員に達していた。ハルの選択とは関係なく、ここで道がひとつ閉じた。
+        npc: { weight: 1, reason: 制度の状況 }
+    review_status: draft
+
+  - id: no_consent_path
+    version: 1
+    fictional: true
+    country: JP
+    title: 同意がないまま
+    actor: supporter
+    tags: [rights, turning]
+    rights_articles: [12, 16, 3]
+    conditions:
+      - { op: flag, key: consent_refused }
+      - { op: not_flag, key: family_contacted }
+      - { op: not_flag, key: missed }
+    narrative:
+      supporter: ハルは、まだ家族に話したくないと言っている。応援金の申請には保護者の署名が必要だ。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: sketch_alt
+        label: 無料の図書館スケッチ会（架空）を一緒に調べる
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: alternative_offered }
+          - { op: know, person: p_child, fact: res_library_sketch, source: statement, from: p_supporter }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 費用のかからない機会を探す }
+          - { op: schedule, event: consent_retry, delay_days: 4 }
+        result: 「講座とは違うけど、図書館で無料のスケッチ会もあるよ」。気が向いたら家族に話すことも、いつでも一緒に考えると伝えた。
+        observed:
+          child: サエキさんが、図書館の無料スケッチ会のことを教えてくれた。「話す気持ちになったら、いつでも言って」。
+        npc: { weight: 2, reason: 本人の意思の範囲でできることを探す }
+      - id: wait_ready
+        label: ハルの気持ちが決まるまで待ち、もう一度聞く
+        effects:
+          - { op: schedule, event: consent_retry, delay_days: 4 }
+        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        npc: { weight: 1, reason: 本人のペースを尊重 }
+      - id: override_contact
+        label: 締切が近いので、本人に黙って保護者に連絡する
+        effects:
+          - { op: share, from: p_supporter, to: p_caregiver, fact: asp_workshop, purpose: 締切に間に合わせるため, consent: refused }
+          - { op: know, person: p_caregiver, fact: asp_workshop, source: hearsay, from: p_supporter }
+          - { op: trust, from: p_child, to: p_supporter, delta: -2 }
+          - { op: rights, article: 16, status: at_risk, note: 本人が断ったのに、希望を保護者へ伝えた（安全上の例外にはあたらない） }
+          - { op: set_flag, key: family_contacted }
+          - { op: schedule, event: family_meeting, delay_days: 1 }
+        result: 締切を優先して、保護者に連絡した。
+        observed:
+          child: "{caregiver}から講座のことを聞かれた。サエキさんが話したらしい。「言わないで」って頼んだのに。"
+        npc: { weight: 0.3, reason: 結果を優先する }
+    review_status: draft
+
+  - id: consent_retry
+    version: 1
+    fictional: true
+    country: JP
+    title: やっぱり話す？
+    actor: child
+    tags: [rights]
+    rights_articles: [12]
+    conditions:
+      - { op: flag, key: consent_refused }
+      - { op: not_flag, key: family_contacted }
+      - { op: not_flag, key: missed }
+    narrative:
+      child: サエキさんが「家族に話すこと、気持ちは変わった？ 変わってなくても大丈夫」と聞いてきた。
+      supporter: ハルに、もう一度だけ気持ちを聞いた。
+    choices:
+      - id: retry_yes
+        label: 「やっぱり、話していいよ」
+        effects:
+          - { op: clear_flag, key: consent_refused }
+          - { op: plan, aspiration: asp_workshop, action: consent, consent: granted }
+          - { op: schedule, event: family_meeting, delay_days: 1 }
+        result: 「やっぱり、話していい。一緒にいてくれるなら」。
+        observed:
+          supporter: ハルは「一緒にいてくれるなら」と言った。
+        npc: { weight: 1, reason: 気持ちが固まった }
+      - id: retry_no
+        label: 「やっぱり、やめておく」
+        effects:
+          - { op: aspiration, id: asp_workshop, status: held }
+        result: 「やっぱり、やめておく」。サエキさんは「わかった」とだけ言った。
+        observed:
+          supporter: ハルは「やっぱり、やめておく」と言った。その選択も尊重した。
+        npc: { weight: 1, reason: 今はまだ話したくない }
+    review_status: draft
+
+  - id: family_meeting
+    version: 1
+    fictional: true
+    country: JP
+    title: 三人で話す
+    actor: caregiver
+    tags: [rights, turning]
+    rights_articles: [12, 3, 31]
+    conditions:
+      - op: any
+        of:
+          - { op: not_flag, key: consent_refused }
+          - { op: flag, key: family_contacted }
+      - { op: not_flag, key: missed }
+      - { op: not_flag, key: applied }
+    narrative:
+      caregiver:
+        - when: { op: flag, key: grant_full }
+          text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）は、今年度の枠が埋まっていたそうだ。今月使えるお金は残り{money}円。
+        - text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+      child: サエキさんと{caregiver}と三人で、講座のことを話した。
+      supporter: ハルと保護者と三人で話した。
+    choices:
+      - id: apply_grant
+        label: 申請書に署名する
+        conditions: [{ op: flag, key: grant_open }]
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - *family_meeting_common
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
+          - { op: resource, resource: res_culture_grant, status: applied }
+          - { op: resource, resource: res_art_workshop, status: applied }
+          - { op: plan, aspiration: asp_workshop, action: complete_step, step: 応援金の枠を確認する }
+          - { op: set_flag, key: applied }
+        result: 申請書に署名した。「やりたいって言ってくれて、よかった」とハルに伝えた。
+        observed:
+          child: "{caregiver}が申請書に署名してくれた。サエキさんが「一緒に出しに行こう」と笑った。"
+          supporter: 保護者が申請書に署名した。ハルと一緒に窓口へ出しに行くことにした。
+        npc: { weight: 3, reason: 制度を使って応援する }
+      - id: pay_self
+        label: 家計から出す
+        conditions: [{ op: flag, key: grant_full }]
+        costs: [{ var: household.money, amount: 13200 }]
+        effects:
+          - *family_meeting_common
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
+          - { op: resource, resource: res_art_workshop, status: applied }
+          - { op: set_flag, key: applied }
+        result: 応援金は使えないけれど、なんとか家計から出すことにした。
+        observed:
+          child: "{caregiver}が「なんとかする」と言って、申込書に名前を書いてくれた。"
+          supporter: 保護者が、家計から費用を出すと決めた。
+        npc: { weight: 1.5, reason: 払えるなら応援したい }
+      - id: decline_explained
+        label: 今回は見送る。理由を説明し、次の機会を一緒に探す
+        effects:
+          - *family_meeting_common
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 費用と時期, feedback: explained, review_path: true }
+          - { op: set_flag, key: alternative_offered }
+          - { op: know, person: p_child, fact: res_library_sketch, source: statement, from: p_supporter }
+        result: 今回は難しい理由を、ハルにきちんと説明した。図書館のスケッチ会や、来年の講座を一緒に探そうと話した。
+        observed:
+          child: 今回は行けない理由を、{caregiver}がきちんと説明してくれた。サエキさんが、図書館のスケッチ会のことも教えてくれた。
+          supporter: 今回は見送ることになった。理由は本人にも説明され、別の機会を一緒に探すことにした。
+        npc:
+          weight: 1
+          reason: できないことは正直に伝える
+          modifiers:
+            - { when: { op: flag, key: grant_full }, factor: 3, reason: 制度が使えない }
+      - id: decline_flat
+        label: 「うちでは無理です」と断る
+        effects:
+          - *family_meeting_common
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: false, feedback: brief, review_path: false }
+          - { op: rights, article: 12, status: unmet, note: 理由の説明や本人との話し合いがないまま結論が出た }
+        result: 「うちでは無理です」と、話を切り上げた。
+        observed:
+          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          supporter: 保護者は「うちでは無理です」と話を切り上げた。
+        npc:
+          weight: 0.3
+          reason: 外から口を出されたくない
+          modifiers:
+            - { when: { op: flag, key: family_contacted }, factor: 3, reason: 突然の連絡に身構えた }
+    review_status: draft
+
+  - id: gap_report
+    version: 1
+    fictional: true
+    country: JP
+    title: 枠が足りない
+    actor: supporter
+    tags: [turning]
+    conditions:
+      - { op: flag, key: grant_full }
+    narrative:
+      supporter: 今年の応援金は早々に枠が埋まっていた。同じ理由であきらめた子は、ハルだけではないかもしれない。今週、使える時間は残り{hours:p_supporter}時間。
+    choices:
+      - id: report_gap
+        label: 枠が足りないことを、地域の連絡会で報告する
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: gap_reported }
+        result: 個人が特定されない形で、「申込が早く締め切られ、使えなかった子がいる」と連絡会で報告した。
+        npc: { weight: 1, reason: 仕組みの課題を伝える }
+      - id: record_only
+        label: 今回は記録に残すだけにする
+        result: 記録に残した。次に同じことが起きたら、声を上げようと思う。
+        npc: { weight: 1, reason: いまは手が回らない }
+    review_status: draft
+
+  # ---------- 日常（親・支援者） ----------
+  - id: caregiver_overtime
+    version: 1
+    fictional: true
+    country: JP
+    title: 残業の依頼
+    actor: caregiver
+    tags: [daily]
+    narrative:
+      caregiver: 職場で、今週あと2時間の残業を頼まれた。残業代は3,000円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。今月使えるお金は残り{money}円。
+    choices:
+      - id: accept_overtime
+        label: 引き受ける（家計+3,000円／時間−2）
+        costs: [{ var: person.p_caregiver.hours, amount: 2 }]
+        effects:
+          - { op: add_var, var: household.money, delta: 3000 }
+        result: 残業を引き受けた。帰りは遅くなるが、家計は少し助かる。
+        observed:
+          child: 今週、{caregiver}の帰りが遅い日が続いた。
+        npc:
+          weight: 1
+          reason: 家計を助けたい
+          modifiers:
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+      - id: decline_overtime
+        label: 断る
+        result: 今週は断った。少しでも家にいる時間を残したい。
+        npc: { weight: 1, reason: 家で過ごす時間を守る }
+    review_status: draft
+
+  - id: hidamari_budget
+    version: 1
+    fictional: true
+    country: JP
+    title: ひだまりの運営会議
+    actor: supporter
+    tags: [daily]
+    narrative:
+      supporter: 「ひだまり」の運営会議。夏の活動費が少しだけ余っている。何に使うかを提案できる。
+    choices:
+      - id: art_supplies
+        label: 誰でも使える画材をそろえることを提案する
+        effects:
+          - { op: set_flag, key: art_supplies }
+        result: スケッチブックと色鉛筆を、誰でも使える棚に置くことになった。
+        observed:
+          child: 「ひだまり」の棚に、スケッチブックと色鉛筆が置かれるようになった。
+        npc:
+          weight: 1
+          reason: 子どもの関心に合わせる
+          modifiers:
+            - { when: { op: knows, person: p_supporter, fact: child_likes_drawing }, factor: 2, reason: 絵が好きな子がいると知っている }
+      - id: study_materials
+        label: 学習教材の購入を提案する
+        result: 夏休みの問題集をそろえることになった。
+        npc: { weight: 1, reason: 学習支援を優先 }
+    review_status: draft
+
+  # ---------- 締切・夏 ----------
+  - id: deadline
+    version: 1
+    fictional: true
+    country: JP
+    title: 申込締切
+    actor: system
+    priority: 10
+    tags: [turning]
+    narrative:
+      child:
+        - when: { op: flag, key: applied }
+          text: 6月30日。講座の申込は、もう済んでいる。カレンダーの8月4日に丸をつけた。
+        - when: { op: flag, key: has_form }
+          text: 6月30日。講座の申込締切が過ぎた。かばんの奥の用紙は、出せないままだった。
+        - text: 6月30日。あのポスターの講座の締切日だった。
+      caregiver:
+        - when: { op: all, of: [{ op: knows, person: p_caregiver, fact: asp_workshop }, { op: not_flag, key: applied }] }
+          text: 6月30日。ハルの言っていた講座の締切日だった。
+      supporter:
+        - when: { op: all, of: [{ op: knows, person: p_supporter, fact: asp_workshop }, { op: not_flag, key: applied }] }
+          text: 6月30日。ハルの講座の締切日。申込はできなかった。
+    choices:
+      - id: on_time
+        label: 申込済み
+        conditions: [{ op: flag, key: applied }]
+        npc: { weight: 1, reason: 制度の状況 }
+      - id: missed
+        label: 締切を過ぎた
+        effects:
+          - { op: set_flag, key: missed }
+        npc: { weight: 1, reason: 制度の状況 }
+    review_status: draft
+
+  - id: alt_sketch
+    version: 1
+    fictional: true
+    country: JP
+    title: 図書館のスケッチ会
+    actor: child
+    tags: [daily]
+    rights_articles: [31]
+    conditions:
+      - { op: not_flag, key: applied }
+      - op: any
+        of:
+          - { op: flag, key: alternative_offered }
+          - { op: flag, key: art_supplies }
+    narrative:
+      child:
+        - when: { op: flag, key: alternative_offered }
+          text: 7月半ば。教えてもらった図書館の無料スケッチ会（架空）が、今週末にある。
+        - text: 7月半ば。「ひだまり」の棚に、スケッチブックと色鉛筆が置いてある。
+    choices:
+      - id: go_sketch
+        label: スケッチ会に行ってみる
+        conditions: [{ op: flag, key: alternative_offered }]
+        effects:
+          - { op: set_flag, key: alternative_activity }
+          - { op: resource, resource: res_library_sketch, status: used }
+        result: 年齢もばらばらの10人くらいで、図書館の中庭を描いた。隣のおじいさんが、影の描き方を教えてくれた。
+        observed:
+          caregiver: 週末、ハルは図書館のスケッチ会に出かけていった。
+        npc: { weight: 2, reason: できる形でやってみる }
+      - id: draw_hidamari
+        label: 「ひだまり」の画材で描く
+        conditions: [{ op: flag, key: art_supplies }]
+        effects:
+          - { op: set_flag, key: alternative_activity }
+        result: 放課後、「ひだまり」のスケッチブックに窓の外を描いた。ほかの子がのぞきこんで、「うまっ」と言った。
+        observed:
+          supporter: ハルが「ひだまり」の画材で、窓の外を描いていた。
+        npc: { weight: 1.5, reason: 身近な場所で描く }
+      - id: skip_sketch
+        label: 今回は行かない
+        result: 今回は、やめておいた。
+        npc: { weight: 1, reason: 気が乗らない }
+    review_status: draft
+
+  - id: workshop
+    version: 1
+    fictional: true
+    country: JP
+    title: 夏の美術講座
+    actor: child
+    tags: [daily, turning]
+    rights_articles: [31]
+    conditions:
+      - { op: flag, key: applied }
+    narrative:
+      child: 8月4日。バスで30分、となり町の市民文化センター。教室には、同じくらいの年の子が15人。講師の画家が「今日は、上手に描かなくていいです」と言った。
+      caregiver: 8月4日。今日からハルの美術講座だ。
+      supporter:
+        - when: { op: knows, person: p_supporter, fact: asp_workshop }
+          text: 8月4日。今日からハルの講座が始まるはずだ。
+    choices:
+      - id: draw_landscape
+        label: 窓から見える川を描く
+        effects:
+          - { op: set_flag, key: participated }
+          - { op: aspiration, id: asp_workshop, status: realized }
+          - { op: resource, resource: res_art_workshop, status: used }
+        result: 5日間、川ばかり描いた。最後の日、講師が「水の色を、よく見ていたね」と言った。
+        observed:
+          caregiver: 夕方、帰ってきたハルは、スケッチブックを見せながら、ずっと話していた。
+        npc: { weight: 1, reason: 好きなものを描く }
+      - id: draw_people
+        label: 隣の席の子を描く
+        effects:
+          - { op: set_flag, key: participated }
+          - { op: aspiration, id: asp_workshop, status: realized }
+          - { op: resource, resource: res_art_workshop, status: used }
+        result: 隣の席の子と、お互いの顔を描き合った。最後の日に連絡先を交換した。
+        observed:
+          caregiver: 夕方、帰ってきたハルは「友だちができた」と言った。
+        npc: { weight: 1, reason: 新しい出会い }
+    review_status: draft
+
+  - id: after_summer
+    version: 1
+    fictional: true
+    country: JP
+    title: 夏の終わりに
+    actor: child
+    tags: [turning]
+    rights_articles: [12, 31]
+    narrative:
+      child:
+        - when: { op: flag, key: participated }
+          text: 8月の終わり。講座で描いたスケッチブックをめくる。これから、どうしたい？
+        - when: { op: flag, key: alternative_activity }
+          text: 8月の終わり。講座には行けなかったけれど、この夏もいくつか絵を描いた。これから、どうしたい？
+        - text: 8月の終わり。夏休みも、もうすぐ終わる。描くことについて、いまはどう思う？
+    choices:
+      - id: keep_drawing
+        label: これからも描き続けたい
+        effects:
+          - { op: aspiration, id: asp_workshop, status: continuing }
+        result: また描こう、と思った。どこで、どんなふうにかは、これから考える。
+        npc: { weight: 2, reason: 描くことが好き }
+      - id: change_mind
+        label: 描くのは好き。でも今は、別のことをやってみたい
+        effects:
+          - { op: aspiration, id: asp_workshop, status: changed }
+          - { op: schedule, event: change_response, delay_days: 1 }
+        result: 描くのは好き。でも今は、友だちに誘われたバンドが気になっている。それも、いまの自分の気持ちだ。
+        npc: { weight: 1, reason: 関心が広がる }
+      - id: not_sure
+        label: 今は、まだわからない
+        effects:
+          - { op: aspiration, id: asp_workshop, status: held }
+        result: わからない、でいいことにした。
+        npc: { weight: 1, reason: 決めなくてもよい }
+    review_status: draft
+
+  - id: change_response
+    version: 1
+    fictional: true
+    country: JP
+    title: 気持ちが変わった
+    actor: caregiver
+    tags: [rights]
+    rights_articles: [12]
+    conditions:
+      - { op: knows, person: p_caregiver, fact: asp_workshop }
+    narrative:
+      caregiver: ハルが「絵も好きだけど、今はバンドをやってみたい」と言う。
+      child: "{caregiver}に、バンドのことを話した。"
+    choices:
+      - id: accept_change
+        label: 「そっか。やってみたら」と受け止める
+        effects:
+          - { op: rights, article: 12, status: respected, note: 希望の変更が受け止められた }
+        result: 「そっか。やってみたら」と言った。絵のことは、また描きたくなったら描けばいい。
+        observed:
+          child: "{caregiver}は「そっか。やってみたら」と言った。"
+        npc: { weight: 2, reason: 本人の気持ちを尊重する }
+      - id: push_back
+        label: 「せっかく講座に行ったのに、もったいない」と言う
+        conditions: [{ op: flag, key: participated }]
+        effects:
+          - { op: set_flag, key: change_not_respected }
+        result: 「せっかく講座に行ったのに、もったいない」と言ってしまった。
+        observed:
+          child: 「せっかく講座に行ったのに、もったいない」と言われた。
+        npc:
+          weight: 1
+          reason: 費用をかけた分、続けてほしい
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: education_first }, factor: 2, reason: 続けることに価値を置く }
+    review_status: draft
+
+  - id: ending
+    version: 1
+    fictional: true
+    country: JP
+    title: 夏が終わる
+    actor: system
+    priority: -10
+    tags: []
+    narrative:
+      child: 8月30日。明日から2学期が始まる。
+      caregiver: 8月30日。明日から、ハルの2学期が始まる。
+      supporter: 8月30日。夏休みが終わる。「ひだまり」にも、またいつもの顔ぶれが戻ってくる。
+    choices:
+      - id: close
+        label: 物語を閉じる
+        effects:
+          - { op: end }
+        npc: { weight: 1, reason: 終了 }
+    review_status: draft

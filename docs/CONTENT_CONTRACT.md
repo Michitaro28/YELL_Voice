@@ -1,0 +1,67 @@
+# コンテンツ契約（DSL）
+
+正本は `src/schemas/content.ts`（Zod）。ここは執筆者向けの要約。
+
+## イベント
+
+```yaml
+- id: caregiver_response        # 小文字英数字と _
+  version: 1
+  fictional: true               # 必須（架空であること）
+  country: JP
+  title: 講座の話を聞いて
+  actor: caregiver              # child | caregiver | supporter | system
+  once: false                   # 既定 true。false でも重複予約はされない
+  priority: 0                   # 同日内で大きいほど先
+  sensitivity: none             # moderate/severe は skip_choice 必須
+  rights_articles: [12, 3]      # content/rights にある条文のみ
+  tags: [rights, turning]       # turning は振り返りの「転機」に出る
+  conditions: []                # 発生時に評価。満たさなければ何も起きない
+  narrative:                    # 視点ごとの本文。キーのない視点には見えない
+    caregiver: 文字列 or [{ when: 条件, text: 文字列 }, ...]
+  choices:
+    - id: listen
+      label: 手を止めて、どうして行きたいのか聞く
+      conditions: []            # 満たさないと非表示（unavailable_text があれば理由つきで表示）
+      costs: [{ var: person.p_caregiver.hours, amount: 1 }]   # 足りなければ選べない
+      effects: [...]
+      result: 行動した本人に見える文
+      observed: { child: ほかの視点から観察できること }        # 内面は書かない
+      npc: { weight: 1.5, reason: 話を聞く, modifiers: [{ when: 条件, factor: 2, reason: ... }] }
+  fallback: { text: {...}, effects: [] }   # 選べる選択肢がないとき
+  source_refs: []
+  review_status: draft
+```
+
+差し込み語：`{caregiver}`（labels で定義）、`{money}`、`{hours:人物ID}`、`{name:人物ID}`。
+
+## 条件（op）
+
+`flag` / `not_flag` / `var_gte` / `var_lt` / `trust_gte` / `trust_lt` / `trait_is` / `knows` / `knows_via` / `aspiration_status` / `chance` / `summary`（エンディング用）/ `all` / `any` / `not`
+
+`chance` は `evidence_kind` 必須。`observed` / `research_estimate` は出典台帳の `source_ref` 必須、`game_assumption` は `note` 必須。
+
+変数は `household.money` と `person.<id>.hours|weekly_hours` のみ。
+
+## 効果（op）
+
+| op | 意味 |
+|---|---|
+| set_flag / clear_flag | フラグ |
+| add_var | 数値の増減（負になるとエラー→全体を巻き戻し） |
+| schedule | N日後にイベントを予約 |
+| know | 人物が事実を知る（self / observation / statement / hearsay / inference） |
+| trust | 方向付きの信頼（0〜5） |
+| aspiration | 希望の作成・状態変更（forming / formed / held / changed / withdrawn / realized / continuing） |
+| voice | 表明（相手・方法・原文・受領）。表明しない選択は `to: null, method: none` |
+| interpret | 受け手の解釈（原文と分離。rewritten で書き換えを記録） |
+| decision | 決定（結果・考慮の有無・理由・本人へのフィードバック・再検討経路） |
+| plan | 支援計画（create / add_step / complete_step / suspend / resume / consent） |
+| share | 情報共有（共有元・相手・目的・同意状態・例外理由） |
+| rights | 権利保障の記録（respected / unmet / at_risk） |
+| resource | 資源の状態（known / open / applied / used / full / unavailable） |
+| end | 終了 |
+
+## 検証（`npm run validate`）
+
+型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice、相談先の確認情報、到達不能イベント、fallback エンディングの存在。

@@ -1,0 +1,52 @@
+# すべて架空の資源。実在の制度・施設と混同しないよう名称に（架空）を付ける。
+- id: res_art_workshop
+  name: 市民文化センター 夏の美術講座（架空）
+  fictional: true
+  category: culture
+  description: 画家と5日間、絵を描く講座。
+  eligibility: 中学生
+  cost_yen: 12000
+  distance: となり町・バスで30分（往復の交通費 合計1,200円）
+  capacity: 15人
+  waiting: なし（締切 6月30日）
+  awareness: 図書館の掲示板のポスター
+  continuity: 夏の1回のみ
+  how_to_use: 保護者の署名入り申込書を提出
+  region: 架空の地方都市
+  period: 現代（年代は特定しない）
+  evidence_kind: game_assumption
+  review_status: draft
+- id: res_culture_grant
+  name: こども体験活動応援金（架空）
+  fictional: true
+  category: culture
+  description: 文化・体験活動の参加費を補助する市の制度（架空）。
+  eligibility: 市内在住の小中学生（所得要件は設定していない）
+  cost_yen: 0
+  distance: 市役所の窓口または郵送
+  capacity: 年度ごとの予算枠（先着）
+  waiting: 枠が埋まると次年度まで利用不可
+  awareness: 低い（市のサイトの奥にあり、支援者が調べて見つける想定）
+  continuity: 年1回
+  how_to_use: 保護者が申請書に署名して提出
+  region: 架空の地方都市
+  period: 現代（年代は特定しない）
+  evidence_kind: game_assumption
+  review_status: draft
+- id: res_library_sketch
+  name: 図書館の無料スケッチ会（架空）
+  fictional: true
+  category: culture
+  description: 図書館の中庭で月1回開かれる、誰でも参加できるスケッチ会（架空）。
+  eligibility: 誰でも
+  cost_yen: 0
+  distance: 徒歩圏
+  capacity: 自由参加
+  waiting: なし
+  awareness: 支援者は知っている
+  continuity: 毎月
+  how_to_use: 当日参加
+  region: 架空の地方都市
+  period: 現代（年代は特定しない）
+  evidence_kind: game_assumption
+  review_status: draft

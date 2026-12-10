@@ -1,0 +1,163 @@
+# 複合エピローグのテーマ。複数が同時に該当しうる。正解発表や人格評価にしない（設計書 §13）。
+- id: unspoken
+  title: 言えなかった言葉
+  order: 10
+  when: { op: summary, key: expressed, value: false }
+  text:
+    child: 講座のことは、結局だれにも話さなかった。話さないと決めたのは自分だ。それでも、ポスターの写真はまだスマホに残っている。
+    caregiver: ハルが何かを描くのが好きなことは知っていた。この夏、ハルが何を望んでいたのかは、知らないままだった。
+    supporter: ハルの口数が少ないことには気づいていた。その奥にあったものは、まだ聞けていない。
+  reflection: 話さないことも、本人の選択として尊重される。同時に、「話してもいい」と思える関係や機会が周りにあったかを考えてみよう。
+  review_status: draft
+- id: unheard
+  title: 届かなかった声
+  order: 20
+  when:
+    op: all
+    of:
+      - { op: summary, key: expressed, value: true }
+      - op: any
+        of:
+          - { op: summary, key: received, value: false }
+          - { op: summary, key: dismissed, value: true }
+  text:
+    child: 勇気を出して話した。でも、返ってきたのは「無理」の一言だった。
+    caregiver: あのとき「無理」と答えた。家計を思えば当然だと思っていた。ハルがどんな気持ちで話したのかは、まだ聞けていない。
+    supporter: ハルの声が家でどう受け止められたのか、詳しくは知らない。
+  reflection: 「だめ」という結論そのものより、理由の説明や、別の方法を一緒に探す過程がなかったことが、声を届かなくしていないだろうか。
+  review_status: draft
+- id: someone_decided
+  title: 誰かが決めた夢
+  order: 30
+  when: { op: summary, key: rewritten, value: true }
+  text:
+    child: 話したかったのは絵のことだった。でも、いつのまにか塾の話になっていた。
+    caregiver: ハルのためを思って、塾の講習をすすめた。ハルはうなずいていた。
+    supporter: ハルの夏の過ごし方は、家で決まったらしい。
+  reflection: 大人が「本人のため」に希望を言い換えるとき、本人の言葉は記録に残っているだろうか。原文と解釈を分けて考えてみよう。
+  review_status: draft
+- id: decided_elsewhere
+  title: 知らないところで
+  order: 40
+  when: { op: summary, key: consent_bypassed, value: true }
+  text:
+    child: 自分の話が、自分の知らないうちに家に伝わっていた。結果がどうであれ、それは自分で決めたかった。
+    caregiver: サエキさんからの電話で、ハルの希望を知った。本人から聞きたかった気もする。
+    supporter: 早く動くことが本人のためだと思った。でも、ハルの信頼は少し遠のいた。
+  reflection: 希望が実現したかどうかと、本人が決める過程に参加できたかどうかは、別のことだ。情報を共有するとき、本人の同意はどう扱われるべきだろう。
+  review_status: draft
+- id: promised
+  title: 約束された未来
+  order: 50
+  when: { op: summary, key: promise_dropped, value: true }
+  text:
+    child: 「ちゃんと話そう」「調べておくね」。その言葉を、しばらく待っていた。
+    caregiver: この夏、ハルに向けられた約束のひとつが、行動にならないまま過ぎた。守れなかったのは、意地悪ではなく、余裕がなかったからかもしれない。
+    supporter: この夏、ハルに向けられた約束のひとつが、行動にならないまま過ぎた。ハルはもう、その話をしてこない。
+  reflection: 約束だけが残り、行動が続かないとき、本人には何が伝わるだろう。忙しさの中で、約束を守れる仕組みはあるだろうか。
+  review_status: draft
+- id: interrupted
+  title: 途切れた支援
+  order: 60
+  when: { op: summary, key: plan_suspended, value: true }
+  text:
+    child: サエキさんとの話は、途中で止まってしまった。
+    caregiver: ハルが誰かに相談していたことを、知っていただろうか。
+    supporter: 支援計画は作った。でも、人手が足りず、続けられなかった。
+  reflection: 支援が途切れたのは、誰か一人のせいではない。支援する側の時間や人員も、子どもの権利を支える環境の一部だ。
+  review_status: draft
+- id: heard_but
+  title: 聞いてもらえたけれど
+  order: 70
+  when:
+    op: all
+    of:
+      - { op: summary, key: considered, value: true }
+      - { op: summary, key: explained, value: true }
+      - { op: summary, key: realized, value: false }
+  text:
+    child: 講座には行けなかった。でも、ちゃんと聞いてもらえた。理由もわかった。くやしいけど、それは少し違う。
+    caregiver: 行かせてあげられなかった。その理由を、ごまかさずにハルに話した。
+    supporter: 希望は実現しなかった。それでも、ハルの声は考慮され、理由は本人に返された。
+  reflection: 希望が叶わなくても、十分に考慮され、理由が説明され、次の道が一緒に探されることには意味がある。何がそれを可能にしただろう。
+  review_status: draft
+- id: together
+  title: 一緒に探した道
+  order: 80
+  when:
+    op: all
+    of:
+      - { op: summary, key: plan_created, value: true }
+      - { op: summary, key: realized, value: true }
+      - { op: summary, key: consent_bypassed, value: false }
+  text:
+    child: 一人では見つけられなかった道を、サエキさんと{caregiver}と一緒に見つけた。
+    caregiver: 制度があることを、サエキさんに教わるまで知らなかった。
+    supporter: ハルの希望から始まり、ハルの同意のもとで、家族と制度をつないだ。
+  reflection: 本人の希望、本人の同意、そして資源。どれか一つが欠けても、この道はなかったかもしれない。
+  review_status: draft
+- id: small_dream
+  title: 小さな夢の実現
+  order: 90
+  when: { op: summary, key: realized, value: true }
+  text:
+    child: 5日間、描き続けた。スケッチブックが一冊、まるごと埋まった。
+    caregiver: 講座から帰ってきたハルは、よくしゃべった。
+    supporter: ハルの夏の話を、いつか聞いてみたい。
+  reflection: 大きな夢でなくてもいい。やってみたいことが一度実現する経験は、次の「やってみたい」を言いやすくするかもしれない。
+  review_status: draft
+- id: chosen_future
+  title: 選べる未来
+  order: 95
+  when: { op: summary, key: voice_respected, value: true }
+  text:
+    child: 自分の声が、ちゃんと誰かに届いて、考えてもらえた。
+    caregiver: ハルの話を聞いて、一緒に考えて、結論とその理由を伝えた。
+    supporter: ハルの声が、届き、考慮され、本人に返る流れを支えられた。
+  reflection: 意見の尊重は、希望を必ず叶えることではない。聞かれ、考慮され、結果や理由が本人に返ること。それが、選べる未来の土台になる。
+  review_status: draft
+- id: alternative
+  title: 別の形で描く
+  order: 97
+  when:
+    op: all
+    of:
+      - { op: summary, key: alternative_found, value: true }
+      - { op: summary, key: realized, value: false }
+  text:
+    child: 講座には行けなかった。でも、この夏、描くことはやめなかった。
+    caregiver: ハルは、図書館や「ひだまり」で、また絵を描いていたようだ。
+    supporter: 費用のかからない機会が、地域に一つでもあってよかった。
+  reflection: 職業化や大きな機会だけが「実現」ではない。趣味として続けられる場所は、地域にどれくらいあるだろう。
+  review_status: draft
+- id: changed
+  title: 夢が変わっても
+  order: 100
+  when: { op: summary, key: aspiration_changed, value: true }
+  text:
+    child: 描くのは好き。でも今は、別のことをやってみたい。それも、いまの自分の気持ちだ。
+    caregiver: ハルの「やりたいこと」は、この夏のあいだにも変わった。
+    supporter: 希望は変わるものだ。変わったことも含めて、本人の声として受け止めたい。
+  reflection: 希望が変わることは失敗ではない。変わった希望も尊重されたか、「もったいない」と押し戻されなかったかを振り返ろう。
+  review_status: draft
+- id: next_children
+  title: 次の子どもたちへ
+  order: 110
+  when: { op: summary, key: gap_reported, value: true }
+  text:
+    child: 自分のことが、ほかの子のための話し合いにつながったらしい。
+    caregiver: 制度の枠が足りないことは、うちだけの問題ではなかったのかもしれない。
+    supporter: 個人が特定されない形で、枠の不足を地域の連絡会に伝えた。来年、何かが変わるかもしれない。
+  reflection: 一人の経験から見えた障壁を、仕組みの課題として伝えること。環境は、少しずつ変えられる。
+  review_status: draft
+- id: still_on_the_way
+  title: まだ途中
+  order: 200
+  fallback: true
+  when: { op: flag, key: never_set_placeholder }
+  text:
+    child: この夏の話は、まだ途中だ。
+    caregiver: ハルの物語は、まだ続いていく。
+    supporter: 物語は、まだ途中だ。
+  reflection: どの人生も、ここで終わりではない。
+  review_status: draft

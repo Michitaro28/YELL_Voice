@@ -1,0 +1,30 @@
+# 子どもの権利条約（児童の権利に関する条約）から、このスライスで扱う条文。
+# 見出しと説明は暫定の要約であり、公式訳（外務省訳等）・公的解説との照合が未了。照合後に source_refs を付けて approved にする。
+- article: 2
+  title: 差別の禁止
+  plain: どんな子どもも、本人や家族の状況などによって差別されない。
+  general_principle: true
+  review_status: draft
+- article: 3
+  title: 子どもの最善の利益
+  plain: 子どもに関わることを決めるときは、その子にとって最もよいことを第一に考える。
+  general_principle: true
+  review_status: draft
+- article: 6
+  title: 生命・生存・発達
+  plain: 子どもが生きること、育つことが守られる。
+  general_principle: true
+  review_status: draft
+- article: 12
+  title: 意見の尊重
+  plain: 子どもは自分に関わることについて自由に意見を表すことができ、その意見は年齢や成熟度に応じて考慮される。
+  general_principle: true
+  review_status: draft
+- article: 16
+  title: プライバシーの保護
+  plain: 子どものプライバシーや通信、名誉はみだりに干渉されない。
+  review_status: draft
+- article: 31
+  title: 休み、遊び、文化・芸術活動
+  plain: 子どもは休んだり遊んだりし、文化や芸術の活動に参加することができる。
+  review_status: draft

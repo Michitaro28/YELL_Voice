@@ -1,0 +1,4 @@
+# 出典台帳（設計書 §12）。現時点で検証済みの統計・制度データは収録していない。
+# 候補は docs/DATA_RESEARCH_PLAN.md を参照。review_status: verified の出典だけを
+# evidence_kind: observed / research_estimate の値の根拠として参照できる（ビルド時に検証）。
+[]

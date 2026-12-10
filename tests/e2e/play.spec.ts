@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function playToEnd(page: Page, role: string) {
+  await page.goto('/play/');
+  await page.getByLabel(role).check();
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  for (let i = 0; i < 60; i++) {
+    if (await page.getByRole('heading', { name: 'この夏の終わりに' }).isVisible()) return;
+    const scene = page.locator('section[aria-labelledby="scene-h"]');
+    await expect(scene).toBeVisible();
+    await scene.getByRole('button').and(page.locator(':enabled')).first().click();
+  }
+  throw new Error('did not reach the ending');
+}
+
+test('トップから相談先へいつでも行ける', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'すべての子どもに、選べる未来を。' })).toBeVisible();
+  await page.getByRole('link', { name: '相談先のページ' }).first().click();
+  await expect(page.getByText('110番（警察）')).toBeVisible();
+  await expect(page.getByText('第12条 意見の尊重')).toBeVisible();
+});
+
+for (const role of ['子ども', '親・養育者', '支援者']) {
+  test(`${role}の視点で最後まで遊び、別視点・振り返り・相談先を開ける`, async ({ page }) => {
+    const external: string[] = [];
+    page.on('request', (r) => {
+      if (!r.url().startsWith('http://localhost:4173')) external.push(r.url());
+    });
+    await playToEnd(page, role);
+    await expect(page.getByText('声のゆくえ（過程）')).toBeVisible();
+    await expect(page.getByText('希望のゆくえ（結果）')).toBeVisible();
+    await page.getByRole('tab', { name: '別の視点で見る' }).click();
+    await expect(page.getByText('同じ出来事を、別の立場から見た記録です')).toBeVisible();
+    await page.getByRole('tab', { name: '振り返り' }).click();
+    await expect(page.getByRole('heading', { name: '誰が、何を知っていたか' })).toBeVisible();
+    await page.getByRole('tab', { name: 'もしも' }).click();
+    await page.getByRole('button', { name: '支援者の視点でやり直す' }).click();
+    await expect(page.locator('section[aria-labelledby="scene-h"]')).toBeVisible();
+    await page.getByRole('link', { name: /相談先/ }).first().click();
+    await expect(page.getByText('110番（警察）')).toBeVisible();
+    expect(external).toEqual([]); // 外部への通信なし
+  });
+}
+
+test('キーボードだけで選択できる', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'キーボード操作はPCで確認');
+  await page.goto('/play/');
+  await page.getByRole('button', { name: 'この視点ではじめる' }).focus();
+  await page.keyboard.press('Enter');
+  const heading = page.locator('#scene-h');
+  await expect(heading).toBeFocused();
+  const first = await heading.textContent();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(heading).not.toHaveText(first ?? '');
+});
+
+test('保存して再開できる', async ({ page }) => {
+  await page.goto('/play/');
+  await page.getByLabel(/このブラウザに自動で保存する/).check();
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  const scene = page.locator('section[aria-labelledby="scene-h"]');
+  await scene.getByRole('button').and(page.locator(':enabled')).first().click();
+  const title = await page.locator('#scene-h').textContent();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: '中断する' }).click();
+  await page.getByRole('button', { name: 'つづきから' }).first().click();
+  await expect(page.locator('#scene-h')).toHaveText(title ?? '');
+});

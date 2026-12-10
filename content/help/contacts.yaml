@@ -1,0 +1,51 @@
+# 現実の相談先。review_status: verified のものだけをゲーム内に表示する（設計書 §14）。
+# 以下は確認作業のための候補。対象年齢・受付時間・料金・守秘の範囲・URL を公式情報で確認し、
+# checked_at / checked_by を記入して verified にするまで表示されない。
+- id: cand_childline
+  name: チャイルドライン（候補・未確認）
+  operator: 確認中
+  url: null
+  phone: null
+  target_age: 確認中
+  region: 全国（確認中）
+  hours: 確認中
+  fee: 確認中
+  how_to_use: 確認中
+  confidentiality: 確認中
+  emergency_note: 確認中
+  topics: [listen]
+  checked_at: null
+  checked_by: null
+  review_status: unverified
+- id: cand_sos_dial
+  name: 24時間子供SOSダイヤル（候補・未確認）
+  operator: 確認中
+  url: null
+  phone: null
+  target_age: 確認中
+  region: 全国（確認中）
+  hours: 確認中
+  fee: 確認中
+  how_to_use: 確認中
+  confidentiality: 確認中
+  emergency_note: 確認中
+  topics: [listen, find]
+  checked_at: null
+  checked_by: null
+  review_status: unverified
+- id: cand_jinken110
+  name: 子どもの人権110番（候補・未確認）
+  operator: 確認中
+  url: null
+  phone: null
+  target_age: 確認中
+  region: 全国（確認中）
+  hours: 確認中
+  fee: 確認中
+  how_to_use: 確認中
+  confidentiality: 確認中
+  emergency_note: 確認中
+  topics: [rights, find]
+  checked_at: null
+  checked_by: null
+  review_status: unverified
