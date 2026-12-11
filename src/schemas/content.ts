@@ -219,7 +219,17 @@ export const PLACES = [
   'calendar',
   'classroom',
   'festival',
+  'stage',
+  'assembly',
+  'field',
+  'plaza',
 ] as const;
+/** 屋外（riverside）の景色。作品の舞台に合わせる（表示専用）。 */
+export const SCENERIES = ['river', 'harbor', 'fjord', 'city_park', 'highland', 'town'] as const;
+/** 作品の希望の種類。ポスターや舞台の小道具に使う（表示専用）。 */
+export const MOTIFS = ['art', 'language', 'football', 'theatre', 'music', 'science', 'voice'] as const;
+/** 季節の見た目（屋外の雪・落ち葉・花びら・雨季）。物語の期間に合わせる（表示専用）。 */
+export const LOOKS = ['summer', 'blossom', 'autumn', 'snow', 'rainy'] as const;
 /** 場面に描く脇役（ゲーム世界の人物データではない、絵の上だけの人物）。 */
 export const EXTRAS = ['friend', 'kids', 'teacher', 'coworker'] as const;
 export const StageSchema = z
@@ -228,7 +238,7 @@ export const StageSchema = z
     time: z.enum(['morning', 'day', 'evening', 'night']).default('day'),
     /** 場面に描く人物。ここに描かれるのは、その場にいて誰からも見える人だけ。 */
     cast: z.array(Id).default([]),
-    /** 脇役（友だちのミオ、ほかの子、先生、同僚）。絵の上だけの人物。 */
+    /** 脇役（友だち、ほかの子、先生、同僚）。絵の上だけの人物。 */
     extras: z.array(z.enum(EXTRAS)).default([]),
   })
   .strict();
@@ -360,11 +370,16 @@ export const WorkInfoSchema = z
     place_labels: z.partialRecord(z.enum(PLACES), z.string()).default({}),
     /** 雨の日がある月（場面の絵の天気。表示専用）。 */
     rainy_months: z.array(z.number().int().min(1).max(12)).default([]),
+    /** 屋外（riverside）の景色。 */
+    scenery: z.enum(SCENERIES).default('river'),
+    /** 希望の種類（ポスター・舞台の小道具）。 */
+    motif: z.enum(MOTIFS).default('art'),
+    /** 季節の見た目。snow のときは、雨の月の天気が雪になる。 */
+    look: z.enum(LOOKS).default('summer'),
     /** 子どもの友だち（いれば、最後の場面にいる）。flag が立っているときだけ。 */
     friend: z.object({ flag: Id, name: z.string() }).strict().optional(),
   })
   .strict();
-export type WorkInfo = z.infer<typeof WorkInfoSchema>;
 
 export const ScenarioSchema = z
   .object({

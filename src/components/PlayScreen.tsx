@@ -14,6 +14,7 @@ import { HopePlant, HoursPips, LetterIcon, MoneyCoins, SummerCalendar, TrustDots
 import { downloadText } from './download';
 import { ResultFrame, speakerOf } from './ResultFrame';
 import { useFlash } from './Motion';
+import { WorkActivity, hasActivity } from '@/visual/WorkActivity';
 import { Story } from './Story';
 
 const ROLE_BORDER = { child: 'border-child', caregiver: 'border-caregiver', supporter: 'border-supporter' } as const;
@@ -53,9 +54,8 @@ export function PlayScreen() {
     const frame = h.closest('section');
     if (frame && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: 'start' });
   }, [current?.seq, aw?.event, aw?.day]);
-  // 文章が出そろってから選択肢を出す
-  const paraCount = aw ? aw.text.split('\n\n').length : 0;
-  const choiceDelay = 0.5 + paraCount * 0.35;
+  const activity = !!aw && hasActivity(state.scenarioId, aw.event);
+  const sceneStyle = sensitive || ev?.forced ? 'quiet' : activity ? 'activity' : (ev?.stage?.cast.length ?? 0) > 1 ? 'dialogue' : 'journal';
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -108,8 +108,8 @@ export function PlayScreen() {
         ) : null}
 
         {!current && aw && ev && (
-          <section aria-labelledby="scene-h" className="fade-up overflow-hidden rounded-xl border-2 border-ink bg-white" key={`${aw.event}-${aw.day}`}>
-            {ev.stage && !sensitive && <SceneStage content={CONTENT} state={state} info={{ stage: ev.stage, day: aw.day }} viewer={state.role} />}
+          <section aria-labelledby="scene-h" data-scene={sceneStyle} className="story-scene overflow-hidden rounded-xl border-2 border-ink bg-white" key={`${aw.event}-${aw.day}`}>
+            {activity && !sensitive ? <WorkActivity work={state.scenarioId} /> : ev.stage && !sensitive && <SceneStage content={CONTENT} state={state} info={{ stage: ev.stage, day: aw.day }} viewer={state.role} />}
             <div className="p-5">
               <p className="text-xs tracking-widest text-muted">{dayToDate(CONTENT, aw.day)}</p>
               <h2 id="scene-h" ref={headingRef} tabIndex={-1} className="font-serif text-2xl font-bold">
@@ -141,11 +141,11 @@ export function PlayScreen() {
                     </p>
                   )}
                   <div className="mt-3 text-[1.05rem]">
-                    <Story text={aw.text} stagger baseDelay={0.3} bubbles />
+                    <Story text={aw.text} bubbles />
                   </div>
                   {aw.forced ? (
-                    <div className="para-in mt-5 rounded-lg border-2 border-dashed border-stone-400 bg-stone-50 p-4" style={{ animationDelay: `${choiceDelay}s` }}>
-                      <p className="text-sm text-muted">これは、あなたが選んだことではありません。ほかの道はなく、受けとめるしかありません。</p>
+                    <div className="mt-5 rounded-lg border-2 border-dashed border-stone-400 bg-stone-50 p-4">
+                      <p className="text-sm text-muted">この出来事は自分では選べません。このあと、周りにどんな支えがあるかを見ていきましょう。</p>
                       <button
                         className="mt-3 w-full rounded-lg border-2 border-ink bg-white px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md"
                         onClick={() => pick(aw.choices[0]!.id)}
@@ -155,8 +155,8 @@ export function PlayScreen() {
                     </div>
                   ) : (
                     <ul className="mt-5 space-y-2">
-                      {aw.choices.map((c, i) => (
-                        <li key={c.id} className="para-in" style={{ animationDelay: `${choiceDelay + i * 0.12}s` }}>
+                      {aw.choices.map((c) => (
+                        <li key={c.id}>
                           {c.available ? (
                             <button
                               className="w-full rounded-lg border-2 border-ink px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md"

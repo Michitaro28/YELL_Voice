@@ -23,6 +23,10 @@ export const PLACE_LABEL: Record<Place, string> = {
   calendar: '壁のカレンダー',
   classroom: '学校の教室',
   festival: 'お祭り',
+  stage: '舞台',
+  assembly: '議場',
+  field: 'グラウンド',
+  plaza: '広場',
 };
 
 /** 作品ごとの呼び名があればそれを使う。 */
@@ -45,6 +49,10 @@ const SLOTS: Record<Place, number[]> = {
   calendar: [],
   classroom: [104, 200, 280],
   festival: [110, 150, 70],
+  stage: [160, 120, 200],
+  assembly: [128, 196, 96],
+  field: [120, 180, 90],
+  plaza: [130, 170, 90],
 };
 
 /** 脇役の立ち位置。主要人物と重ならない位置。 */
@@ -62,10 +70,22 @@ const EXTRA_SLOTS: Record<Place, number[]> = {
   calendar: [],
   classroom: [150, 248, 40],
   festival: [180, 40, 290],
+  stage: [60, 260, 230],
+  assembly: [60, 260, 240],
+  field: [230, 60],
+  plaza: [190, 50, 280],
 };
 
 const EXTRA_LOOK: Record<StageDef['extras'][number], Look> = { friend: 'friend', kids: 'kid', teacher: 'teacher', coworker: 'coworker' };
-const EXTRA_LABEL: Record<StageDef['extras'][number], string> = { friend: '友だちのミオ', kids: 'ほかの子', teacher: '先生', coworker: '同僚' };
+const EXTRA_LABEL: Record<StageDef['extras'][number], string> = { friend: '友だち', kids: 'ほかの子', teacher: '先生', coworker: '同僚' };
+
+function extraLabel(content: CompiledContent, e: StageDef['extras'][number]): string {
+  const friend = content.scenario.work.friend;
+  return e === 'friend' && friend ? `友だちの${friend.name}` : EXTRA_LABEL[e];
+}
+
+/** 外の場面。夜の暗さは景色の空で表すので、上から暗くしない。 */
+const OUTDOOR = new Set<Place>(['riverside', 'field', 'plaza', 'stage', 'festival']);
 
 export type StageInfo = { stage: StageDef; day: number };
 
@@ -74,9 +94,10 @@ export function monthDate(content: CompiledContent, day: number) {
   return { month: d.getUTCMonth() + 1, date: d.getUTCDate() };
 }
 
-/** 6月（梅雨）は雨の日が多く、7月からは晴れる。日付から決まる（毎回同じ）。 */
-export function weatherOf(month: number, date: number, rainyMonths: readonly number[] = [6]): Weather {
-  return rainyMonths.includes(month) && date % 4 !== 0 ? 'rain' : 'clear';
+/** 作品の雨の月（日本は6月の梅雨）は雨の日が多い。雪の季節の作品では雪になる。日付から決まる（毎回同じ）。 */
+export function weatherOf(month: number, date: number, rainyMonths: readonly number[] = [6], snowy = false): Weather {
+  if (!rainyMonths.includes(month) || date % 4 === 0) return 'clear';
+  return snowy ? 'snow' : 'rain';
 }
 
 /** その人物がその場で知りえた声だけを返す（自分が出した声と、自分に届いた声）。 */
@@ -145,14 +166,14 @@ export function SceneStage({
 }) {
   const { stage, day } = info;
   const { month, date } = monthDate(content, day);
-  const weather = weatherOf(month, date, content.scenario.work.rainy_months);
+  const weather = weatherOf(month, date, content.scenario.work.rainy_months, content.scenario.work.look === 'snow');
   const slots = SLOTS[stage.place];
   const cast = stage.cast.filter((id) => state.people[id]).slice(0, slots.length);
   const posOf = new Map(cast.map((id, i) => [id, slots[i]!]));
   const me = state.playerId;
   const extras = stage.extras.slice(0, EXTRA_SLOTS[stage.place].length);
-  const names = [...cast.map((id) => renderText(state.people[id]!.name, state, content)), ...extras.map((e) => EXTRA_LABEL[e])];
-  const label = `${placeLabel(content, stage.place)}${weather === 'rain' && stage.place !== 'calendar' ? '（雨）' : ''}。${
+  const names = [...cast.map((id) => renderText(state.people[id]!.name, state, content)), ...extras.map((e) => extraLabel(content, e))];
+  const label = `${placeLabel(content, stage.place)}${weather !== 'clear' && stage.place !== 'calendar' ? (weather === 'snow' ? '（雪）' : '（雨）') : ''}。${
     names.length > 0 ? `いる人：${names.join('、')}` : ''
   }`;
 
@@ -170,10 +191,16 @@ export function SceneStage({
         weather={weather}
         month={month}
         date={date}
-        sign={content.scenario.work.words['place']}
-        subject={content.scenario.work.words['subject']}
+        work={{
+          sign: content.scenario.work.words['place'],
+          subject: content.scenario.work.words['subject'],
+          label: placeLabel(content, stage.place),
+          scenery: content.scenario.work.scenery,
+          motif: content.scenario.work.motif,
+          look: content.scenario.work.look,
+        }}
       />
-      {stage.time === 'night' && stage.place !== 'riverside' && <rect x={0} y={0} width={W} height={H} fill="#1f2748" opacity={0.18} pointerEvents="none" />}
+      {stage.time === 'night' && !OUTDOOR.has(stage.place) && <rect x={0} y={0} width={W} height={H} fill="#1f2748" opacity={0.18} pointerEvents="none" />}
       {extras.map((e, i) => {
         const x = EXTRA_SLOTS[stage.place][i]!;
         return (

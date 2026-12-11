@@ -7,7 +7,7 @@ import { Reveal } from './Motion';
 const STEPS = [
   { n: 1, title: '国と立場が決まる', text: '世界のたねで、国と物語と立場が決まる。子ども・養育者・支援者のだれかとして生きる。', art: <ThreeFaces /> },
   { n: 2, title: '出来事に向きあう', text: '自分で選べることも、選べないこともある。前提も人それぞれ。', art: <Choices /> },
-  { n: 3, title: '声のゆくえを見る', text: '気持ちは届いた？ 考えてもらえた？ 季節の終わりにふりかえる。', art: <VoicePath /> },
+  { n: 3, title: '声のゆくえを見る', text: 'だれが話を聞いた？ 決めた理由は本人に返ってきた？ 自分が見た場面でふり返ろう。', art: <VoicePath /> },
 ];
 
 export function HowToPlay() {
@@ -16,6 +16,7 @@ export function HowToPlay() {
       <h2 id="how-h" className="text-center font-serif text-2xl font-bold">
         あそびかた
       </h2>
+      <p className="mx-auto mt-3 max-w-2xl leading-relaxed">「自分で言いたい。でも、一緒にいてほしい」。そんなとき、どんな手助けができるだろう。子どもの言葉を聞き、本人が望む形で思いを伝えたり、決めごとに加わったりできるよう支えることを、子どもアドボカシーといいます。</p>
       <ol className="mt-5 grid gap-4 sm:grid-cols-3">
         {STEPS.map((s, i) => (
           <Reveal as="li" key={s.n} delay={i * 0.15} className="relative rounded-2xl border-2 border-line bg-white p-4 text-center">

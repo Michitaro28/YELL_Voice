@@ -43,6 +43,7 @@ for (const role of ['子ども', '親・養育者', '支援者']) {
     await expect(page.getByText('同じ出来事を、別の立場から見た記録です')).toBeVisible();
     await page.getByRole('tab', { name: '振り返り' }).click();
     await expect(page.getByRole('heading', { name: '誰が、何を知っていたか' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '自分が見た場面から、子どもの権利を考える' })).toBeVisible();
     await page.getByRole('tab', { name: 'もしも' }).click();
     await page.getByRole('button', { name: '支援者の視点でやり直す' }).click();
     await beginSummer(page);
@@ -116,7 +117,7 @@ test('はじめる前に前提を見せ、選べない出来事は一つのボ�
     if (await scene.getByText('選べない出来事').first().isVisible()) break;
     await scene.getByRole('button').and(page.locator(':enabled')).first().click();
   }
-  await expect(scene.getByText('これは、あなたが選んだことではありません')).toBeVisible();
+  await expect(scene.getByText('この出来事は自分では選べません')).toBeVisible();
   await expect(scene.getByRole('button')).toHaveCount(1);
 });
 
@@ -128,4 +129,47 @@ test('作品を選んで、その国の物語としてはじまる', async ({ pa
   await expect(page.getByRole('heading', { name: 'この学期の前提' })).toBeVisible();
   await expect(page.getByText('生まれた国はケニアです。')).toBeAttached();
   await expect(page.getByText('ワンジル（14歳）')).toBeVisible();
+});
+
+test('場面を読んでから参加する権利を開いて読める', async ({ page }) => {
+  await page.goto('/play/');
+  await page.getByRole('combobox').selectOption('jp_summer_art');
+  await page.getByRole('textbox').first().fill('rights');
+  await page.getByRole('radio', { name: '子ども', exact: true }).check();
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  await beginSummer(page);
+  const scene = page.locator('section[aria-labelledby="scene-h"]');
+  const note = scene.getByText('この場面から子どもの権利を考える', { exact: true });
+  for (let i = 0; i < 35 && !(await note.isVisible()); i++) {
+    await scene.locator('button:enabled:visible').first().click();
+  }
+  const article = scene.getByText(/第31条/);
+  await expect(article).toBeHidden();
+  await note.click();
+  await expect(article).toBeVisible();
+  await expect(scene.getByRole('link', { name: /条約の全文/ })).toHaveAttribute('href', 'https://www.mofa.go.jp/mofaj/gaiko/jido/zenbun.html');
+});
+
+test('表紙でパスの行き先を試してから、物語を始められる', async ({ page }) => {
+  await page.goto('/play/');
+  await page.getByRole('combobox').selectOption('no_football_club');
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  await page.getByText('パスの練習で遊ぶ').click();
+  await page.getByRole('button', { name: '右へパス' }).click();
+  await expect(page.getByRole('img', { name: 'パスの練習・右へパス' })).toBeVisible();
+  await beginSummer(page);
+  await expect(page.locator('#scene-h')).toBeVisible();
+});
+
+test('エンディングから別の作品に移り、同じ視点で新しい物語を始める', async ({ page }) => {
+  await playToEnd(page, '子ども');
+  const shelf = page.locator('section').filter({ has: page.getByRole('heading', { name: '次は、どの物語へ？' }) });
+  const works = shelf.getByRole('button').filter({ has: page.locator('strong') });
+  await expect(works).toHaveCount(6);
+  const title = await works.first().locator('strong').innerText();
+  await works.first().click();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  await expect(page.getByText('はじまる前に・子どもの視点')).toBeVisible();
+  await beginSummer(page);
+  await expect(page.locator('#scene-h')).toBeVisible();
 });

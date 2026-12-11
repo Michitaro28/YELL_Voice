@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Role } from '@/schemas/content';
-import { CONTENT } from '@/content';
+import { RightsMoment, rightsMoment } from './RightsMoment';
+import { randomSeed } from '@/engine/rng';
+import { CONTENT, WORKS } from '@/content';
 import { buildEpilogue, buildReflection } from '@/engine/endings';
 import { projectFor, ROLE_LABEL } from '@/engine/projection';
 import { computeSummary, type Summary } from '@/engine/summary';
@@ -28,6 +30,9 @@ export function Ending() {
   const state = useGame((s) => s.state)!;
   const previous = useGame((s) => s.previous);
   const whatIf = useGame((s) => s.whatIf);
+  const start = useGame((s) => s.start);
+  const saveMode = useGame((s) => s.saveMode);
+  const startError = useGame((s) => s.startError);
   const quit = useGame((s) => s.quit);
   const notice = useGame((s) => s.notice);
   const clearNotice = useGame((s) => s.clearNotice);
@@ -37,7 +42,7 @@ export function Ending() {
   const epi = buildEpilogue(CONTENT, state, state.role);
   const summary = computeSummary(state, CONTENT.scenario.focus_aspiration, deciderOf(CONTENT));
   const focus = state.aspirations.find((a) => a.id === CONTENT.scenario.focus_aspiration);
-  // 最後の場面: 夏の終わりの川べり。ハルの希望を知っていた人が、そばに並ぶ（エンディングでは全体を明かす）。
+  // 最後の場面（作品の ending_stage）。子どもの希望を知っていた人が、そばに並ぶ（エンディングでは全体を明かす）。
   const knewHope = Object.values(state.people)
     .filter((p) => p.role !== 'child' && state.knowledge.some((k) => k.person === p.id && k.fact === CONTENT.scenario.focus_aspiration))
     .map((p) => p.id);
@@ -48,13 +53,17 @@ export function Ending() {
     time: CONTENT.scenario.work.ending_stage.time,
     // あなた自身も、かならずその場にいる
     cast: [...new Set([child, ...knewHope, state.playerId])],
-    // 夏のあいだに仲よくなった友だちのミオも、そばにいる
+    // 仲よくなった友だち（作品の friend）も、そばにいる
     extras: friend && state.flags.includes(friend.flag) ? (['friend'] as const).slice() : [],
   };
   const myView = projectFor(CONTENT, state, state.role);
   const name = childName(CONTENT, state);
   const season = seasonOf(CONTENT);
-  // 最後の場面（夏の終わり）の本文。あなたの視点で見た、この夏の結び。
+  // 最後の場面の本文。あなたの視点で見た、この季節の結び。
+  const moments = myView.log.flatMap((entry) => {
+    const moment = rightsMoment(entry, state.role);
+    return moment ? [{ entry, moment }] : [];
+  });
   const finalText = myView.log.findLast((e) => e.event === 'ending')?.text;
   const ref = buildReflection(CONTENT, state);
   // 現実の統計・実践のカード（この夏に起きたことに関係するものだけ）
@@ -174,6 +183,13 @@ export function Ending() {
         {tab === 'reflection' && (
           <div className="space-y-6">
             <section>
+              <h2 className="font-serif text-xl font-bold">自分が見た場面から、子どもの権利を考える</h2>
+              {moments.length === 0 && <p className="mt-2 text-sm">子どもが話したくなったとき、身近にどんな相手がいたらよいでしょう。下の「転機」から、その人が声をかけられそうな場面を探してみてください。</p>}
+              {moments.map(({ entry, moment }) => (
+                <RightsMoment key={entry.seq} moment={moment} label={entry.date + '　' + moment.title} excerpt={entry.text} />
+              ))}
+            </section>
+            <section>
               <h2 className="font-bold">転機</h2>
               <ol className="mt-2 space-y-2 border-l-4 border-line pl-4 text-sm">
                 {ref.turningPoints.map((t, i) => (
@@ -246,6 +262,24 @@ export function Ending() {
           前回のタイムラインとの比べ方は「もしも」タブで見られます。
         </p>
       )}
+
+      <section className="rounded-2xl border border-line bg-white p-5">
+        <h2 className="font-serif text-xl font-bold">次は、どの物語へ？</h2>
+        <p className="mt-1 text-sm">同じ世界を別の人として体験するには「もしも」へ。別の国を選ぶと、新しいたねで物語が始まります。</p>
+        <button className="my-3 rounded-full border border-ink px-4 py-2 text-sm font-bold" onClick={() => {
+          setTab('whatif');
+          document.getElementById('tab-whatif')?.focus();
+        }}>「もしも」で視点を選ぶ</button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {WORKS.filter((w) => w.scenario.id !== state.scenarioId).map(({ scenario }) => (
+            <button key={scenario.id} className="rounded-xl border border-line bg-paper px-4 py-3 text-left hover:border-ink" onClick={() => start(randomSeed(), state.role, saveMode, scenario.id)}>
+              <span className="block text-xs text-muted">{scenario.work.country_name}・{ROLE_LABEL[state.role]}の視点</span>
+              <strong>{scenario.title}</strong>
+            </button>
+          ))}
+        </div>
+        {startError && <p role="alert">{startError}</p>}
+      </section>
 
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-ink bg-white p-5">
         <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden="true">
@@ -335,7 +369,7 @@ const COMPARE_ROWS: [keyof Summary, string][] = [
   ['consent_bypassed', '本人の同意なく共有された'],
   ['plan_created', '支援計画ができた'],
   ['resource_shortage', '資源が足りなかった'],
-  ['realized', '講座に参加した'],
+  ['realized', '希望が実現した'],
   ['voice_respected', '声が尊重された（過程）'],
 ];
 

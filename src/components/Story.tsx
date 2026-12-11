@@ -12,24 +12,19 @@ const QUOTE = /^「[^「」]*」$/;
  */
 export function Story({
   text,
-  stagger = false,
-  baseDelay = 0,
   bubbles = false,
   speaker = null,
 }: {
   text: string;
-  stagger?: boolean;
-  baseDelay?: number;
   bubbles?: boolean;
   speaker?: Speaker;
 }) {
-  const anim = (i: number) => (stagger ? { className: 'para-in', style: { animationDelay: `${baseDelay + i * 0.35}s` } } : {});
   return (
     <div className="prose-story">
       {text.split('\n\n').map((p, i) => {
         if (p.startsWith('▶ ')) {
           return (
-            <p key={i} {...anim(i)} className={`font-bold text-accent ${stagger ? 'para-in' : ''}`}>
+            <p key={i} className="font-bold text-accent">
               <span className="sr-only">あなたの選択：</span>
               {p}
             </p>
@@ -37,7 +32,7 @@ export function Story({
         }
         if (bubbles && QUOTE.test(p)) {
           return (
-            <div key={i} {...anim(i)} className={`flex items-end gap-2 ${stagger ? 'para-in' : ''}`}>
+            <div key={i} className="flex items-end gap-2">
               {speaker && <Face look={speaker.look} />}
               <div className="min-w-0">
                 {speaker && (
@@ -57,7 +52,7 @@ export function Story({
           );
         }
         return (
-          <p key={i} {...anim(i)}>
+          <p key={i}>
             {p}
           </p>
         );

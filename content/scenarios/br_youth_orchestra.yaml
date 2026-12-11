@@ -5,11 +5,14 @@ scenario:
   id: br_youth_orchestra
   version: 1
   title: バスに乗って、バイオリンへ
-  summary: 13歳のラファエラは、地域の音楽教室でバイオリンを習いはじめた。夏休みに、街の中心のユースオーケストラの集中講座がある。でも、毎日バスを2本乗りつがなければならない。
+  summary: 13歳のラファエラは、地域の音楽教室でバイオリンを習いはじめた。7月の冬休みに、街の中心のユースオーケストラの集中講座がある。でも、毎日バスを2本乗りつがなければならない。
   country: BR
   work:
     country_name: ブラジル
-    season: 夏
+    season: 冬
+    scenery: city_park
+    motif: music
+    look: blossom
     tagline: バイオリンを習いはじめた13歳。街の中心のオーケストラ講座に通いたい。
     currency:
       unit: R$
@@ -31,8 +34,8 @@ scenario:
         desc: 子どもの話を聞き、地域とつなぐ。時間と権限には限りがある。
     deadline_label: 講座の申込締切
     words:
-      hope: ユースオーケストラの夏の集中講座
-      want: ユースオーケストラの夏の集中講座に行きたい
+      hope: ユースオーケストラの冬休みの集中講座
+      want: ユースオーケストラの冬休みの集中講座に行きたい
       place: カーザ・アベルタ
       subject: バイオリン
       grant: 子どもの文化活動交通費サポート（架空）
@@ -41,7 +44,7 @@ scenario:
       deadline_name: 講座の申込締切
       new_hope: ダンス
       redirect: 学校の補習
-      season: 夏
+      season: 冬
     realized_line: 集中講座への参加は実現した。
     alternative_line: 講座には行かなかったが、別の形で演奏する機会を見つけた。
     not_realized_line: 集中講座への参加は実現しなかった。
@@ -50,6 +53,8 @@ scenario:
       place: riverside
       time: evening
     place_labels:
+      plaza: 地域の広場
+      stage: オーケストラのホール
       child_room: ラファエラの部屋
       hidamari: コミュニティセンター「カーザ・アベルタ」
       hidamari_office: 「カーザ・アベルタ」の事務室
@@ -57,18 +62,15 @@ scenario:
       studio: オーケストラの練習ホール
       riverside: 川ぞいの公園
       festival: 広場のコンサート
-    rainy_months:
-      - 12
-      - 1
-      - 2
+    rainy_months: []
     friend:
       flag: friend_close
       name: ベアトリス
   fictional: true
-  start_month: 12
+  start_month: 6
   start_day: 1
   end_day: 90
-  setting: ブラジルの大きな都市の郊外（架空）。街の中心までは、バスを2本乗りついで1時間半。12月から2月が夏休み。
+  setting: ブラジルの大きな都市の郊外（架空）。街の中心までは、バスを2本乗りついで1時間半。南半球なので6月から8月が冬で、7月に冬休みがある。冬は雨が少なく、イペーの木が花を咲かせる。
   focus_aspiration: asp_hope
   people:
     - id: p_child
@@ -111,10 +113,10 @@ scenario:
       to: p_supporter
       trust: 1
   facts:
-    asp_hope: ラファエラは、ユースオーケストラの夏の集中講座に行きたいと思っている
+    asp_hope: ラファエラは、ユースオーケストラの冬休みの集中講座に行きたいと思っている
     child_likes: ラファエラはバイオリンが好き
     child_quiet: ラファエラは最近、少し口数が少ない
-    res_hope: ユースオーケストラの夏の集中講座（参加無料・バス代と弦代でR$380）
+    res_hope: ユースオーケストラの冬休みの集中講座（参加無料・バス代と弦代でR$380）
     res_grant: 子どもの文化活動交通費サポート（架空）。申請には保護者の署名が必要
     res_alt: 広場の無料コンサート・ワークショップ（架空）
   initial_knowledge:
@@ -175,9 +177,9 @@ scenario:
           label: 迷っている
           weight: 1
     - key: household_money
-      title: この夏に使えるお金
+      title: この冬に使えるお金
       evidence_kind: game_assumption
-      note: この夏に家計から自由に使えるお金。所得統計ではない仮置き。ユースオーケストラの夏の集中講座（R$380）が払える／払えない両方の家庭を生むための値。
+      note: この冬に家計から自由に使えるお金。所得統計ではない仮置き。ユースオーケストラの冬休みの集中講座（R$380）が払える／払えない両方の家庭を生むための値。
       options:
         - value: tight
           label: R$250
@@ -273,7 +275,7 @@ scenario:
         value: tight
       text:
         child: 家のお金に余裕がないことは、なんとなくわかっている。
-        caregiver: この夏、家計から自由に使えるお金はR$250ほど。急な出費があれば、それで終わり。
+        caregiver: この冬、家計から自由に使えるお金はR$250ほど。急な出費があれば、それで終わり。
     - id: pr_money_middle
       icon: money
       when:
@@ -281,7 +283,7 @@ scenario:
         value: middle
       text:
         child: 家のお金のことは、よくわからない。聞いたこともない。
-        caregiver: この夏、家計から自由に使えるお金はR$600ほど。大きな出費があれば、ほとんど残らない。
+        caregiver: この冬、家計から自由に使えるお金はR$600ほど。大きな出費があれば、ほとんど残らない。
     - id: pr_money_room
       icon: money
       when:
@@ -289,7 +291,7 @@ scenario:
         value: room
       text:
         child: 家のお金のことは、よくわからない。困っている様子は、あまりない。
-        caregiver: この夏、家計から自由に使えるお金はR$1,200ほど。少しなら、{child}のために使える。
+        caregiver: この冬、家計から自由に使えるお金はR$1,200ほど。少しなら、{child}のために使える。
     - id: pr_open
       icon: heart
       when:
@@ -432,13 +434,13 @@ events:
       - daily
     narrative:
       child: |-
-        12月の朝。もう汗ばむくらい暑い。台所から、コーヒーのにおい。
+        5月の朝。朝は少しひんやりする。台所から、コーヒーのにおい。
 
-        「ラファエラ、きょうも練習？ 暑いから水持っていきなよ」
+        「ラファエラ、きょうも練習？ 寒いから上着持っていきなよ」
 
         {caregiver}は、もう出かけるしたくをしている。テーブルの上には、教室から借りたバイオリンのケース。
       caregiver: |-
-        12月の朝。6時のバスに乗らなければならない。
+        5月の朝。6時のバスに乗らなければならない。
 
         ラファエラはパンを食べながら、口笛で何かの曲を吹いている。
     choices:
@@ -507,9 +509,9 @@ events:
       child: |-
         音楽教室のあと、先生が案内を配った。
 
-        「ユースオーケストラ 夏の集中講座 ― 3週間、本物のホールで」
+        「ユースオーケストラ 冬休みの集中講座 ― 3週間、本物のホールで」
 
-        参加は無料。でも、場所は街の中心。バスを2本乗りついで1時間半。3週間ぶんのバス代と、新しい弦。申込締切は12月30日。
+        参加は無料。でも、場所は街の中心。バスを2本乗りついで1時間半。3週間ぶんのバス代と、新しい弦。申込締切は6月30日。
 
         本物のホール。胸がどきどきした。
     choices:
@@ -539,6 +541,13 @@ events:
         npc:
           weight: 1
           reason: まだ自分ごとにしきれない
+      - id: try_it
+        label: 好きな小節に弓の動きを書きこむ
+        effects:
+          - { op: aspiration, id: asp_hope, owner: p_child, text: "{word:want}", status: formed }
+          - { op: set_flag, key: tried_activity }
+        result: 楽譜の余白に、小さな上向きの矢印を描いた。ここで隣の人と弓をそろえたら、どんな音になるだろう。
+        npc: { weight: 0, reason: 自分の手で試す }
     review_status: draft
   - id: hub_checkin
     version: 1
@@ -733,6 +742,8 @@ events:
       - 12
     narrative:
       child:
+        - when: { op: flag, key: tried_activity }
+          text: 楽譜の矢印を指でなぞった。一人で弾くのと、みんなで息を合わせるのと。その違いを、だれかに話してみようか。
         - when:
             op: flag
             key: practiced_saying
@@ -763,7 +774,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: ユースオーケストラの夏の集中講座に行きたい。本物のホールで、みんなと弾いてみたい。
+            content: ユースオーケストラの冬休みの集中講座に行きたい。本物のホールで、みんなと弾いてみたい。
             received: true
           - op: know
             person: p_caregiver
@@ -783,7 +794,7 @@ events:
 
           「……あのさ。話がある」
 
-          申込用紙をテーブルに置く。「夏に、オーケストラの講座があって。行ってみたい」
+          申込用紙をテーブルに置く。「冬休みに、オーケストラの講座があって。行ってみたい」
         observed:
           caregiver: |-
             仕事から帰ると、ラファエラが「話がある」と言ってきた。
@@ -835,7 +846,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースオーケストラの夏の集中講座に行きたい。でも、バス代のことを家で言い出せない。
+            content: ユースオーケストラの冬休みの集中講座に行きたい。でも、バス代のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1063,7 +1074,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: ユースオーケストラの夏の集中講座に行きたい。本物のホールで、みんなと弾いてみたい。
+            content: ユースオーケストラの冬休みの集中講座に行きたい。本物のホールで、みんなと弾いてみたい。
             received: true
           - op: know
             person: p_caregiver
@@ -1108,7 +1119,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースオーケストラの夏の集中講座に行きたい。でも、バス代のことを家で言い出せない。
+            content: ユースオーケストラの冬休みの集中講座に行きたい。でも、バス代のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1156,7 +1167,7 @@ events:
     version: 1
     fictional: true
     country: BR
-    title: ユースオーケストラの夏の集中講座の話を聞いて
+    title: ユースオーケストラの冬休みの集中講座の話を聞いて
     stage:
       place: home_living
       time: evening
@@ -1186,8 +1197,8 @@ events:
                   person: p_caregiver
                   fact: asp_hope
                   source: statement
-          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
-        - text: "{child}が「{word:want}」と言う。{word:cost}。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この冬に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+        - text: "{child}が「{word:want}」と言う。{word:cost}。この冬に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child:
         - when:
             op: flag
@@ -1307,12 +1318,12 @@ events:
               factor: 1.5
               reason: 仕事で疲れている
       - id: redirect
-        label: 「バイオリンもいいけど、夏は学校の補習のほうが」と話す
+        label: 「バイオリンもいいけど、冬休みは学校の補習のほうが」と話す
         effects:
           - op: interpret
             aspiration: asp_hope
             by: p_caregiver
-            text: 夏休みに何かに打ち込みたい（→学校の補習がよい）
+            text: 冬休みに何かに打ち込みたい（→学校の補習がよい）
             rewritten: true
           - op: decision
             aspiration: asp_hope
@@ -1597,7 +1608,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースオーケストラの夏の集中講座に行きたい。でも、バス代のことを家で言い出せない。
+            content: ユースオーケストラの冬休みの集中講座に行きたい。でも、バス代のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1705,11 +1716,11 @@ events:
           text: |-
             「どうしてだめなのか、ちゃんと聞きたい」。{child}の言葉が、ずっと耳に残っている。
 
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
+            {child}が寝たあと、家計を見直す。この冬に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
         - text: |-
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。
+            {child}が寝たあと、家計を見直す。この冬に自由に使えるのは{money}。{word:cost}。
 
-            家賃、電気代、ガス代。年末で、物の値段も上がっている。電卓をたたく音だけが、台所に響く。
+            家賃、電気代、ガス代。物の値段が、また上がっている。電卓をたたく音だけが、台所に響く。
     choices:
       - id: pay
         label: 家計から出す
@@ -1795,12 +1806,12 @@ events:
         result: |-
           次の日の夜、家計のメモをラファエラにも見せた。
 
-          「正直に言うね。この夏は、どうしてもR$380が出せない。ごめん。でも、バイオリンは応援したい。お金のかからない方法、一緒に探そう」
+          「正直に言うね。この冬は、どうしてもR$380が出せない。ごめん。でも、バイオリンは応援したい。お金のかからない方法、一緒に探そう」
         observed:
           child: |-
             {caregiver}が、家計のメモを見せてくれた。
 
-            「この夏は、どうしても出せない。ごめん。でも、お金のかからない方法、一緒に探そう」
+            「この冬は、どうしても出せない。ごめん。でも、お金のかからない方法、一緒に探そう」
 
             くやしかった。でも、ちゃんと聞いてもらえた気がした。
         npc:
@@ -2569,7 +2580,9 @@ events:
           - op: schedule
             event: consent_retry
             delay_days: 4
-        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        result: 「今日は家に連絡しないよ。次に会ったとき、この話をしてもいい？　そのときも、まだ決めなくていいよ」と伝えた。
+        observed:
+          child: 家には連絡しないと聞いて、息をついた。次に会うときまで、どうしたいか考える時間ができた。
         npc:
           weight: 1
           reason: 本人のペースを尊重
@@ -2600,7 +2613,7 @@ events:
           - op: schedule
             event: family_meeting
             delay_days: 1
-        result: 締切を優先して、保護者に連絡した。
+        result: 申請に間に合わせようと、保護者に電話した。何をどこまで伝えるか、本人と決める前に電話は終わっていた。
         observed:
           child: "{caregiver}から{word:hope}のことを聞かれた。{name:p_supporter}が話したらしい。「言わないで」って頼んだのに。"
         npc:
@@ -2701,7 +2714,7 @@ events:
         - when:
             op: flag
             key: grant_full
-          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この夏に使えるお金は残り{money}。"
+          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この冬に使えるお金は残り{money}。"
         - text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child: |-
         「{word:place}」の小さな相談室。{name:p_supporter}と{caregiver}と三人で、テーブルを囲んだ。
@@ -2932,9 +2945,9 @@ events:
             article: 12
             status: unmet
             note: 理由の説明や本人との話し合いがないまま結論が出た
-        result: 「うちでは無理です」と、話を切り上げた。
+        result: 「うちでは無理です」と言って席を立った。手元には申込用紙が残った。本人が何を楽しみにしていたのか、一度も聞かなかった。
         observed:
-          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          child: "{caregiver}は「うちでは無理です」と席を立った。お金のことかな。日程のことかな。聞きたかったけど、もう話し合いは終わっていた。"
           supporter: 保護者は「うちでは無理です」と話を切り上げた。
         npc:
           weight: 0.3
@@ -3000,7 +3013,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: レストランで、今週あと2時間の残業を頼まれた。残業代はR$150。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: レストランで、今週あと2時間の残業を頼まれた。残業代はR$150。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この冬に使えるお金は残り{money}。
     choices:
       - id: accept_overtime
         label: 引き受ける（家計+R$150／時間−2）
@@ -3045,7 +3058,7 @@ events:
     tags:
       - daily
     narrative:
-      supporter: 「{word:place}」の運営会議。この夏の活動費が少しだけ余っている。何に使うかを提案できる。
+      supporter: 「{word:place}」の運営会議。この冬の活動費が少しだけ余っている。何に使うかを提案できる。
     choices:
       - id: hub_alt
         label: 練習用の楽譜と、弦の予備をそろえることを提案する
@@ -3202,7 +3215,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この冬に使えるお金は残り{money}。
       child: "{caregiver}の休みの日。家の中が、いつもより少しにぎやかだ。"
     choices:
       - id: outing
@@ -3293,8 +3306,8 @@ events:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: この夏の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
-        - text: この夏の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
+          text: この冬の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
+        - text: この冬の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
     choices:
       - id: note_words
         label: 本人の言葉をそのまま書き、自分の解釈と分けて書く
@@ -3333,12 +3346,12 @@ events:
         value: tight
     narrative:
       caregiver: |-
-        大雨の夜、台所の天井から水が落ちてきた。
+        めずらしく雨の強い夜、台所の天井から水が落ちてきた。
 
         大家さんは「修理代は半分持って」と言う。R$140。
     choices:
       - id: pay_it
-        label: 修理代を払う（この夏に使えるお金からR$140）
+        label: 修理代を払う（この冬に使えるお金からR$140）
         effects:
           - op: add_var
             var: household.money
@@ -3495,12 +3508,12 @@ events:
         - when:
             op: flag
             key: applied
-          text: 12月30日。{word:hope}の申込は、もう済んでいる。カレンダーの1月30日に丸をつけた。
+          text: 6月30日。{word:hope}の申込は、もう済んでいる。カレンダーの7月31日に丸をつけた。
         - when:
             op: flag
             key: has_form
-          text: 12月30日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
-        - text: 12月30日。あの{word:hope}の締切日だった。
+          text: 6月30日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
+        - text: 6月30日。あの{word:hope}の締切日だった。
       caregiver:
         - when:
             op: all
@@ -3510,7 +3523,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 12月30日。{child}の言っていた{word:hope}の締切日だった。
+          text: 6月30日。{child}の言っていた{word:hope}の締切日だった。
       supporter:
         - when:
             op: all
@@ -3520,7 +3533,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 12月30日。{child}の{word:hope}の締切日。申込はできなかった。
+          text: 6月30日。{child}の{word:hope}の締切日。申込はできなかった。
     choices:
       - id: on_time
         label: 申込済み
@@ -3545,7 +3558,7 @@ events:
     country: BR
     title: 広場のコンサート
     stage:
-      place: festival
+      place: plaza
       time: day
       cast:
         - p_child
@@ -3570,8 +3583,8 @@ events:
         - when:
             op: flag
             key: alternative_offered
-          text: 1月のはじめ。教えてもらった広場の無料コンサート・ワークショップ（架空）が、今週末にある。
-        - text: 1月のはじめ。「カーザ・アベルタ」の練習室に、新しい楽譜が置いてある。
+          text: 7月のはじめ。教えてもらった広場の無料コンサート・ワークショップ（架空）が、今週末にある。
+        - text: 7月のはじめ。「カーザ・アベルタ」の練習室に、新しい楽譜が置いてある。
     choices:
       - id: go_alt
         label: 広場のワークショップに行ってみる
@@ -3615,9 +3628,9 @@ events:
     version: 1
     fictional: true
     country: BR
-    title: ユースオーケストラの夏の集中講座
+    title: ユースオーケストラの冬休みの集中講座
     stage:
-      place: studio
+      place: stage
       time: day
       cast:
         - p_child
@@ -3635,18 +3648,18 @@ events:
         key: applied
     narrative:
       child: |-
-        1月30日。集中講座の最終日の発表会。3週間、毎日バスを2本乗りついだ。
+        7月31日。集中講座の最終日の発表会。3週間、毎日バスを2本乗りついだ。
 
         本物のホール。天井が、思っていたよりずっと高い。
 
         指揮者が言った。「となりの音を聞いて。自分の音は、そのあとでいい」
-      caregiver: 1月30日。今日から{child}の{word:hope}だ。
+      caregiver: 7月31日。今日から{child}の{word:hope}だ。
       supporter:
         - when:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: 1月30日。今日から{child}の{word:hope}が始まるはずだ。
+          text: 7月31日。今日から{child}の{word:hope}が始まるはずだ。
     choices:
       - id: day_a
         label: 第2バイオリンの席で弾く
@@ -3699,7 +3712,7 @@ events:
     version: 1
     fictional: true
     country: BR
-    title: 夏の終わりが近づく
+    title: 冬の終わりが近づく
     stage:
       place: riverside
       time: evening
@@ -3716,12 +3729,12 @@ events:
         - when:
             op: flag
             key: participated
-          text: 2月19日。{word:hope}のことを思い出す。これから、どうしたい？
+          text: 8月20日。{word:hope}のことを思い出す。これから、どうしたい？
         - when:
             op: flag
             key: alternative_activity
-          text: 2月19日。{word:hope}には行けなかったけれど、この夏もいくつか、やってみたことがある。これから、どうしたい？
-        - text: 2月19日。この夏も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
+          text: 8月20日。{word:hope}には行けなかったけれど、この冬もいくつか、やってみたことがある。これから、どうしたい？
+        - text: 8月20日。この冬も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
     choices:
       - id: keep_going
         label: これからも続けたい
@@ -3837,7 +3850,7 @@ events:
     version: 1
     fictional: true
     country: BR
-    title: この夏が終わる
+    title: この冬が終わる
     stage:
       place: riverside
       time: evening
@@ -3854,14 +3867,14 @@ events:
             in:
               - changed
           text: |-
-            3月1日。川ぞいの公園で、ベアトリスとダンスの練習をした。足がもつれて、二人で笑った。
+            8月30日。川ぞいの公園で、ベアトリスとダンスの練習をした。足がもつれて、二人で笑った。
 
             バイオリンは教室に返した。いつかまた借りるかもしれない。どっちでも、いいと思えた。
         - when:
             op: flag
             key: participated
           text: |-
-            3月1日。川ぞいの公園で、講座で弾いた曲をひとりで弾いた。
+            8月30日。川ぞいの公園で、講座で弾いた曲をひとりで弾いた。
 
             散歩の人が、何人か立ち止まって聞いていた。3週間で、自分の音の聞こえ方が変わった。
         - when:
@@ -3869,7 +3882,7 @@ events:
             key: expressed
             value: false
           text: |-
-            3月1日。川ぞいの公園。ケースのポケットには、まだあの申込用紙が入っている。
+            8月30日。川ぞいの公園。ケースのポケットには、まだあの申込用紙が入っている。
 
             結局、誰にも言わなかった。言わなかったのは、自分で決めたことだ。
 
@@ -3878,11 +3891,11 @@ events:
             op: flag
             key: alternative_activity
           text: |-
-            3月1日。川ぞいの公園で、広場で覚えたサンバのリズムを弾いた。
+            8月30日。川ぞいの公園で、広場で覚えたサンバのリズムを弾いた。
 
-            講座には行けなかった。それは、まだ少しくやしい。でも、この夏に弾いた音は、ちゃんと自分のものだ。
+            講座には行けなかった。それは、まだ少しくやしい。でも、この冬に弾いた音は、ちゃんと自分のものだ。
         - text: |-
-            3月1日。川ぞいの公園。いろいろあった夏だった。
+            8月30日。川ぞいの公園。いろいろあった冬だった。
 
             言えたこと、言えなかったこと。届いたこと、届かなかったこと。夕立のあとの空が、オレンジ色だ。
       caregiver:
@@ -3890,7 +3903,7 @@ events:
             op: flag
             key: participated
           text: |-
-            3月1日。休みの日の朝、ラファエラが台所で一曲弾いてくれた。
+            8月30日。休みの日の朝、ラファエラが台所で一曲弾いてくれた。
 
             厨房の音しか知らない耳に、その音はやわらかかった。
         - when:
@@ -3898,11 +3911,11 @@ events:
             person: p_caregiver
             fact: asp_hope
           text: |-
-            3月1日。ラファエラはもう、講座のことを口にしない。
+            8月30日。ラファエラはもう、講座のことを口にしない。
 
             あの夜のラファエラの顔を、ときどき思い出す。あれで、よかったのだろうか。
         - text: |-
-            3月1日。ラファエラの口笛が、また新しい曲になっていた。
+            8月30日。ラファエラの口笛が、また新しい曲になっていた。
 
             何の曲なのか、今度、聞いてみようか。
       supporter:
@@ -3910,9 +3923,9 @@ events:
             op: flag
             key: gap_reported
           text: |-
-            3月1日。地域の連絡会から、議事録が届いた。「子どもの文化活動交通費サポートの枠の拡充を、来年度に向けて検討する」とあった。
+            8月30日。地域の連絡会から、議事録が届いた。「子どもの文化活動交通費サポートの枠の拡充を、来年度に向けて検討する」とあった。
 
-            ラファエラ一人のためではない。でも、ラファエラの夏がなかったら、この一行はなかった。
+            ラファエラ一人のためではない。でも、ラファエラの冬がなかったら、この一行はなかった。
         - when:
             op: all
             of:
@@ -3922,7 +3935,7 @@ events:
                 person: p_supporter
                 fact: asp_hope
           text: |-
-            3月1日。閉まる間際、ラファエラが練習室にやってきた。
+            8月30日。閉まる間際、ラファエラが練習室にやってきた。
 
             「講座の発表会の曲。聞いてくれるって、約束したから」
 
@@ -3932,13 +3945,13 @@ events:
             key: promise_dropped
             value: true
           text: |-
-            3月1日。ラファエラと交わした「調べておくね」が、行動にならないまま夏が終わった。
+            8月30日。ラファエラと交わした「調べておくね」が、行動にならないまま冬が終わった。
 
             ラファエラは、また「カーザ・アベルタ」に来てくれるだろうか。来てくれたら、まず謝ろうと思う。
         - text: |-
-            3月1日。夏休みが終わった。
+            8月30日。冬休みが終わって、もうすぐ一か月。
 
-            この夏、「カーザ・アベルタ」に来た子どもたち、一人ひとりの顔を思い浮かべる。
+            この冬、「カーザ・アベルタ」に来た子どもたち、一人ひとりの顔を思い浮かべる。
     choices:
       - id: close
         label: 物語を閉じる

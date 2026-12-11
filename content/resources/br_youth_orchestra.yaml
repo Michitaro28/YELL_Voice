@@ -1,15 +1,15 @@
 # すべて架空の資源。実在の制度・施設と混同しないよう名称に（架空）を付ける。
 - id: res_hope
-  name: ユースオーケストラ 夏の集中講座（架空）
+  name: ユースオーケストラ 冬休みの集中講座（架空）
   category: culture
   description: 街の中心のホールで3週間ひらかれる、10代のための集中講座（架空）。参加費は無料。
   eligibility: 12〜17歳・楽器経験1年以上
   cost_yen: 380
   distance: バス2本・片道1時間半（3週間ぶんのバス代と弦の張りかえ代）
   capacity: 60人
-  waiting: なし（締切 12月30日）
+  waiting: なし（締切 6月30日）
   awareness: 「カーザ・アベルタ」の音楽教室での案内
-  continuity: 夏の1回
+  continuity: 冬の1回
   how_to_use: 保護者の署名入り申込書を提出
   fictional: true
   region: ブラジルの架空の都市の郊外
@@ -36,14 +36,14 @@
 - id: res_alt
   name: 広場の無料コンサート・ワークショップ（架空）
   category: culture
-  description: 夏のあいだ、地域の広場で週末にひらかれる、誰でも演奏に加われる会（架空）。
+  description: 冬のあいだ、地域の広場で週末にひらかれる、誰でも演奏に加われる会（架空）。
   eligibility: 誰でも
   cost_yen: 0
   distance: 徒歩圏
   capacity: 自由参加
   waiting: なし
   awareness: 支援者は知っている
-  continuity: 夏のあいだ
+  continuity: 冬のあいだ
   how_to_use: 当日参加
   fictional: true
   region: ブラジルの架空の都市の郊外

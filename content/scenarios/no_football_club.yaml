@@ -5,12 +5,15 @@ scenario:
   id: no_football_club
   version: 1
   title: ゴールの向こう
-  summary: 12歳のサミラは、3年前に家族とこの町に来た。サッカーが大好きで、地元クラブの夏キャンプに入りたい。でも、案内はノルウェー語で、費用もかかる。
+  summary: 12歳のサミラは、3年前に家族とこの町に来た。サッカーが大好きで、地元クラブの冬休みキャンプに入りたい。でも、案内はノルウェー語で、費用もかかる。
   country: NO
   work:
     country_name: ノルウェー
-    season: 夏
-    tagline: 3年前にこの町に来た12歳。サッカークラブの夏キャンプに入りたい。
+    season: 冬
+    scenery: fjord
+    motif: football
+    look: snow
+    tagline: 3年前にこの町に来た12歳。サッカークラブの冬休みキャンプに入りたい。
     currency:
       unit: クローネ
       prefix: false
@@ -31,8 +34,8 @@ scenario:
         desc: 子どもの話を聞き、地域とつなぐ。時間と権限には限りがある。
     deadline_label: キャンプの申込締切
     words:
-      hope: サッカークラブの夏キャンプ
-      want: サッカークラブの夏キャンプに入りたい
+      hope: サッカークラブの冬休みキャンプ
+      want: サッカークラブの冬休みキャンプに入りたい
       place: ロフテ
       subject: サッカー
       grant: 余暇活動カード（架空）
@@ -40,8 +43,8 @@ scenario:
       cost: 入会金とキャンプ代とスパイクで2,600クローネかかる
       deadline_name: キャンプの申込締切
       new_hope: 水泳
-      redirect: 夏休みの学習教室
-      season: 夏
+      redirect: 冬休みの学習教室
+      season: 冬
     realized_line: キャンプへの参加は実現した。
     alternative_line: キャンプには入らなかったが、別の形でサッカーを続ける場所を見つけた。
     not_realized_line: キャンプへの参加は実現しなかった。
@@ -50,21 +53,22 @@ scenario:
       place: riverside
       time: evening
     place_labels:
+      field: クラブのグラウンド
       child_room: サミラの部屋
       hidamari: ユースクラブ「ロフテ」
       hidamari_office: 「ロフテ」の事務室
       city_office: 町の窓口（架空）
       riverside: フィヨルドぞいのグラウンド
       library: 学校の掲示板
-    rainy_months: []
+    rainy_months: [12, 1, 2]
     friend:
       flag: friend_close
       name: イングリッド
   fictional: true
-  start_month: 6
-  start_day: 1
+  start_month: 12
+  start_day: 20
   end_day: 90
-  setting: ノルウェーのフィヨルド沿いの町（架空）。夏は夜になっても空が明るい。
+  setting: ノルウェーのフィヨルド沿いの町（架空）。冬は昼が短く、午後3時には暗くなる。
   focus_aspiration: asp_hope
   people:
     - id: p_child
@@ -107,10 +111,10 @@ scenario:
       to: p_supporter
       trust: 1
   facts:
-    asp_hope: サミラは、サッカークラブの夏キャンプに入りたいと思っている
+    asp_hope: サミラは、サッカークラブの冬休みキャンプに入りたいと思っている
     child_likes: サミラはサッカーが大好き
     child_quiet: サミラは最近、少し口数が少ない
-    res_hope: サッカークラブの夏キャンプ（入会金・キャンプ代・用具で2,600クローネ）
+    res_hope: サッカークラブの冬休みキャンプ（入会金・キャンプ代・用具で2,600クローネ）
     res_grant: 余暇活動カード（架空）。申請には保護者の署名が必要
     res_alt: 広場の誰でもサッカー（架空・無料）
   initial_knowledge:
@@ -142,7 +146,7 @@ scenario:
       person: p_caregiver
       trait: shift
       evidence_kind: game_assumption
-      note: 仕事の形。夏の観光シーズンで早朝勤務が続くと、子どもとゆっくり話せる時間が週4→2時間に減るという仮定。
+      note: 仕事の形。冬のスキーシーズンで早朝勤務が続くと、子どもとゆっくり話せる時間が週4→2時間に減るという仮定。
       options:
         - value: day
           label: ふつう
@@ -150,7 +154,7 @@ scenario:
           vars:
             person.p_caregiver.weekly_hours: 4
         - value: night_some
-          label: 観光シーズンで早朝勤務
+          label: スキーシーズンで早朝勤務
           weight: 1
           vars:
             person.p_caregiver.weekly_hours: 2
@@ -171,9 +175,9 @@ scenario:
           label: 迷っている
           weight: 1
     - key: household_money
-      title: この夏に使えるお金
+      title: この冬に使えるお金
       evidence_kind: game_assumption
-      note: この夏に家計から自由に使えるお金。所得統計ではない仮置き。サッカークラブの夏キャンプ（2,600クローネ）が払える／払えない両方の家庭を生むための値。
+      note: この冬に家計から自由に使えるお金。所得統計ではない仮置き。サッカークラブの冬休みキャンプ（2,600クローネ）が払える／払えない両方の家庭を生むための値。
       options:
         - value: tight
           label: 1,500クローネ
@@ -260,8 +264,8 @@ scenario:
         key: caregiver_shift
         value: night_some
       text:
-        child: 夏は観光客が多くて、{caregiver}は朝5時に家を出る。
-        caregiver: 観光シーズンで早朝勤務が続く。サミラとゆっくり話せるのは週に2時間くらい。
+        child: 冬はスキー客が多くて、{caregiver}は朝5時に家を出る。
+        caregiver: スキーシーズンで早朝勤務が続く。サミラとゆっくり話せるのは週に2時間くらい。
     - id: pr_money_tight
       icon: money
       when:
@@ -269,7 +273,7 @@ scenario:
         value: tight
       text:
         child: 家のお金に余裕がないことは、なんとなくわかっている。
-        caregiver: この夏、家計から自由に使えるお金は1,500クローネほど。急な出費があれば、それで終わり。
+        caregiver: この冬、家計から自由に使えるお金は1,500クローネほど。急な出費があれば、それで終わり。
     - id: pr_money_middle
       icon: money
       when:
@@ -277,7 +281,7 @@ scenario:
         value: middle
       text:
         child: 家のお金のことは、よくわからない。聞いたこともない。
-        caregiver: この夏、家計から自由に使えるお金は3,500クローネほど。大きな出費があれば、ほとんど残らない。
+        caregiver: この冬、家計から自由に使えるお金は3,500クローネほど。大きな出費があれば、ほとんど残らない。
     - id: pr_money_room
       icon: money
       when:
@@ -285,7 +289,7 @@ scenario:
         value: room
       text:
         child: 家のお金のことは、よくわからない。困っている様子は、あまりない。
-        caregiver: この夏、家計から自由に使えるお金は7,000クローネほど。少しなら、{child}のために使える。
+        caregiver: この冬、家計から自由に使えるお金は7,000クローネほど。少しなら、{child}のために使える。
     - id: pr_open
       icon: heart
       when:
@@ -428,13 +432,13 @@ events:
       - daily
     narrative:
       child: |-
-        6月の朝。夜中もずっと明るかったせいで、なんだか眠い。
+        11月の朝。外はまだ真っ暗で、なんだか眠い。
 
         「サミラ、この手紙、なんて書いてある？」
 
         {caregiver}が、学校からの手紙を差し出した。テーブルには、きのう泥だらけにしたサッカーのソックスが干してある。
       caregiver: |-
-        6月の朝。学校からの手紙が届いていた。ことばが、むずかしい。
+        11月の朝。学校からの手紙が届いていた。ことばが、むずかしい。
 
         サミラはパンをかじりながら、窓の外のボールを目で追っている。
     choices:
@@ -500,9 +504,9 @@ events:
       child: |-
         学校の掲示板に、新しいポスター。
 
-        「夏キャンプ ― 秋から新しい仲間を募集」
+        「冬休みキャンプ ― 春から新しい仲間を募集」
 
-        地元のサッカークラブだ。休み時間に一緒にボールを蹴っている子たちの何人かは、もうこのクラブに入っている。入会金とキャンプ代で2,000クローネ。スパイクも要る。申込締切は6月30日。
+        地元のサッカークラブだ。休み時間に一緒にボールを蹴っている子たちの何人かは、もうこのクラブに入っている。入会金とキャンプ代で2,000クローネ。スパイクも要る。申込締切は1月18日。
 
         胸が、どきどきした。
     choices:
@@ -532,6 +536,13 @@ events:
         npc:
           weight: 1
           reason: まだ自分ごとにしきれない
+      - id: try_it
+        label: やってみたいパスを紙に描く
+        effects:
+          - { op: aspiration, id: asp_hope, owner: p_child, text: "{word:want}", status: formed }
+          - { op: set_flag, key: tried_activity }
+        result: 三つの丸を描き、はしっこの丸から真ん中へ線を引いた。次に空く場所はどこだろう。自分の丸も一つ描き足した。
+        npc: { weight: 0, reason: 自分の手で試す }
     review_status: draft
   - id: hub_checkin
     version: 1
@@ -685,7 +696,7 @@ events:
           - op: set_flag
             key: practiced_saying
         result: |-
-          「クラブの夏キャンプ、入りたいんだ」
+          「クラブの冬休みキャンプ、入りたいんだ」
 
           イングリッドは自転車を止めた。「入りなよ！ うちのチーム、ディフェンス足りないし。言ってみなよ」
 
@@ -726,6 +737,8 @@ events:
       - 12
     narrative:
       child:
+        - when: { op: flag, key: tried_activity }
+          text: 紙の上では、自分ももうチームの一人だ。このパスを本当のピッチで試したい。紙を広げて話す相手はいるだろうか。
         - when:
             op: flag
             key: practiced_saying
@@ -756,7 +769,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: サッカークラブの夏キャンプに入りたい。秋からチームで試合に出てみたい。
+            content: サッカークラブの冬休みキャンプに入りたい。春からチームで試合に出てみたい。
             received: true
           - op: know
             person: p_caregiver
@@ -776,7 +789,7 @@ events:
 
           「……あのさ。話がある」
 
-          スマホの写真を見せる。「サッカークラブの夏キャンプ。入りたい」
+          スマホの写真を見せる。「サッカークラブの冬休みキャンプ。入りたい」
         observed:
           caregiver: |-
             夕ごはんのあと、サミラが「話がある」と言ってきた。
@@ -828,7 +841,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: サッカークラブの夏キャンプに入りたい。でも、お金のことを家で言い出せない。
+            content: サッカークラブの冬休みキャンプに入りたい。でも、お金のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1056,7 +1069,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: サッカークラブの夏キャンプに入りたい。秋からチームで試合に出てみたい。
+            content: サッカークラブの冬休みキャンプに入りたい。春からチームで試合に出てみたい。
             received: true
           - op: know
             person: p_caregiver
@@ -1101,7 +1114,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: サッカークラブの夏キャンプに入りたい。でも、お金のことを家で言い出せない。
+            content: サッカークラブの冬休みキャンプに入りたい。でも、お金のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1149,7 +1162,7 @@ events:
     version: 1
     fictional: true
     country: NO
-    title: サッカークラブの夏キャンプの話を聞いて
+    title: サッカークラブの冬休みキャンプの話を聞いて
     stage:
       place: home_living
       time: evening
@@ -1179,8 +1192,8 @@ events:
                   person: p_caregiver
                   fact: asp_hope
                   source: statement
-          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
-        - text: "{child}が「{word:want}」と言う。{word:cost}。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この冬に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+        - text: "{child}が「{word:want}」と言う。{word:cost}。この冬に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child:
         - when:
             op: flag
@@ -1300,12 +1313,12 @@ events:
               factor: 1.5
               reason: 仕事で疲れている
       - id: redirect
-        label: 「サッカーもいいけど、夏は学習教室のほうが」と話す
+        label: 「サッカーもいいけど、冬休みは学習教室のほうが」と話す
         effects:
           - op: interpret
             aspiration: asp_hope
             by: p_caregiver
-            text: 夏休みに何かに打ち込みたい（→学習教室がよい）
+            text: 冬休みに何かに打ち込みたい（→学習教室がよい）
             rewritten: true
           - op: decision
             aspiration: asp_hope
@@ -1318,7 +1331,7 @@ events:
             event: retry_ask
             delay_days: 3
         result: |-
-          「サッカーもいいけど……この国でやっていくには、勉強でしょ。夏休みの学習教室のほうが、あとで困らないんじゃない？」
+          「サッカーもいいけど……この国でやっていくには、勉強でしょ。冬休みの学習教室のほうが、あとで困らないんじゃない？」
 
           サミラのためを思って言った。サミラは黙ってうなずいた。
         observed:
@@ -1590,7 +1603,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: サッカークラブの夏キャンプに入りたい。でも、お金のことを家で言い出せない。
+            content: サッカークラブの冬休みキャンプに入りたい。でも、お金のことを家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1698,9 +1711,9 @@ events:
           text: |-
             「どうしてだめなのか、ちゃんと聞きたい」。{child}の言葉が、ずっと耳に残っている。
 
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
+            {child}が寝たあと、家計を見直す。この冬に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
         - text: |-
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。
+            {child}が寝たあと、家計を見直す。この冬に自由に使えるのは{money}。{word:cost}。
 
             家賃、電気代、故郷の家族への仕送り。電卓をたたく音だけが、台所に響く。申込のページのことばも、まだ半分しかわからない。
     choices:
@@ -1788,12 +1801,12 @@ events:
         result: |-
           次の日の夜、家計のメモをサミラにも見せた。
 
-          「正直に言うね。この夏は、どうしても2,600クローネが出せない。ごめん。でも、サッカーは応援したい。お金のかからない方法、一緒に探そう」
+          「正直に言うね。この冬は、どうしても2,600クローネが出せない。ごめん。でも、サッカーは応援したい。お金のかからない方法、一緒に探そう」
         observed:
           child: |-
             {caregiver}が、家計のメモを見せてくれた。
 
-            「この夏は、どうしても出せない。ごめん。でも、お金のかからない方法、一緒に探そう」
+            「この冬は、どうしても出せない。ごめん。でも、お金のかからない方法、一緒に探そう」
 
             くやしかった。でも、ちゃんと聞いてもらえた気がした。
         npc:
@@ -2562,7 +2575,9 @@ events:
           - op: schedule
             event: consent_retry
             delay_days: 4
-        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        result: 「今日は家に連絡しないよ。次に会ったとき、この話をしてもいい？　そのときも、まだ決めなくていいよ」と伝えた。
+        observed:
+          child: 家には連絡しないと聞いて、息をついた。次に会うときまで、どうしたいか考える時間ができた。
         npc:
           weight: 1
           reason: 本人のペースを尊重
@@ -2593,7 +2608,7 @@ events:
           - op: schedule
             event: family_meeting
             delay_days: 1
-        result: 締切を優先して、保護者に連絡した。
+        result: 申請に間に合わせようと、保護者に電話した。何をどこまで伝えるか、本人と決める前に電話は終わっていた。
         observed:
           child: "{caregiver}から{word:hope}のことを聞かれた。{name:p_supporter}が話したらしい。「言わないで」って頼んだのに。"
         npc:
@@ -2694,14 +2709,14 @@ events:
         - when:
             op: flag
             key: grant_full
-          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この夏に使えるお金は残り{money}。"
+          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この冬に使えるお金は残り{money}。"
         - text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child: |-
         「{word:place}」の小さな相談室。{name:p_supporter}と{caregiver}と三人で、テーブルを囲んだ。
 
         {name:p_supporter}が目で合図をくれた。深呼吸をひとつして、自分で言った。
 
-        「サッカークラブの夏キャンプに、入りたいです。チームで、試合に出てみたい」
+        「サッカークラブの冬休みキャンプに、入りたいです。チームで、試合に出てみたい」
 
         {name:p_supporter}が、制度の説明をゆっくり、短い文で話してくれた。わからないところは、自分で訳さなくてもよかった。
       supporter: |-
@@ -2927,9 +2942,9 @@ events:
             article: 12
             status: unmet
             note: 理由の説明や本人との話し合いがないまま結論が出た
-        result: 「うちでは無理です」と、話を切り上げた。
+        result: 「うちでは無理です」と言って席を立った。手元には申込用紙が残った。本人が何を楽しみにしていたのか、一度も聞かなかった。
         observed:
-          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          child: "{caregiver}は「うちでは無理です」と席を立った。お金のことかな。日程のことかな。聞きたかったけど、もう話し合いは終わっていた。"
           supporter: 保護者は「うちでは無理です」と話を切り上げた。
         npc:
           weight: 0.3
@@ -2995,7 +3010,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: ホテルで、今週あと2時間の残業を頼まれた。残業代は800クローネ。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: ホテルで、今週あと2時間の残業を頼まれた。残業代は800クローネ。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この冬に使えるお金は残り{money}。
     choices:
       - id: accept_overtime
         label: 引き受ける（家計+800クローネ／時間−2）
@@ -3040,7 +3055,7 @@ events:
     tags:
       - daily
     narrative:
-      supporter: 「{word:place}」の運営会議。この夏の活動費が少しだけ余っている。何に使うかを提案できる。
+      supporter: 「{word:place}」の運営会議。この冬の活動費が少しだけ余っている。何に使うかを提案できる。
     choices:
       - id: hub_alt
         label: 誰でも使えるボールとビブスをそろえることを提案する
@@ -3197,7 +3212,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この冬に使えるお金は残り{money}。
       child: "{caregiver}の休みの日。家の中が、いつもより少しにぎやかだ。"
     choices:
       - id: outing
@@ -3288,8 +3303,8 @@ events:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: この夏の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
-        - text: この夏の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
+          text: この冬の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
+        - text: この冬の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
     choices:
       - id: note_words
         label: 本人の言葉をそのまま書き、自分の解釈と分けて書く
@@ -3333,7 +3348,7 @@ events:
         900クローネを送ることにした。断るという選択肢は、はじめからない。
     choices:
       - id: pay_it
-        label: 送金する（この夏に使えるお金から900クローネ）
+        label: 送金する（この冬に使えるお金から900クローネ）
         effects:
           - op: add_var
             var: household.money
@@ -3498,12 +3513,12 @@ events:
         - when:
             op: flag
             key: applied
-          text: 6月30日。{word:hope}の申込は、もう済んでいる。カレンダーの7月31日に丸をつけた。
+          text: 1月18日。{word:hope}の申込は、もう済んでいる。カレンダーの2月18日に丸をつけた。
         - when:
             op: flag
             key: has_form
-          text: 6月30日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
-        - text: 6月30日。あの{word:hope}の締切日だった。
+          text: 1月18日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
+        - text: 1月18日。あの{word:hope}の締切日だった。
       caregiver:
         - when:
             op: all
@@ -3513,7 +3528,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 6月30日。{child}の言っていた{word:hope}の締切日だった。
+          text: 1月18日。{child}の言っていた{word:hope}の締切日だった。
       supporter:
         - when:
             op: all
@@ -3523,7 +3538,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 6月30日。{child}の{word:hope}の締切日。申込はできなかった。
+          text: 1月18日。{child}の{word:hope}の締切日。申込はできなかった。
     choices:
       - id: on_time
         label: 申込済み
@@ -3548,7 +3563,7 @@ events:
     country: NO
     title: 広場の誰でもサッカー
     stage:
-      place: riverside
+      place: field
       time: day
       cast:
         - p_child
@@ -3573,8 +3588,8 @@ events:
         - when:
             op: flag
             key: alternative_offered
-          text: 7月半ば。教えてもらった広場の誰でもサッカー（架空）が、今週ある。
-        - text: 7月半ば。「ロフテ」で、ボールとビブスが借りられるようになった。
+          text: 2月のはじめ。教えてもらった広場の誰でもサッカー（架空）が、今週ある。
+        - text: 2月のはじめ。「ロフテ」で、ボールとビブスが借りられるようになった。
     choices:
       - id: go_alt
         label: 広場のサッカーに行ってみる
@@ -3618,9 +3633,9 @@ events:
     version: 1
     fictional: true
     country: NO
-    title: サッカークラブの夏キャンプ
+    title: サッカークラブの冬休みキャンプ
     stage:
-      place: riverside
+      place: field
       time: day
       cast:
         - p_child
@@ -3638,18 +3653,18 @@ events:
         key: applied
     narrative:
       child: |-
-        7月31日。キャンプの初日。新しいスパイクが、まだ少しかたい。
+        2月18日。キャンプの初日。新しいスパイクが、まだ少しかたい。
 
         コーチは、最初に全員の名前を呼んだ。サミラの名前も、ちゃんと正しく発音した。
 
         「ここでは、うまい下手は関係ない。毎日、昨日の自分より一歩だけ前へ」
-      caregiver: 7月31日。今日から{child}の{word:hope}だ。
+      caregiver: 2月18日。今日から{child}の{word:hope}だ。
       supporter:
         - when:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: 7月31日。今日から{child}の{word:hope}が始まるはずだ。
+          text: 2月18日。今日から{child}の{word:hope}が始まるはずだ。
     choices:
       - id: day_a
         label: ディフェンスの練習に打ちこむ
@@ -3702,7 +3717,7 @@ events:
     version: 1
     fictional: true
     country: NO
-    title: 夏の終わりが近づく
+    title: 冬の終わりが近づく
     stage:
       place: riverside
       time: evening
@@ -3719,12 +3734,12 @@ events:
         - when:
             op: flag
             key: participated
-          text: 8月20日。{word:hope}のことを思い出す。これから、どうしたい？
+          text: 3月10日。{word:hope}のことを思い出す。これから、どうしたい？
         - when:
             op: flag
             key: alternative_activity
-          text: 8月20日。{word:hope}には行けなかったけれど、この夏もいくつか、やってみたことがある。これから、どうしたい？
-        - text: 8月20日。この夏も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
+          text: 3月10日。{word:hope}には行けなかったけれど、この冬もいくつか、やってみたことがある。これから、どうしたい？
+        - text: 3月10日。この冬も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
     choices:
       - id: keep_going
         label: これからも続けたい
@@ -3840,7 +3855,7 @@ events:
     version: 1
     fictional: true
     country: NO
-    title: この夏が終わる
+    title: この冬が終わる
     stage:
       place: riverside
       time: evening
@@ -3857,14 +3872,14 @@ events:
             in:
               - changed
           text: |-
-            8月30日。湖で、イングリッドと泳いだ。水は冷たくて、二人で叫んだ。
+            3月20日。凍った湖のほとりで、イングリッドと雪合戦をした。雪が首に入って、二人で叫んだ。
 
             ボールは部屋のすみにある。いつかまた蹴るかもしれないし、蹴らないかもしれない。どっちでも、いいと思えた。
         - when:
             op: flag
             key: participated
           text: |-
-            8月30日。フィヨルドぞいのグラウンド。秋からのチームの練習着を、はじめて着た。
+            3月20日。フィヨルドぞいのグラウンド。春からのチームの練習着を、はじめて着た。
 
             背中に、自分の名前が入っている。正しいつづりで。
 
@@ -3874,7 +3889,7 @@ events:
             key: expressed
             value: false
           text: |-
-            8月30日。グラウンドのフェンスごしに、クラブの練習を見る。
+            3月20日。グラウンドのフェンスごしに、クラブの練習を見る。
 
             結局、誰にも言わなかった。言わなかったのは、自分で決めたことだ。
 
@@ -3883,11 +3898,11 @@ events:
             op: flag
             key: alternative_activity
           text: |-
-            8月30日。広場のサッカーで、またゴールを決めた。
+            3月20日。広場のサッカーで、またゴールを決めた。
 
-            クラブには入れなかった。それは、まだ少しくやしい。でも、この夏にボールを蹴った時間は、ちゃんと自分のものだ。
+            クラブには入れなかった。それは、まだ少しくやしい。でも、この冬にボールを蹴った時間は、ちゃんと自分のものだ。
         - text: |-
-            8月30日。フィヨルドぞいの道。いろいろあった夏だった。
+            3月20日。フィヨルドぞいの道。いろいろあった冬だった。
 
             言えたこと、言えなかったこと。届いたこと、届かなかったこと。空は、まだ明るい。
 
@@ -3897,7 +3912,7 @@ events:
             op: flag
             key: participated
           text: |-
-            8月30日。サミラの初めての練習試合を、フェンスの外から見た。
+            3月20日。サミラの初めての練習試合を、フェンスの外から見た。
 
             ことばはまだ半分しかわからない。でも、まわりの親たちと一緒に、大きな声で名前を呼んだ。
         - when:
@@ -3905,11 +3920,11 @@ events:
             person: p_caregiver
             fact: asp_hope
           text: |-
-            8月30日。サミラはもう、クラブのことを口にしない。
+            3月20日。サミラはもう、クラブのことを口にしない。
 
             あの夜のサミラの顔を、ときどき思い出す。あれで、よかったのだろうか。
         - text: |-
-            8月30日。玄関のスニーカーが、またすり減っていた。
+            3月20日。玄関のスニーカーが、またすり減っていた。
 
             どこで、何をしているのか。今度、聞いてみようか。
       supporter:
@@ -3917,9 +3932,9 @@ events:
             op: flag
             key: gap_reported
           text: |-
-            8月30日。地域の連絡会から、議事録が届いた。「余暇活動カードの枠の拡充と、案内の多言語化を、来年度に向けて検討する」とあった。
+            3月20日。地域の連絡会から、議事録が届いた。「余暇活動カードの枠の拡充と、案内の多言語化を、来年度に向けて検討する」とあった。
 
-            サミラ一人のためではない。でも、サミラの夏がなかったら、この一行はなかった。
+            サミラ一人のためではない。でも、サミラの冬がなかったら、この一行はなかった。
         - when:
             op: all
             of:
@@ -3929,7 +3944,7 @@ events:
                 person: p_supporter
                 fact: asp_hope
           text: |-
-            8月30日。閉まる間際、サミラが練習着のままやってきた。
+            3月20日。閉まる間際、サミラが練習着のままやってきた。
 
             「見て。背番号、もらった」
 
@@ -3939,13 +3954,13 @@ events:
             key: promise_dropped
             value: true
           text: |-
-            8月30日。サミラと交わした「調べておくね」が、行動にならないまま夏が終わった。
+            3月20日。サミラと交わした「調べておくね」が、行動にならないまま冬が終わった。
 
             サミラは、また「ロフテ」に来てくれるだろうか。来てくれたら、まず謝ろうと思う。
         - text: |-
-            8月30日。夏休みが終わる。
+            3月20日。日が、少しずつ長くなってきた。
 
-            この夏、「ロフテ」に来た子どもたち、一人ひとりの顔を思い浮かべる。
+            この冬、「ロフテ」に来た子どもたち、一人ひとりの顔を思い浮かべる。
     choices:
       - id: close
         label: 物語を閉じる

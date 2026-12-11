@@ -1,15 +1,15 @@
 # すべて架空の資源。実在の制度・施設と混同しないよう名称に（架空）を付ける。
 - id: res_hope
-  name: アイルランド語の夏期キャンプ（架空）
+  name: アイルランド語の春期キャンプ（架空）
   category: culture
-  description: アイルランド語が話される地域の家庭に泊まり、3週間ことばと歌と踊りを学ぶキャンプ（架空）。
+  description: アイルランド語が話される地域の家庭に泊まり、2週間ことばと歌と踊りを学ぶキャンプ（架空）。
   eligibility: 12〜17歳
   cost_yen: 850
   distance: バスで4時間（往復の交通費をふくむ）
   capacity: 40人
-  waiting: なし（締切 6月30日）
+  waiting: なし（締切 3月21日）
   awareness: 学校の廊下のチラシ
-  continuity: 夏の1回
+  continuity: 春休みの1回
   how_to_use: 保護者の署名入り申込書を提出
   fictional: true
   region: アイルランドの架空の港町
@@ -17,7 +17,7 @@
   evidence_kind: game_assumption
   review_status: draft
 - id: res_grant
-  name: 夏期キャンプ奨学金（架空）
+  name: 語学キャンプ奨学金（架空）
   category: culture
   description: 語学キャンプの参加費を補助する地域基金（架空）。
   eligibility: 町内に住む12〜17歳（所得要件は設定していない）

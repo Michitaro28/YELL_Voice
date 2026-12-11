@@ -140,3 +140,21 @@ describe('3視点が同じ世界を共有する', () => {
     expect(b.flags.sort()).toEqual(a.flags.sort());
   });
 });
+
+describe('作品ごとの体験が次の場面につながる', () => {
+  it('自分の手で試したことは、話すか決める場面で本人だけが思い出す', async () => {
+    const { WORKS } = await import('@/content');
+    for (const c of WORKS) {
+      const discover = c.events.poster ? 'poster' : 'discover';
+      const s = run('child', { [discover]: 'try_it', decide_to_tell: 'stay_silent' }, { c });
+      const memory = c.events.decide_to_tell!.narrative.child;
+      if (!Array.isArray(memory)) throw new Error('場面の分岐が必要');
+      const text = memory[0]!.text;
+      const scene = s.history.find(h => h.event === 'decide_to_tell')!;
+      expect(s.flags).toContain('tried_activity');
+      expect(scene.texts.child).toContain(text);
+      expect(scene.texts.caregiver ?? '').not.toContain(text);
+      expect(scene.texts.supporter ?? '').not.toContain(text);
+    }
+  });
+});

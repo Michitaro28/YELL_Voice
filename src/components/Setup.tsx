@@ -24,9 +24,9 @@ const ROLE_LOOK = { child: 'child', caregiver: 'guardian', supporter: 'supporter
 
 /** 作品はたねで決まるので、ここでは特定の人物ではなく「立場」として紹介する。 */
 const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string; tint: string }> = {
-  child: { who: 'やってみたいことがある', desc: 'どこかの国の、ある子どもとして生きる。', border: 'border-child', tint: 'bg-[#fdf1ea]' },
-  caregiver: { who: 'その子と暮らす大人', desc: '仕事をしながら、家計をやりくりしている。', border: 'border-caregiver', tint: 'bg-[#eaf5f3]' },
-  supporter: { who: '地域でその子に関わる人', desc: '話を聞き、方法を探す。時間と権限には限りがある。', border: 'border-supporter', tint: 'bg-[#eef0fa]' },
+  child: { who: 'やってみたいことがある', desc: 'だれに、いつ、どんな形で話すかを選ぶ。気持ちが決まるまで待ってもいい。', border: 'border-child', tint: 'bg-[#fdf1ea]' },
+  caregiver: { who: 'その子と暮らす大人', desc: '暮らしをやりくりしながら、子どもの希望に耳を傾け、できることや難しい理由を伝える。', border: 'border-caregiver', tint: 'bg-[#eaf5f3]' },
+  supporter: { who: '地域でその子に関わる人', desc: '本人の言葉を聞き、だれに何を伝えてよいかを確かめ、一緒に方法を探す。', border: 'border-supporter', tint: 'bg-[#eef0fa]' },
 };
 
 export function Setup() {
@@ -119,11 +119,11 @@ export function Setup() {
                         )}
                       </span>
                       <span>
-                        <input type="radio" name="role" value={r} checked={on} onChange={() => setRole(r)} className="mr-2 accent-[#1f2430]" />
+                        <input type="radio" name="role" aria-label={r === 'random' ? 'おまかせ' : ROLE_LABEL[r]} aria-describedby={'role-desc-' + r} value={r} checked={on} onChange={() => setRole(r)} className="mr-2 accent-[#1f2430]" />
                         <span className="text-lg font-bold">{r === 'random' ? 'おまかせ' : ROLE_LABEL[r]}</span>
                       </span>
                       <span className="block text-sm">{intro?.who ?? 'だれになるかは、たねが決める'}</span>
-                      <span className="block text-sm text-muted">{intro?.desc ?? '自分では選ばずに、生まれてみる。'}</span>
+                      <span id={'role-desc-' + r} className="block text-sm text-muted">{intro?.desc ?? '自分では選ばずに、生まれてみる。'}</span>
                     </span>
                   </label>
                 </div>

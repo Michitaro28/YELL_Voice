@@ -1,5 +1,6 @@
 'use client';
 import type { RefObject } from 'react';
+import { RightsMoment, rightsMoment } from './RightsMoment';
 import { CONTENT } from '@/content';
 import { projectFor, type ProjectedLogEntry } from '@/engine/projection';
 import { childName, formatMoney, renderText, seasonOf } from '@/engine/text';
@@ -61,6 +62,7 @@ export function ResultFrame({
   const title = isMyPick ? paras[pickAt]!.slice(2) : (ev?.title ?? '');
   const body = isMyPick ? paras.slice(pickAt + 1).join('\n\n') : entry.text;
   const speaker = speakerOf(entry);
+  const moment = rightsMoment(entry, state.role);
 
   const hex = isMyPick ? ROLE_HEX[state.role] : speaker ? speaker.hex : '#6b645c';
   const badge = isMyPick
@@ -73,7 +75,7 @@ export function ResultFrame({
   const nextLabel = !last ? '次へ' : state.ended ? `この${seasonOf(CONTENT)}の終わりへ` : '次の場面へ';
 
   return (
-    <section aria-labelledby="scene-h" className="fade-up overflow-hidden rounded-xl border-2 bg-white" style={{ borderColor: hex }}>
+    <section aria-labelledby="scene-h" data-scene={responded ? 'dialogue' : 'journal'} className="story-scene overflow-hidden rounded-xl border-2 bg-white" style={{ borderColor: hex }}>
       {stage && (
         <SceneStage content={CONTENT} state={state} info={{ stage, day: entry.day }} viewer={state.role} voices={voices} decisions={decisions} />
       )}
@@ -108,14 +110,14 @@ export function ResultFrame({
         )}
 
         <div className="mt-3 text-[1.05rem]">
-          <Story text={body} stagger baseDelay={0.2} bubbles speaker={speaker} />
+          <Story text={body} bubbles speaker={speaker} />
         </div>
 
+        {moment && <RightsMoment moment={moment} label="この場面から子どもの権利を考える" />}
         {last && <Changes before={before} state={state} />}
 
         <button
-          className="para-in mt-6 w-full rounded-lg bg-ink px-4 py-3 font-bold text-white hover:opacity-90"
-          style={{ animationDelay: `${0.4 + body.split('\n\n').length * 0.35}s` }}
+          className="mt-6 w-full rounded-lg bg-ink px-4 py-3 font-bold text-white hover:opacity-90"
           onClick={onNext}
         >
           {nextLabel} ▶

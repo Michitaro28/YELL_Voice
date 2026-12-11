@@ -10,6 +10,8 @@ scenario:
   work:
     country_name: ケニア
     season: 学期
+    scenery: highland
+    motif: science
     tagline: 雨水をきれいにする箱をつくった14歳。首都の科学フェアに出たい。
     currency:
       unit: シリング
@@ -542,6 +544,13 @@ events:
         npc:
           weight: 1
           reason: まだ自分ごとにしきれない
+      - id: try_it
+        label: 実験ノートに、次に調べたいことを描く
+        effects:
+          - { op: aspiration, id: asp_hope, owner: p_child, text: "{word:want}", status: formed }
+          - { op: set_flag, key: tried_activity }
+        result: フィルターの絵に、砂の厚みを書き入れた。次はここだけ変えて比べよう。発表の前にも、まだ試したいことがある。
+        npc: { weight: 0, reason: 自分の手で試す }
     review_status: draft
   - id: hub_checkin
     version: 1
@@ -736,6 +745,8 @@ events:
       - 12
     narrative:
       child:
+        - when: { op: flag, key: tried_activity }
+          text: 実験ノートをめくる。図なら、何を工夫したのかを指さして話せる。だれになら、このページを見せたいだろう。
         - when:
             op: flag
             key: practiced_saying
@@ -2572,7 +2583,9 @@ events:
           - op: schedule
             event: consent_retry
             delay_days: 4
-        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        result: 「今日は家に連絡しないよ。次に会ったとき、この話をしてもいい？　そのときも、まだ決めなくていいよ」と伝えた。
+        observed:
+          child: 家には連絡しないと聞いて、息をついた。次に会うときまで、どうしたいか考える時間ができた。
         npc:
           weight: 1
           reason: 本人のペースを尊重
@@ -2603,7 +2616,7 @@ events:
           - op: schedule
             event: family_meeting
             delay_days: 1
-        result: 締切を優先して、保護者に連絡した。
+        result: 申請に間に合わせようと、保護者に電話した。何をどこまで伝えるか、本人と決める前に電話は終わっていた。
         observed:
           child: "{caregiver}から{word:hope}のことを聞かれた。{name:p_supporter}が話したらしい。「言わないで」って頼んだのに。"
         npc:
@@ -2935,9 +2948,9 @@ events:
             article: 12
             status: unmet
             note: 理由の説明や本人との話し合いがないまま結論が出た
-        result: 「うちでは無理です」と、話を切り上げた。
+        result: 「うちでは無理です」と言って席を立った。手元には申込用紙が残った。本人が何を楽しみにしていたのか、一度も聞かなかった。
         observed:
-          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          child: "{caregiver}は「うちでは無理です」と席を立った。お金のことかな。日程のことかな。聞きたかったけど、もう話し合いは終わっていた。"
           supporter: 保護者は「うちでは無理です」と話を切り上げた。
         npc:
           weight: 0.3

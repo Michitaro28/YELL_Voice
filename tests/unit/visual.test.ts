@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { compileContent } from '@/content/compile';
 import { decisionsVisibleTo, voicesVisibleTo, weatherOf } from '@/visual/Stage';
-import { loadRawContent } from '../../scripts/load-content';
+import { LOOKS } from '@/schemas/content';
+import { listWorkIds, loadRawContent } from '../../scripts/load-content';
 import { content, run } from './helpers';
 
 describe('場面の絵のデータ', () => {
@@ -24,6 +25,23 @@ describe('場面の絵のデータ', () => {
     expect(weatherOf(6, 1)).toBe('rain');
     expect(weatherOf(6, 4)).toBe('clear');
     expect(weatherOf(7, 1)).toBe('clear');
+  });
+
+  it('雪の季節の作品では、雨の月の天気が雪になる', () => {
+    expect(weatherOf(1, 1, [12, 1, 2], true)).toBe('snow');
+    expect(weatherOf(1, 4, [12, 1, 2], true)).toBe('clear');
+    expect(weatherOf(4, 1, [12, 1, 2], true)).toBe('clear');
+  });
+
+  it('作品ごとに季節の呼び名と見た目があり、夏だけに偏らない', () => {
+    for (const id of listWorkIds()) {
+      const c = compileContent(loadRawContent(id));
+      const w = c.scenario.work;
+      expect(w.season, id).not.toBe('');
+      expect(LOOKS, id).toContain(w.look);
+    }
+    const seasons = new Set(listWorkIds().map((id) => compileContent(loadRawContent(id)).scenario.work.season));
+    expect(seasons.size).toBeGreaterThanOrEqual(4);
   });
 });
 

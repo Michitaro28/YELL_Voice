@@ -5,11 +5,14 @@ scenario:
   id: gb_wales_theatre
   version: 1
   title: 舞台のそでで
-  summary: 14歳のディランは、放課後、弟の面倒をみている。ユースシアターの夏公演に出てみたい。でも、稽古は夕方で、そのあいだ弟はどうする？
+  summary: 14歳のディランは、放課後、弟の面倒をみている。ユースシアターの秋公演に出てみたい。でも、稽古は夕方で、そのあいだ弟はどうする？
   country: GB
   work:
     country_name: ウェールズ（イギリス）
-    season: 夏
+    season: 秋
+    scenery: harbor
+    motif: theatre
+    look: autumn
     tagline: 放課後は弟の世話をしている14歳。ユースシアターの舞台に立ちたい。
     currency:
       unit: £
@@ -31,8 +34,8 @@ scenario:
         desc: 家族の世話をしている子を支える。時間と権限には限りがある。
     deadline_label: オーディションの申込締切
     words:
-      hope: ユースシアターの夏公演
-      want: ユースシアターの夏公演に出たい
+      hope: ユースシアターの秋公演
+      want: ユースシアターの秋公演に出たい
       place: ハーバー
       subject: 演劇
       grant: ユース芸術基金（架空）
@@ -41,15 +44,16 @@ scenario:
       deadline_name: オーディションの申込締切
       new_hope: 映像づくり
       redirect: 家のことを優先すること
-      season: 夏
-    realized_line: 夏公演への出演は実現した。
-    alternative_line: 夏公演には出なかったが、別の形で演じる機会を見つけた。
-    not_realized_line: 夏公演への出演は実現しなかった。
-    hope_label: ディランの夏公演への希望
+      season: 秋
+    realized_line: 秋公演への出演は実現した。
+    alternative_line: 秋公演には出なかったが、別の形で演じる機会を見つけた。
+    not_realized_line: 秋公演への出演は実現しなかった。
+    hope_label: ディランの秋公演への希望
     ending_stage:
       place: riverside
       time: evening
     place_labels:
+      stage: 劇場
       child_room: ディランの部屋
       hidamari: ユースセンター「ハーバー」
       hidamari_office: 「ハーバー」の事務室
@@ -57,15 +61,12 @@ scenario:
       studio: 劇場の稽古場
       riverside: 港の防波堤
       classroom: 学校の教室
-    rainy_months:
-      - 6
-      - 7
-      - 8
+    rainy_months: [10, 11]
     friend:
       flag: friend_close
       name: カーラ
   fictional: true
-  start_month: 6
+  start_month: 9
   start_day: 1
   end_day: 90
   setting: ウェールズの港町（架空）。町の人は英語とウェールズ語を話す。
@@ -111,10 +112,10 @@ scenario:
       to: p_supporter
       trust: 1
   facts:
-    asp_hope: ディランは、ユースシアターの夏公演に出たいと思っている
+    asp_hope: ディランは、ユースシアターの秋公演に出たいと思っている
     child_likes: ディランは人のまねや演じることが好き
     child_quiet: ディランは最近、少し口数が少ない
-    res_hope: ユースシアターの夏公演（参加費とバス代で£180・夕方の稽古が3週間）
+    res_hope: ユースシアターの秋公演（参加費とバス代で£180・夕方の稽古が3週間）
     res_grant: ユース芸術基金（架空）。参加費と、稽古の日の弟の学童延長代を補助。申請には保護者の署名が必要
     res_alt: センターの即興劇ワークショップ（架空・無料）
   initial_knowledge:
@@ -175,9 +176,9 @@ scenario:
           label: 迷っている
           weight: 1
     - key: household_money
-      title: この夏に使えるお金
+      title: この秋に使えるお金
       evidence_kind: game_assumption
-      note: この夏に家計から自由に使えるお金。所得統計ではない仮置き。ユースシアターの夏公演（£180）が払える／払えない両方の家庭を生むための値。
+      note: この秋に家計から自由に使えるお金。所得統計ではない仮置き。ユースシアターの秋公演（£180）が払える／払えない両方の家庭を生むための値。
       options:
         - value: tight
           label: £120
@@ -273,7 +274,7 @@ scenario:
         value: tight
       text:
         child: 家のお金に余裕がないことは、なんとなくわかっている。
-        caregiver: この夏、家計から自由に使えるお金は£120ほど。急な出費があれば、それで終わり。
+        caregiver: この秋、家計から自由に使えるお金は£120ほど。急な出費があれば、それで終わり。
     - id: pr_money_middle
       icon: money
       when:
@@ -281,7 +282,7 @@ scenario:
         value: middle
       text:
         child: 家のお金のことは、よくわからない。聞いたこともない。
-        caregiver: この夏、家計から自由に使えるお金は£300ほど。大きな出費があれば、ほとんど残らない。
+        caregiver: この秋、家計から自由に使えるお金は£300ほど。大きな出費があれば、ほとんど残らない。
     - id: pr_money_room
       icon: money
       when:
@@ -289,7 +290,7 @@ scenario:
         value: room
       text:
         child: 家のお金のことは、よくわからない。困っている様子は、あまりない。
-        caregiver: この夏、家計から自由に使えるお金は£600ほど。少しなら、{child}のために使える。
+        caregiver: この秋、家計から自由に使えるお金は£600ほど。少しなら、{child}のために使える。
     - id: pr_open
       icon: heart
       when:
@@ -432,13 +433,13 @@ events:
       - daily
     narrative:
       child: |-
-        6月の朝。ガレスの靴下が、片方見つからない。
+        9月の朝。ガレスの靴下が、片方見つからない。
 
         「ディラン、ガレスのお弁当、袋に入れといて！」
 
         {caregiver}は、もう仕事の制服を着ている。ガレスは、きのうディランがやった校長先生のものまねを、また見たがっている。
       caregiver: |-
-        6月の朝。早番の日は、7時前に家を出なければならない。
+        9月の朝。早番の日は、7時前に家を出なければならない。
 
         ディランはガレスの靴下を探しながら、ガレスを笑わせている。
     choices:
@@ -507,9 +508,9 @@ events:
       child: |-
         演劇の授業のあと、先生が一枚の紙を配った。
 
-        「ユースシアター 夏公演 ― オーディション参加者募集」
+        「ユースシアター 秋公演 ― オーディション参加者募集」
 
-        3週間、夕方5時から8時まで稽古。参加費とバス代で£180。申込締切は6月30日。
+        3週間、夕方5時から8時まで稽古。参加費とバス代で£180。申込締切は9月30日。
 
         夕方5時。ガレスのお迎えの時間だ。
     choices:
@@ -539,6 +540,13 @@ events:
         npc:
           weight: 1
           reason: まだ自分ごとにしきれない
+      - id: try_it
+        label: 同じせりふを二通りで読んでみる
+        effects:
+          - { op: aspiration, id: asp_hope, owner: p_child, text: "{word:want}", status: formed }
+          - { op: set_flag, key: tried_activity }
+        result: 一度目は相手を引き止めるつもりで。二度目は送り出すつもりで。同じ言葉が違って聞こえた。台本に二本の線を引いた。
+        npc: { weight: 0, reason: 自分の手で試す }
     review_status: draft
   - id: hub_checkin
     version: 1
@@ -735,6 +743,8 @@ events:
       - 12
     narrative:
       child:
+        - when: { op: flag, key: tried_activity }
+          text: 台本の二本の線が目に入る。声に出してみせたら、舞台に立ちたい理由を少し伝えられるかもしれない。
         - when:
             op: flag
             key: practiced_saying
@@ -765,7 +775,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: ユースシアターの夏公演に出たい。オーディションを受けてみたい。夕方のガレスのことも、一緒に考えてほしい。
+            content: ユースシアターの秋公演に出たい。オーディションを受けてみたい。夕方のガレスのことも、一緒に考えてほしい。
             received: true
           - op: know
             person: p_caregiver
@@ -785,7 +795,7 @@ events:
 
           「……あのさ。話がある」
 
-          申込用紙をテーブルに置く。「夏に、劇団の公演があって。出てみたい」
+          申込用紙をテーブルに置く。「秋に、劇団の公演があって。出てみたい」
         observed:
           caregiver: |-
             ガレスが寝たあと、ディランが「話がある」と言ってきた。
@@ -837,7 +847,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースシアターの夏公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
+            content: ユースシアターの秋公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1065,7 +1075,7 @@ events:
             by: p_child
             to: p_caregiver
             method: spoken
-            content: ユースシアターの夏公演に出たい。オーディションを受けてみたい。夕方のガレスのことも、一緒に考えてほしい。
+            content: ユースシアターの秋公演に出たい。オーディションを受けてみたい。夕方のガレスのことも、一緒に考えてほしい。
             received: true
           - op: know
             person: p_caregiver
@@ -1110,7 +1120,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースシアターの夏公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
+            content: ユースシアターの秋公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1158,7 +1168,7 @@ events:
     version: 1
     fictional: true
     country: GB
-    title: ユースシアターの夏公演の話を聞いて
+    title: ユースシアターの秋公演の話を聞いて
     stage:
       place: home_living
       time: evening
@@ -1188,8 +1198,8 @@ events:
                   person: p_caregiver
                   fact: asp_hope
                   source: statement
-          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
-        - text: "{child}が「{word:want}」と言う。{word:cost}。この夏に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+          text: "{name:p_supporter}から連絡があった。{child}が「{word:want}」と思っているらしい。本人からは何も聞いていない。この秋に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
+        - text: "{child}が「{word:want}」と言う。{word:cost}。この秋に使えるお金は残り{money}。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child:
         - when:
             op: flag
@@ -1311,12 +1321,12 @@ events:
               factor: 1.5
               reason: 仕事で疲れている
       - id: redirect
-        label: 「気持ちはわかるけど、夏は家のことを頼みたい」と話す
+        label: 「気持ちはわかるけど、放課後は家のことを頼みたい」と話す
         effects:
           - op: interpret
             aspiration: asp_hope
             by: p_caregiver
-            text: 夏に何かしたい（→家族のために家にいてほしい）
+            text: 放課後に何かしたい（→家族のために家にいてほしい）
             rewritten: true
           - op: decision
             aspiration: asp_hope
@@ -1329,12 +1339,12 @@ events:
             event: retry_ask
             delay_days: 3
         result: |-
-          「気持ちはわかるけど……夏休みは、ガレスのこともあるし、家のことを頼みたいの。あんたがいてくれると、本当に助かるから」
+          「気持ちはわかるけど……放課後は、ガレスのこともあるし、家のことを頼みたいの。あんたがいてくれると、本当に助かるから」
 
           ディランは黙ってうなずいた。
         observed:
           child: |-
-            「夏は、家のことを頼みたいの」
+            「放課後は、家のことを頼みたいの」
 
             うなずくしかなかった。話したかったのは、そういうことじゃなかった。
         npc:
@@ -1601,7 +1611,7 @@ events:
             by: p_child
             to: p_supporter
             method: spoken
-            content: ユースシアターの夏公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
+            content: ユースシアターの秋公演に出たい。でも、ガレスのこともお金のことも、家で言い出せない。
             received: true
           - op: know
             person: p_supporter
@@ -1709,9 +1719,9 @@ events:
           text: |-
             「どうしてだめなのか、ちゃんと聞きたい」。{child}の言葉が、ずっと耳に残っている。
 
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
+            {child}が寝たあと、家計を見直す。この秋に自由に使えるのは{money}。{word:cost}。断ったのなら、理由を話す責任がある。
         - text: |-
-            {child}が寝たあと、家計を見直す。この夏に自由に使えるのは{money}。{word:cost}。
+            {child}が寝たあと、家計を見直す。この秋に自由に使えるのは{money}。{word:cost}。
 
             家賃、光熱費、ガレスの学童代。電卓をたたく音だけが、台所に響く。夕方のガレスのことも、考えなければならない。
     choices:
@@ -1799,7 +1809,7 @@ events:
         result: |-
           次の日の夜、家計のメモとシフト表をディランにも見せた。
 
-          「正直に言うね。この夏は、お金も夕方の時間も、どうしても足りない。ごめん。でも、あんたのやりたいことは応援したい。ほかの方法、一緒に探そう」
+          「正直に言うね。この秋は、お金も夕方の時間も、どうしても足りない。ごめん。でも、あんたのやりたいことは応援したい。ほかの方法、一緒に探そう」
         observed:
           child: |-
             {caregiver}が、家計のメモとシフト表を見せてくれた。
@@ -2573,7 +2583,9 @@ events:
           - op: schedule
             event: consent_retry
             delay_days: 4
-        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        result: 「今日は家に連絡しないよ。次に会ったとき、この話をしてもいい？　そのときも、まだ決めなくていいよ」と伝えた。
+        observed:
+          child: 家には連絡しないと聞いて、息をついた。次に会うときまで、どうしたいか考える時間ができた。
         npc:
           weight: 1
           reason: 本人のペースを尊重
@@ -2604,7 +2616,7 @@ events:
           - op: schedule
             event: family_meeting
             delay_days: 1
-        result: 締切を優先して、保護者に連絡した。
+        result: 申請に間に合わせようと、保護者に電話した。何をどこまで伝えるか、本人と決める前に電話は終わっていた。
         observed:
           child: "{caregiver}から{word:hope}のことを聞かれた。{name:p_supporter}が話したらしい。「言わないで」って頼んだのに。"
         npc:
@@ -2705,14 +2717,14 @@ events:
         - when:
             op: flag
             key: grant_full
-          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この夏に使えるお金は残り{money}。"
+          text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}は、枠が埋まっていたそうだ。この秋に使えるお金は残り{money}。"
         - text: "{name:p_supporter}と{child}と三人で話した。{child}は「{word:want}」という。{word:grant}を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。"
       child: |-
         「{word:place}」の小さな相談室。{name:p_supporter}と{caregiver}と三人で、テーブルを囲んだ。
 
         {name:p_supporter}が目で合図をくれた。深呼吸をひとつして、自分で言った。
 
-        「夏公演のオーディションを、受けたいです。ガレスのことも、ちゃんと考えたい」
+        「秋公演のオーディションを、受けたいです。ガレスのことも、ちゃんと考えたい」
 
         {name:p_supporter}が、基金で弟の学童の延長代も出せるかもしれない、と説明してくれた。
       supporter: |-
@@ -2938,9 +2950,9 @@ events:
             article: 12
             status: unmet
             note: 理由の説明や本人との話し合いがないまま結論が出た
-        result: 「うちでは無理です」と、話を切り上げた。
+        result: 「うちでは無理です」と言って席を立った。手元には申込用紙が残った。本人が何を楽しみにしていたのか、一度も聞かなかった。
         observed:
-          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          child: "{caregiver}は「うちでは無理です」と席を立った。お金のことかな。日程のことかな。聞きたかったけど、もう話し合いは終わっていた。"
           supporter: 保護者は「うちでは無理です」と話を切り上げた。
         npc:
           weight: 0.3
@@ -3006,7 +3018,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: 施設で、今週あと2時間の残業を頼まれた。残業代は£60。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: 施設で、今週あと2時間の残業を頼まれた。残業代は£60。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この秋に使えるお金は残り{money}。
     choices:
       - id: accept_overtime
         label: 引き受ける（家計+£60／時間−2）
@@ -3051,7 +3063,7 @@ events:
     tags:
       - daily
     narrative:
-      supporter: 「{word:place}」の運営会議。この夏の活動費が少しだけ余っている。何に使うかを提案できる。
+      supporter: 「{word:place}」の運営会議。この秋の活動費が少しだけ余っている。何に使うかを提案できる。
     choices:
       - id: hub_alt
         label: きょうだいを連れて来られる即興劇の会をひらくことを提案する
@@ -3208,7 +3220,7 @@ events:
     tags:
       - daily
     narrative:
-      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}。
+      caregiver: ひさしぶりの休み。やることは山ほどある。今週、ゆっくり話せる時間は残り{hours:p_caregiver}時間。この秋に使えるお金は残り{money}。
       child: "{caregiver}の休みの日。家の中が、いつもより少しにぎやかだ。"
     choices:
       - id: outing
@@ -3299,8 +3311,8 @@ events:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: この夏の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
-        - text: この夏の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
+          text: この秋の記録をまとめる。{child}の「{word:want}」という言葉を、どう書き残そう。
+        - text: この秋の記録をまとめる。{child}のことで、書けることは少ない。知らないことのほうが多い。
     choices:
       - id: note_words
         label: 本人の言葉をそのまま書き、自分の解釈と分けて書く
@@ -3344,7 +3356,7 @@ events:
         修理を頼むと、£70かかると言われた。子ども二人ぶんの洗濯物は、待ってくれない。
     choices:
       - id: pay_it
-        label: 修理を頼む（この夏に使えるお金から£70）
+        label: 修理を頼む（この秋に使えるお金から£70）
         effects:
           - op: add_var
             var: household.money
@@ -3503,12 +3515,12 @@ events:
         - when:
             op: flag
             key: applied
-          text: 6月30日。{word:hope}の申込は、もう済んでいる。カレンダーの7月31日に丸をつけた。
+          text: 9月30日。{word:hope}の申込は、もう済んでいる。カレンダーの10月31日に丸をつけた。
         - when:
             op: flag
             key: has_form
-          text: 6月30日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
-        - text: 6月30日。あの{word:hope}の締切日だった。
+          text: 9月30日。{word:deadline_name}が過ぎた。申込は、出せないままだった。
+        - text: 9月30日。あの{word:hope}の締切日だった。
       caregiver:
         - when:
             op: all
@@ -3518,7 +3530,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 6月30日。{child}の言っていた{word:hope}の締切日だった。
+          text: 9月30日。{child}の言っていた{word:hope}の締切日だった。
       supporter:
         - when:
             op: all
@@ -3528,7 +3540,7 @@ events:
                 fact: asp_hope
               - op: not_flag
                 key: applied
-          text: 6月30日。{child}の{word:hope}の締切日。申込はできなかった。
+          text: 9月30日。{child}の{word:hope}の締切日。申込はできなかった。
     choices:
       - id: on_time
         label: 申込済み
@@ -3578,8 +3590,8 @@ events:
         - when:
             op: flag
             key: alternative_offered
-          text: 7月半ば。教えてもらった「ハーバー」の即興劇ワークショップ（架空）が、今週ある。
-        - text: 7月半ば。「ハーバー」で、きょうだいも一緒に参加できる即興劇の会が始まった。
+          text: 10月半ば。教えてもらった「ハーバー」の即興劇ワークショップ（架空）が、今週ある。
+        - text: 10月半ば。「ハーバー」で、きょうだいも一緒に参加できる即興劇の会が始まった。
     choices:
       - id: go_alt
         label: ワークショップに行ってみる
@@ -3623,9 +3635,9 @@ events:
     version: 1
     fictional: true
     country: GB
-    title: ユースシアターの夏公演
+    title: ユースシアターの秋公演
     stage:
-      place: studio
+      place: stage
       time: day
       cast:
         - p_child
@@ -3643,18 +3655,18 @@ events:
         key: applied
     narrative:
       child: |-
-        7月31日。夏公演の本番の日。3週間の稽古は、あっという間だった。
+        10月31日。秋公演の本番の日。3週間の稽古は、あっという間だった。
 
         楽屋の鏡に、知らない自分が映っている。舞台のそでから、客席がちらっと見えた。
 
         演出家が言った。「台詞を言うんじゃない。その人になって、聞くんだ」
-      caregiver: 7月31日。今日から{child}の{word:hope}だ。
+      caregiver: 10月31日。今日から{child}の{word:hope}だ。
       supporter:
         - when:
             op: knows
             person: p_supporter
             fact: asp_hope
-          text: 7月31日。今日から{child}の{word:hope}が始まるはずだ。
+          text: 10月31日。今日から{child}の{word:hope}が始まるはずだ。
     choices:
       - id: day_a
         label: 舞台に出る
@@ -3705,7 +3717,7 @@ events:
     version: 1
     fictional: true
     country: GB
-    title: 夏の終わりが近づく
+    title: 秋の終わりが近づく
     stage:
       place: riverside
       time: evening
@@ -3722,12 +3734,12 @@ events:
         - when:
             op: flag
             key: participated
-          text: 8月20日。{word:hope}のことを思い出す。これから、どうしたい？
+          text: 11月20日。{word:hope}のことを思い出す。これから、どうしたい？
         - when:
             op: flag
             key: alternative_activity
-          text: 8月20日。{word:hope}には行けなかったけれど、この夏もいくつか、やってみたことがある。これから、どうしたい？
-        - text: 8月20日。この夏も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
+          text: 11月20日。{word:hope}には行けなかったけれど、この秋もいくつか、やってみたことがある。これから、どうしたい？
+        - text: 11月20日。この秋も、もうすぐ終わる。{word:subject}のことを、いまはどう思う？
     choices:
       - id: keep_going
         label: これからも続けたい
@@ -3843,7 +3855,7 @@ events:
     version: 1
     fictional: true
     country: GB
-    title: この夏が終わる
+    title: この秋が終わる
     stage:
       place: riverside
       time: evening
@@ -3860,14 +3872,14 @@ events:
             in:
               - changed
           text: |-
-            8月30日。港の防波堤で、スマホでガレスを撮った。カモメと追いかけっこをするガレス。
+            11月30日。港の防波堤で、スマホでガレスを撮った。カモメと追いかけっこをするガレス。
 
             自分で編集した短い映像を、{caregiver}に見せたら、笑ってくれた。
         - when:
             op: flag
             key: participated
           text: |-
-            8月30日。港の防波堤で、ガレスに公演の場面を一人で演じてみせた。
+            11月30日。港の防波堤で、ガレスに公演の場面を一人で演じてみせた。
 
             ガレスはもう、台詞を全部覚えている。
 
@@ -3877,7 +3889,7 @@ events:
             key: expressed
             value: false
           text: |-
-            8月30日。港の防波堤。ガレスがカモメを追いかけている。
+            11月30日。港の防波堤。ガレスがカモメを追いかけている。
 
             結局、誰にも言わなかった。言わなかったのは、自分で決めたことだ。
 
@@ -3886,11 +3898,11 @@ events:
             op: flag
             key: alternative_activity
           text: |-
-            8月30日。港の防波堤で、ガレスと即興劇の続きをした。
+            11月30日。港の防波堤で、ガレスと即興劇の続きをした。
 
-            夏公演には出られなかった。それは、まだ少しくやしい。でも、この夏、演じる時間はちゃんとあった。
+            秋公演には出られなかった。それは、まだ少しくやしい。でも、この秋、演じる時間はちゃんとあった。
         - text: |-
-            8月30日。港の防波堤。いろいろあった夏だった。
+            11月30日。港の防波堤。いろいろあった秋だった。
 
             言えたこと、言えなかったこと。届いたこと、届かなかったこと。ガレスが、背中にもたれて眠っている。
       caregiver:
@@ -3898,7 +3910,7 @@ events:
             op: flag
             key: participated
           text: |-
-            8月30日。冷蔵庫に、夏公演のチラシが貼ってある。ガレスが貼った。
+            11月30日。冷蔵庫に、秋公演のチラシが貼ってある。ガレスが貼った。
 
             夜勤明けの朝、その前で少しだけ立ち止まるのが、最近の習慣になった。
         - when:
@@ -3906,11 +3918,11 @@ events:
             person: p_caregiver
             fact: asp_hope
           text: |-
-            8月30日。ディランはもう、劇団のことを口にしない。今日も、ガレスの面倒をみてくれている。
+            11月30日。ディランはもう、劇団のことを口にしない。今日も、ガレスの面倒をみてくれている。
 
             それに甘えすぎていなかったか。ときどき、考える。
         - text: |-
-            8月30日。ディランがガレスに読む絵本の声が、台所まで聞こえてくる。
+            11月30日。ディランがガレスに読む絵本の声が、台所まで聞こえてくる。
 
             あの子は、本当は何がしたいのだろう。今度、聞いてみようか。
       supporter:
@@ -3918,9 +3930,9 @@ events:
             op: flag
             key: gap_reported
           text: |-
-            8月30日。地域の連絡会から、議事録が届いた。「家族の世話をしている子の活動支援として、ユース芸術基金の枠の拡充を検討する」とあった。
+            11月30日。地域の連絡会から、議事録が届いた。「家族の世話をしている子の活動支援として、ユース芸術基金の枠の拡充を検討する」とあった。
 
-            ディラン一人のためではない。でも、ディランの夏がなかったら、この一行はなかった。
+            ディラン一人のためではない。でも、ディランの秋がなかったら、この一行はなかった。
         - when:
             op: all
             of:
@@ -3930,7 +3942,7 @@ events:
                 person: p_supporter
                 fact: asp_hope
           text: |-
-            8月30日。閉まる間際、ディランとガレスがやってきた。
+            11月30日。閉まる間際、ディランとガレスがやってきた。
 
             「公演の写真。見せるって、約束したから」
 
@@ -3940,13 +3952,13 @@ events:
             key: promise_dropped
             value: true
           text: |-
-            8月30日。ディランと交わした「調べておくね」が、行動にならないまま夏が終わった。
+            11月30日。ディランと交わした「調べておくね」が、行動にならないまま秋が終わった。
 
             ディランは、また「ハーバー」に来てくれるだろうか。来てくれたら、まず謝ろうと思う。
         - text: |-
-            8月30日。夏休みが終わる。
+            11月30日。もうすぐ冬だ。
 
-            この夏、「ハーバー」に来た子どもたち、一人ひとりの顔を思い浮かべる。家族の世話をしながら、それでも来てくれた子たち。
+            この秋、「ハーバー」に来た子どもたち、一人ひとりの顔を思い浮かべる。家族の世話をしながら、それでも来てくれた子たち。
     choices:
       - id: close
         label: 物語を閉じる

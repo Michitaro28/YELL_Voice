@@ -9,6 +9,8 @@ scenario:
   work:
     country_name: 日本
     season: 夏
+    scenery: river
+    motif: art
     tagline: 絵を描くのが好きな中学2年生。夏の美術講座に行きたい。
     currency: { unit: 円, prefix: false, coin: 2000 }
     hours_label: { child: 自由な時間, caregiver: ハルと話せる時間, supporter: ハルに使える時間 }
@@ -395,6 +397,13 @@ events:
           - { op: aspiration, id: asp_workshop, owner: p_child, text: 夏の美術講座に参加したい, status: forming }
         result: 通り過ぎたあとも、ポスターの絵が頭から離れなかった。
         npc: { weight: 1, reason: まだ自分ごとにしきれない }
+      - id: try_it
+        label: 川の色を手帳に描いてみる
+        effects:
+          - { op: aspiration, id: asp_workshop, owner: p_child, text: "夏の美術講座に参加したい", status: formed }
+          - { op: set_flag, key: tried_activity }
+        result: 手帳のすみに青を塗り、上から赤を少し重ねた。ポスターとは違う色になったけれど、その色が好きだった。
+        npc: { weight: 0, reason: 自分の手で試す }
     review_status: draft
 
   - id: hidamari_checkin
@@ -491,6 +500,8 @@ events:
     rights_articles: [12]
     narrative:
       child:
+        - when: { op: flag, key: tried_activity }
+          text: 手帳を開くと、夕方の川の色が残っている。「この色、どうやって描くのかな」。見せながらなら話せる気がした。今日は自分だけで眺めていたい気もする。
         - when: { op: flag, key: practiced_saying }
           text: |-
             夜。かばんの奥の申込用紙を、もう一度広げてみる。締切まで、あと25日。
@@ -1465,7 +1476,9 @@ events:
         label: ハルの気持ちが決まるまで待ち、もう一度聞く
         effects:
           - { op: schedule, event: consent_retry, delay_days: 4 }
-        result: 急がせないことにした。数日後に、もう一度だけ聞いてみる。
+        result: 「今日は家に連絡しないよ。次に会ったとき、この話をしてもいい？　そのときも、まだ決めなくていいよ」と伝えた。
+        observed:
+          child: 家には連絡しないと聞いて、息をついた。次に会うときまで、どうしたいか考える時間ができた。
         npc: { weight: 1, reason: 本人のペースを尊重 }
       - id: override_contact
         label: 締切が近いので、本人に黙って保護者に連絡する
@@ -1476,7 +1489,7 @@ events:
           - { op: rights, article: 16, status: at_risk, note: 本人が断ったのに、希望を保護者へ伝えた（安全上の例外にはあたらない） }
           - { op: set_flag, key: family_contacted }
           - { op: schedule, event: family_meeting, delay_days: 1 }
-        result: 締切を優先して、保護者に連絡した。
+        result: 申請に間に合わせようと、保護者に電話した。何をどこまで伝えるか、本人と決める前に電話は終わっていた。
         observed:
           child: "{caregiver}から講座のことを聞かれた。サエキさんが話したらしい。「言わないで」って頼んだのに。"
         npc: { weight: 0.3, reason: 結果を優先する }
@@ -1614,9 +1627,9 @@ events:
           - *family_meeting_common
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: false, feedback: brief, review_path: false }
           - { op: rights, article: 12, status: unmet, note: 理由の説明や本人との話し合いがないまま結論が出た }
-        result: 「うちでは無理です」と、話を切り上げた。
+        result: 「うちでは無理です」と言って席を立った。手元には申込用紙が残った。本人が何を楽しみにしていたのか、一度も聞かなかった。
         observed:
-          child: "{caregiver}は「うちでは無理です」と言って、話は終わった。"
+          child: "{caregiver}は「うちでは無理です」と席を立った。お金のことかな。日程のことかな。聞きたかったけど、もう話し合いは終わっていた。"
           supporter: 保護者は「うちでは無理です」と話を切り上げた。
         npc:
           weight: 0.3

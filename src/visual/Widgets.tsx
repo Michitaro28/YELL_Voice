@@ -208,7 +208,7 @@ export function SummerCalendar({
                 return (
                   <span
                     key={day}
-                    title={`${month}月${date}日${ms ? `：${ms.map((m) => m.label).join('、')}` : ''}${day === deadlineDay ? '（講座の申込締切）' : ''}`}
+                    title={`${month}月${date}日${ms ? `：${ms.map((m) => m.label).join('、')}` : ''}${day === deadlineDay ? `（${content.scenario.work.deadline_label ?? '締切'}）` : ''}`}
                     className={`relative aspect-square rounded-[2px] ${isToday ? 'cal-today' : ''}`}
                     style={{
                       background: ms ? color : past ? `${color}33` : '#efe9de',

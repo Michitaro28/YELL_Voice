@@ -74,6 +74,9 @@
 - 作品は `content/scenarios/<id>.yaml` 一つにつき一つ。`scenario.id` はファイル名と同じにする（ビルド時に検証）。
 - 社会資源は `content/resources/<id>.yaml`。エンディングは `content/endings/<id>.yaml` があればそれを、なければ共通の `content/endings/generic.yaml` を使う。権利・相談先・出典・現実のカードは全作品で共通。
 - `scenario.work` に、作品ごとの見せ方を書く：`country_name`、`season`（「夏」「学期」など。画面の「この◯◯の前提」「この◯◯が終わる」に使う）、`tagline`、`weight`（抽選の重み。既定1）、`currency`（`unit`・`prefix`・`coin`）、`hours_label`、`roles_intro`（始める前に見せる「あなたは◯◯」）、`deadline_label`、`words`、`realized_line` / `alternative_line` / `not_realized_line`、`hope_label`、`ending_stage`、`place_labels`（場面の絵の名札の上書き）、`rainy_months`、`friend`。
+- `scenery`（屋外の景色。`river` 既定・`harbor`・`fjord`・`city_park`・`highland`・`town`）と `motif`（希望の種類。`art` 既定・`language`・`football`・`theatre`・`music`・`science`・`voice`）で、場面の絵を作品に合わせる。`motif` はポスターの絵記号・黒板・舞台の小物に使う。
+- `look`（季節の見た目。`summer` 既定・`blossom`・`autumn`・`snow`・`rainy`）で、屋外の場面（riverside・field・plaza）に雪・落ち葉・花びら・雨季の水たまりを重ねる。`snow` の作品では、`rainy_months` の雨の日が雪になる。`season`（期間の呼び名）・`start_month` / `start_day`・本文の日付と、季節が食い違わないようにする。
+- 場所（`stage.place`）には、共通の場所に加えて `stage`（舞台）・`assembly`（議場）・`field`（グラウンド）・`plaza`（広場）が使える。名札は `place_labels` で作品ごとに付ける。
 - 作品はたねで抽選される（既定は「おまかせ」）。お金の値は、その作品の通貨の単位で書く（表示は `formatMoney`）。
 - 締切は `deadline`、終わりは `ending`、実現は旗 `participated` という名前で揃える（画面がこの名前を使う）。
 

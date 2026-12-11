@@ -14,7 +14,7 @@ const STEPS: { key: keyof Summary; label: string }[] = [
   { key: 'explained', label: '結果や理由が\n返ってきた' },
 ];
 
-export function VoiceJourney({ summary, color = '#d9734e', name = 'ハル', season = '夏' }: { summary: Summary; color?: string; name?: string; season?: string }) {
+export function VoiceJourney({ summary, color = '#d9734e', name, season }: { summary: Summary; color?: string; name: string; season: string }) {
   // 実現したときは、結果そのものが本人に返っている
   const reached = STEPS.map((s) => (s.key === 'explained' ? summary.explained || summary.realized : summary[s.key]));
   let stop = reached.findIndex((r) => !r);

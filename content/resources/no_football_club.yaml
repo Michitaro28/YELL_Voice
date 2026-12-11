@@ -1,15 +1,15 @@
 # すべて架空の資源。実在の制度・施設と混同しないよう名称に（架空）を付ける。
 - id: res_hope
-  name: 地元サッカークラブの夏キャンプ（架空）
+  name: 地元サッカークラブの冬休みキャンプ（架空）
   category: culture
-  description: 地元クラブの5日間の夏キャンプ。参加すると秋からチームに入れる（架空）。
+  description: 地元クラブの5日間の冬休みキャンプ。参加すると春からチームに入れる（架空）。
   eligibility: 10〜13歳
   cost_yen: 2600
   distance: 自転車で15分
   capacity: 30人
-  waiting: なし（締切 6月30日）
+  waiting: なし（締切 1月18日）
   awareness: 学校の掲示板（ノルウェー語のみ）
-  continuity: 秋からチーム練習
+  continuity: 春からチーム練習
   how_to_use: 保護者がウェブで申込（ノルウェー語）
   fictional: true
   region: ノルウェーの架空の町
@@ -36,14 +36,14 @@
 - id: res_alt
   name: 広場の誰でもサッカー（架空）
   category: culture
-  description: 夏のあいだ、広場で週2回ひらかれる、登録なしで参加できるサッカー（架空）。
+  description: 冬のあいだ、広場で週2回ひらかれる、登録なしで参加できるサッカー（架空）。
   eligibility: 誰でも
   cost_yen: 0
   distance: 徒歩圏
   capacity: 自由参加
   waiting: なし
   awareness: 支援者は知っている
-  continuity: 夏のあいだ
+  continuity: 冬のあいだ
   how_to_use: 当日参加
   fictional: true
   region: ノルウェーの架空の町

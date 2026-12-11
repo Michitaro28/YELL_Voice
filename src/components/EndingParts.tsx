@@ -125,7 +125,7 @@ export function StatsCard({ state, days }: { state: WorldState; days: number }) 
   );
 }
 
-/** つながり: 顔と、自分から見た近さ（ハート）、ハルの希望を知っていたか。 */
+/** つながり: 顔と、自分から見た近さ（ハート）、子どもの希望を知っていたか。 */
 export function PeopleRow({ state, relations, knewHope }: { state: WorldState; relations: { name: string; level: number }[]; knewHope: string[] }) {
   const people = relations
     .map((r) => {
