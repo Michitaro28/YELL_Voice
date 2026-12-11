@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { CONTENT } from '@/content';
-import { renderText } from '@/engine/text';
+import { childName, formatMoney, renderText, seasonOf } from '@/engine/text';
 import type { WorldState } from '@/engine/types';
 import type { Role } from '@/schemas/content';
 import { CountFromZero, Reveal } from './Motion';
@@ -98,7 +98,7 @@ export function StatsCard({ state, days }: { state: WorldState; days: number }) 
   ];
   if (state.role !== 'child') {
     stats.push({
-      label: 'ハルの話を考えて決めた',
+      label: `${childName(CONTENT, state)}の話を考えて決めた`,
       value: state.decisions.filter((d) => d.by === me && d.considered).length,
       unit: '回',
       icon: <EarIcon color={color} />,
@@ -106,7 +106,7 @@ export function StatsCard({ state, days }: { state: WorldState; days: number }) 
   }
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-5">
-      <h2 className="text-center font-serif text-lg font-bold">この夏の数字</h2>
+      <h2 className="text-center font-serif text-lg font-bold">この{seasonOf(CONTENT)}の数字</h2>
       <ul className={`mt-3 grid flex-1 gap-3 ${stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
         {stats.map((s) => (
           <li key={s.label} className="flex flex-col items-center justify-center rounded-xl bg-paper p-3 text-center">
@@ -134,11 +134,12 @@ export function PeopleRow({ state, relations, knewHope }: { state: WorldState; r
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
   const color = ROLE_HEX[state.role];
-  const mio = state.flags.includes('mio_close');
+  const friend = CONTENT.scenario.work.friend;
+  const mio = !!friend && state.flags.includes(friend.flag);
   return (
     <section aria-labelledby="people-h" className="rounded-2xl bg-white p-5">
       <h2 id="people-h" className="text-center font-serif text-lg font-bold">
-        この夏の、まわりの人
+        この{seasonOf(CONTENT)}の、まわりの人
       </h2>
       <ul className="mt-4 flex flex-wrap justify-center gap-3 sm:gap-6">
         {people.map((p, i) => (
@@ -156,12 +157,12 @@ export function PeopleRow({ state, relations, knewHope }: { state: WorldState; r
         {mio && state.role === 'child' && (
           <li className="flex w-24 flex-col items-center text-center sm:w-32">
             <PersonFace look="friend" delay={people.length * 0.15} />
-            <p className="mt-1 font-bold">ミオ</p>
-            <p className="text-xs text-muted">夏のあいだに、仲よくなった</p>
+            <p className="mt-1 font-bold">{friend?.name}</p>
+            <p className="text-xs text-muted">{seasonOf(CONTENT)}のあいだに、仲よくなった</p>
           </li>
         )}
       </ul>
-      {knewHope.length === 0 && <p className="mt-3 text-center text-sm text-muted">ハルの希望を知る大人は、最後までいなかった。</p>}
+      {knewHope.length === 0 && <p className="mt-3 text-center text-sm text-muted">{childName(CONTENT, state)}の希望を知る大人は、最後までいなかった。</p>}
     </section>
   );
 }

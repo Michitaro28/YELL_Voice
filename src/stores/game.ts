@@ -1,7 +1,8 @@
 'use client';
 import { create } from 'zustand';
 import type { Role } from '@/schemas/content';
-import { CONTENT } from '@/content';
+import { CONTENT, contentFor, pickWork, setActiveWork } from '@/content';
+import { keyedRandom } from '@/engine/rng';
 import { ChoiceUnavailableError, choose, createGame } from '@/engine/engine';
 import { computeSummary, type Summary } from '@/engine/summary';
 import { deciderOf } from '@/engine/conditions';
@@ -27,7 +28,8 @@ type GameStore = {
   before: WorldState | null;
   /** 「この夏の前提」を読んだか。始めたとき・別視点でやり直したときに出す（再開時は出さない）。 */
   introSeen: boolean;
-  start: (seed: string, role: Role, saveMode: 'none' | 'local') => void;
+  /** role・work に 'random' を渡すと、世界のたねから決める。 */
+  start: (seed: string, role: Role | 'random', saveMode: 'none' | 'local', work?: string | 'random') => void;
   load: (state: WorldState, saveId: string, notice?: string) => void;
   pick: (choiceId: string) => void;
   /** 同じ初期世界から別のタイムラインを始める（元の履歴は書き換えない）。 */
@@ -76,10 +78,12 @@ export const useGame = create<GameStore>((set, get) => ({
   batchFrom: 0,
   before: null,
   introSeen: true,
-  start: (seed, role, saveMode) => {
+  start: (seed, roleChoice, saveMode, workChoice = 'random') => {
     let state: WorldState;
     try {
-      state = createGame(CONTENT, { seed, role });
+      const work = workChoice === 'random' ? pickWork(seed) : workChoice;
+      const role = roleChoice === 'random' ? pickRole(seed) : roleChoice;
+      state = createGame(setActiveWork(work), { seed, role });
     } catch (e) {
       report(e);
       set({ startError: INTERNAL });
@@ -88,7 +92,10 @@ export const useGame = create<GameStore>((set, get) => ({
     const saveId = newSaveId();
     set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null, introSeen: false, ...fresh(state) });
   },
-  load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null, introSeen: true, ...fresh(state) }),
+  load: (state, saveId, notice) => {
+    setActiveWork(state.scenarioId);
+    set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null, introSeen: true, ...fresh(state) });
+  },
   pick: (choiceId) => {
     const { state, saveMode, saveId } = get();
     if (!state) return;
@@ -111,7 +118,7 @@ export const useGame = create<GameStore>((set, get) => ({
     const prev = digest(state, `前回（${roleName(state.role)}の視点）`);
     let next: WorldState;
     try {
-      next = createGame(CONTENT, { seed: state.seed, role });
+      next = createGame(contentFor(state.scenarioId) ?? CONTENT, { seed: state.seed, role });
     } catch (e) {
       report(e);
       set({ notice: INTERNAL });
@@ -140,10 +147,16 @@ export function currentDigest(s: WorldState): TimelineDigest {
   return digest(s, `今回（${roleName(s.role)}の視点）`);
 }
 
+const ROLES: Role[] = ['child', 'caregiver', 'supporter'];
+/** 「おまかせ」の視点: たねから均等に決める。 */
+export function pickRole(seed: string): Role {
+  return ROLES[Math.min(2, Math.floor(keyedRandom(seed, 'role') * 3))]!;
+}
+
 function roleName(r: Role) {
   return { child: '子ども', caregiver: '親・養育者', supporter: '支援者' }[r];
 }
 
 function autoName(s: WorldState) {
-  return `${roleName(s.role)}・${s.seed}・${s.choiceLog.length}手`;
+  return `${contentFor(s.scenarioId)?.scenario.title ?? ''}・${roleName(s.role)}・${s.seed}・${s.choiceLog.length}手`;
 }

@@ -1,0 +1,282 @@
+# 作品ごとのエンディングがない作品が使う、共通の複合エピローグ。
+# 作品の違いは差し込み語で書き分ける（{child} {caregiver} {name:p_supporter} {word:hope} など。work.words に定義）。
+# 正解発表や人格評価にしない（設計書 §13）。誰かを責める書き方をしない。
+- id: unspoken
+  title: 言えなかった言葉
+  order: 10
+  when: { op: summary, key: expressed, value: false }
+  text:
+    child: |-
+      {word:hope}のことは、結局だれにも話さなかった。話さないと決めたのは、自分だ。
+
+      この{word:season}が終わるころ、案内はもう新しいものに替わっていた。申込の紙は、まだ引き出しの奥にある。捨てられないのは、たぶん、まだ何かを待っているからだ。
+    caregiver: |-
+      {child}が{word:subject}を好きなことは、なんとなく知っていた。
+
+      ある夜、{child}の部屋の机の横に、しわを伸ばした紙が落ちているのを見つけた。{word:hope}の申込の紙だった。締切は、とっくに過ぎていた。「これ、どうしたの」とは、聞けなかった。
+    supporter: |-
+      {child}の口数が少ないことには気づいていた。その奥にあったものは、まだ聞けていない。
+
+      次に「{word:place}」で会ったら、今度こそ、声をかけてみようと思う。
+  reflection: 話さないことも、本人の選択として尊重される。同時に、「話してもいい」と思える関係や機会が、周りにあったかを考えてみよう。
+  review_status: draft
+- id: unheard
+  title: 届かなかった声
+  order: 20
+  when:
+    op: all
+    of:
+      - { op: summary, key: expressed, value: true }
+      - op: any
+        of:
+          - { op: summary, key: received, value: false }
+          - { op: summary, key: dismissed, value: true }
+  text:
+    child: |-
+      勇気を出して話した。でも、返ってきたのは「無理」の一言だった。
+
+      どうしてやりたいのかは、一度も聞かれなかった。それからしばらく、家では{word:subject}の話をしなかった。話しても同じだと思ったから。
+    caregiver: |-
+      あのとき「無理」と答えた。家計を思えば、当然だと思っていた。
+
+      でも、{child}がどんな気持ちで話したのか、どうしてやりたかったのかは、聞かないままだった。最近、{child}は家で{word:subject}の話をしなくなった気がする。
+    supporter: |-
+      {child}の声が、家でどう受け止められたのか、詳しくは知らない。
+
+      ただ、この{word:season}の終わりごろから、{child}は前より少し黙りがちになった。
+  reflection: 「だめ」という結論そのものより、理由の説明や、別の方法を一緒に探す過程がなかったことが、声を届かなくしていないだろうか。断るときにも、できることはある。
+  review_status: draft
+- id: someone_decided
+  title: 誰かが決めた夢
+  order: 30
+  when: { op: summary, key: rewritten, value: true }
+  text:
+    child: |-
+      話したかったのは、{word:hope}のことだった。でも、いつのまにか{word:redirect}の話になっていた。
+
+      うなずいたのは、自分だ。でも、あのうなずきは、本当の「うん」じゃなかった。
+    caregiver: |-
+      {child}のためを思って、{word:redirect}をすすめた。{child}はうなずいていた。
+
+      でも、ときどき、{child}が遠くを見ていることがある。あのうなずきは、本当の「うん」だったのだろうか。
+    supporter: |-
+      {child}の{word:season}の過ごし方は、家で決まったらしい。
+
+      「{word:redirect}になった」と言った{child}の顔は、何かをあきらめたようにも見えた。
+  reflection: 大人が「本人のため」に希望を言い換えるとき、本人の言葉は記録に残っているだろうか。本人が言ったことと、大人の解釈を分けて考えてみよう。
+  review_status: draft
+- id: decided_elsewhere
+  title: 知らないところで
+  order: 40
+  when: { op: summary, key: consent_bypassed, value: true }
+  text:
+    child: |-
+      自分の話が、自分の知らないうちに家に伝わっていた。
+
+      結果がどうであれ、それは自分の口で言いたかった。それ以来、「{word:place}」では、少し言葉を選ぶようになった。
+    caregiver: |-
+      {name:p_supporter}からの連絡で、{child}の希望を知った。
+
+      知らせてくれたのはありがたかった。でも、本当は、{child}の口から聞きたかった。そう思ったことは、まだ誰にも言っていない。
+    supporter: |-
+      早く動くことが、{child}のためだと思った。
+
+      でも、それから{child}は、前のようには話してくれなくなった。急いだのは、誰のためだったのだろう。
+  reflection: 希望が実現したかどうかと、本人が決める過程に参加できたかどうかは、別のことだ。情報を共有するとき、本人の同意はどう扱われるべきだろう（安全の確保が必要な場合は別に考える）。
+  review_status: draft
+- id: promised
+  title: 約束された未来
+  order: 50
+  when: { op: summary, key: promise_dropped, value: true }
+  text:
+    child: |-
+      「ちゃんと話そう」「調べておくね」。その言葉を、しばらく待っていた。
+
+      待っているあいだに、締切の日が来て、過ぎていった。大人は忙しい。それは、わかっている。
+    caregiver: |-
+      この{word:season}、{child}に向けられた約束のひとつが、行動にならないまま過ぎた。
+
+      守れなかったのは、意地悪ではなく、余裕がなかったからかもしれない。それでも、待っていた側から見れば、同じことだったのかもしれない。
+    supporter: |-
+      この{word:season}、{child}に向けられた約束のひとつが、行動にならないまま過ぎた。
+
+      {child}はもう、その話をしてこない。人手の足りなさを、言い訳にはしたくない。でも、それが現実だった。
+  reflection: 約束だけが残り、行動が続かないとき、本人には何が伝わるだろう。忙しさの中でも約束を守れる仕組み（記録、引き継ぎ、人員）はあるだろうか。
+  review_status: draft
+- id: interrupted
+  title: 途切れた支援
+  order: 60
+  when: { op: summary, key: plan_suspended, value: true }
+  text:
+    child: |-
+      {name:p_supporter}との話は、途中で止まってしまった。
+
+      「{word:place}」に行っても、{name:p_supporter}はいつも誰かの対応で走り回っていた。声をかけるタイミングが、つかめなかった。
+    caregiver: |-
+      {child}が誰かに相談していたことを、知っていただろうか。
+
+      ある日、「{word:place}」から、スタッフ募集のチラシが届いた。人が足りないらしい。
+    supporter: |-
+      支援計画は作った。でも、人手が足りず、続けられなかった。
+
+      記録の「次の対応」の欄は、空いたままだ。まず{child}と話そう。それだけは決めている。
+  reflection: 支援が途切れたのは、誰か一人のせいではない。支援する側の時間や人員も、子どもの権利を支える環境の一部だ。
+  review_status: draft
+- id: heard_but
+  title: 聞いてもらえたけれど
+  order: 70
+  when:
+    op: all
+    of:
+      - { op: summary, key: considered, value: true }
+      - { op: summary, key: explained, value: true }
+      - { op: summary, key: realized, value: false }
+  text:
+    child: |-
+      {word:hope}には行けなかった。でも、ちゃんと聞いてもらえた。理由もわかった。
+
+      くやしいのは変わらない。でも、「無理」と言われるのと、「どうして無理か」を一緒に考えるのとは、少しちがった。次は、もっと早く言おうと思う。
+    caregiver: |-
+      かなえてあげられなかった。その理由を、ごまかさずに{child}に話した。
+
+      話し終わったあと、{child}は「次は、自分でも準備する」と言った。その言葉に、少し救われた。
+    supporter: |-
+      希望は実現しなかった。それでも、{child}の声は考慮され、理由は本人に返された。
+
+      「次の機会」のリストに、{child}の名前と「{word:hope}、早めに情報確認」とメモした。
+  reflection: 希望が叶わなくても、十分に考慮され、理由が説明され、次の道が一緒に探されることには意味がある。何がそれを可能にしただろう。
+  review_status: draft
+- id: together
+  title: 一緒に探した道
+  order: 80
+  when:
+    op: all
+    of:
+      - { op: summary, key: plan_created, value: true }
+      - { op: summary, key: realized, value: true }
+      - { op: summary, key: consent_bypassed, value: false }
+  text:
+    child: |-
+      一人では見つけられなかった道を、{name:p_supporter}と{caregiver}と一緒に見つけた。
+
+      終わったあと、{caregiver}と{name:p_supporter}に、その日のことを話した。二人とも、しばらく何も言わなかった。それから、同時に「すごい」と言った。
+    caregiver: |-
+      {word:grant}のような制度があることを、{name:p_supporter}に教わるまで知らなかった。
+
+      一人で抱えていたら、たぶん「無理」と言っていた。誰かに相談していいんだと、この{word:season}、{child}に教えられた気がする。
+    supporter: |-
+      {child}の希望から始まり、{child}の同意のもとで、家族と制度をつないだ。
+
+      記録の最後に、「本人が自分の言葉で保護者に伝えた」と書いた。いちばん大事なのは、たぶんそこだった。
+  reflection: 本人の希望、本人の同意、そして資源。どれか一つが欠けても、この道はなかったかもしれない。
+  review_status: draft
+- id: small_dream
+  title: 小さな夢の実現
+  order: 90
+  when: { op: summary, key: realized, value: true }
+  text:
+    child: |-
+      {word:hope}の日々は、あっという間だった。
+
+      そこで言われた言葉を、ときどき思い出す。それは、{word:subject}のことだけじゃない気がしている。
+    caregiver: |-
+      帰ってきた{child}は、よくしゃべった。
+
+      そこで会った人のこと、できたこと、できなかったこと。こんなに話す{child}を見たのは、ひさしぶりかもしれない。
+    supporter: |-
+      {child}の{word:season}の話を、いつか聞いてみたい。
+
+      「{word:place}」の壁に、{child}の{word:hope}の写真を一枚、貼らせてもらえないか頼んでみようと思う。
+  reflection: 大きな夢でなくてもいい。やってみたいことが一度実現する経験は、次の「やってみたい」を言いやすくするかもしれない。
+  review_status: draft
+- id: chosen_future
+  title: 選べる未来
+  order: 95
+  when: { op: summary, key: voice_respected, value: true }
+  text:
+    child: |-
+      自分の声が、ちゃんと誰かに届いて、考えてもらえた。
+
+      結果がどうだったかより、そのことが、たぶんこの{word:season}いちばん大きかった。次に「やってみたい」と思ったとき、また言ってみようと思える。
+    caregiver: |-
+      {child}の話を聞いて、一緒に考えて、結論とその理由を伝えた。
+
+      簡単ではなかった。でも、{child}がまた何か言ってきたら、同じようにしたいと思う。
+    supporter: |-
+      {child}の声が、届き、考慮され、本人に返る流れを支えられた。
+
+      研修で聞いた言葉を思い出す。「言うとおりにすることではなく、聞いて、考えて、返すこと」。
+  reflection: 意見の尊重は、希望を必ず叶えることではない。聞かれ、考慮され、結果や理由が本人に返ること。それが、選べる未来の土台になる。
+  review_status: draft
+- id: alternative
+  title: 別の形で
+  order: 97
+  when:
+    op: all
+    of:
+      - { op: summary, key: alternative_found, value: true }
+      - { op: summary, key: realized, value: false }
+  text:
+    child: |-
+      {word:hope}には行けなかった。でも、この{word:season}、{word:subject}をやめなかった。
+
+      {word:alt}や「{word:place}」で過ごした時間が、ちゃんと残っている。うまいかどうかは、わからない。でも、そのあいだは、ずっと自分のままでいられた。
+    caregiver: |-
+      {child}は、近くの場所で、また{word:subject}を続けていたようだ。
+
+      お金がなくても、続けられる場所がこの町にあってよかった。
+    supporter: |-
+      費用のかからない機会が、地域に一つでもあってよかった。
+
+      でも、本当は「{word:hope}か、無料の会か」ではなく、どちらも選べるのが理想だと思う。
+  reflection: 大きな機会だけが「実現」ではない。続けられる場所は、地域にどれくらいあるだろう。
+  review_status: draft
+- id: changed
+  title: 夢が変わっても
+  order: 100
+  when: { op: summary, key: aspiration_changed, value: true }
+  text:
+    child: |-
+      {word:subject}は好き。でも今は、{word:new_hope}をやってみたい。
+
+      この{word:season}のはじめには、想像もしなかった。「やりたいこと」は、変わってもいいらしい。変わったことを、ちゃんと言えたのが、ちょっとうれしい。
+    caregiver: |-
+      {child}の「やりたいこと」は、この{word:season}のあいだにも変わった。
+
+      最近、{child}は{word:new_hope}の話ばかりしている。止めようとは思わない。
+    supporter: |-
+      希望は変わるものだ。変わったことも含めて、本人の声として受け止めたい。
+
+      「{word:place}」で、いつか{child}の新しい「やってみたい」を聞ける日が来るかもしれない。
+  reflection: 希望が変わることは失敗ではない。変わった希望も尊重されたか、「もったいない」と押し戻されなかったかを振り返ろう。
+  review_status: draft
+- id: next_children
+  title: 次の子どもたちへ
+  order: 110
+  when: { op: summary, key: gap_reported, value: true }
+  text:
+    child: |-
+      あとで、{name:p_supporter}が教えてくれた。「{child}さんのことがきっかけで、来年、{word:grant}の枠が増えるかもしれない。名前は出してないから安心して」
+
+      自分の{word:season}が、まだ会ったことのない誰かの{word:season}につながるかもしれない。不思議な気持ちだった。
+    caregiver: |-
+      制度の枠が足りないことは、うちだけの問題ではなかったのかもしれない。
+
+      来年、町のお知らせで「{word:grant}の拡充」という小さな記事を見つけたら、{child}に見せようと思う。
+    supporter: |-
+      個人が特定されない形で、枠の不足を地域の連絡会に伝えた。
+
+      一人の子の「行けなかった」は、仕組みの課題を映していた。来年、何かが変わるかもしれない。
+  reflection: 一人の経験から見えた障壁を、仕組みの課題として伝えること。環境は、少しずつ変えられる。
+  review_status: draft
+- id: still_on_the_way
+  title: まだ途中
+  order: 200
+  fallback: true
+  when: { op: flag, key: never_set_placeholder }
+  text:
+    child: この{word:season}の話は、まだ途中だ。明日も、町はいつもどおり動いている。
+    caregiver: "{child}の物語は、まだ続いていく。"
+    supporter: 物語は、まだ途中だ。
+  reflection: どの人生も、ここで終わりではない。
+  review_status: draft

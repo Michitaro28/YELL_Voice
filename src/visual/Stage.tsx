@@ -12,18 +12,23 @@ import { Backdrop, FLOOR, H, W, type Weather } from './Places';
 export const PLACE_LABEL: Record<Place, string> = {
   home_kitchen: '家の台所',
   home_living: '家の居間',
-  child_room: 'ハルの部屋',
+  child_room: '子ども部屋',
   library: '図書館',
-  hidamari: '地域の学習スペース「ひだまり」',
-  hidamari_office: '「ひだまり」の事務室',
-  city_office: '市の窓口（架空）',
+  hidamari: '地域の子どもの居場所',
+  hidamari_office: '居場所の事務室',
+  city_office: '役所の窓口（架空）',
   workplace: '職場',
-  studio: '講座の教室',
+  studio: '教室',
   riverside: '川べり',
   calendar: '壁のカレンダー',
   classroom: '学校の教室',
-  festival: '夏祭り',
+  festival: 'お祭り',
 };
+
+/** 作品ごとの呼び名があればそれを使う。 */
+export function placeLabel(content: CompiledContent, place: Place): string {
+  return content.scenario.work.place_labels[place] ?? PLACE_LABEL[place];
+}
 
 /** 場所ごとの立ち位置（cast の順に使う）。家具と重ならない位置にしてある。 */
 const SLOTS: Record<Place, number[]> = {
@@ -70,8 +75,8 @@ export function monthDate(content: CompiledContent, day: number) {
 }
 
 /** 6月（梅雨）は雨の日が多く、7月からは晴れる。日付から決まる（毎回同じ）。 */
-export function weatherOf(month: number, date: number): Weather {
-  return month === 6 && date % 4 !== 0 ? 'rain' : 'clear';
+export function weatherOf(month: number, date: number, rainyMonths: readonly number[] = [6]): Weather {
+  return rainyMonths.includes(month) && date % 4 !== 0 ? 'rain' : 'clear';
 }
 
 /** その人物がその場で知りえた声だけを返す（自分が出した声と、自分に届いた声）。 */
@@ -140,14 +145,14 @@ export function SceneStage({
 }) {
   const { stage, day } = info;
   const { month, date } = monthDate(content, day);
-  const weather = weatherOf(month, date);
+  const weather = weatherOf(month, date, content.scenario.work.rainy_months);
   const slots = SLOTS[stage.place];
   const cast = stage.cast.filter((id) => state.people[id]).slice(0, slots.length);
   const posOf = new Map(cast.map((id, i) => [id, slots[i]!]));
   const me = state.playerId;
   const extras = stage.extras.slice(0, EXTRA_SLOTS[stage.place].length);
   const names = [...cast.map((id) => renderText(state.people[id]!.name, state, content)), ...extras.map((e) => EXTRA_LABEL[e])];
-  const label = `${PLACE_LABEL[stage.place]}${weather === 'rain' && stage.place !== 'calendar' ? '（雨）' : ''}。${
+  const label = `${placeLabel(content, stage.place)}${weather === 'rain' && stage.place !== 'calendar' ? '（雨）' : ''}。${
     names.length > 0 ? `いる人：${names.join('、')}` : ''
   }`;
 
@@ -159,7 +164,15 @@ export function SceneStage({
       aria-label={label}
       data-viewer={viewer}
     >
-      <Backdrop place={stage.place} time={stage.time} weather={weather} month={month} date={date} />
+      <Backdrop
+        place={stage.place}
+        time={stage.time}
+        weather={weather}
+        month={month}
+        date={date}
+        sign={content.scenario.work.words['place']}
+        subject={content.scenario.work.words['subject']}
+      />
       {stage.time === 'night' && stage.place !== 'riverside' && <rect x={0} y={0} width={W} height={H} fill="#1f2748" opacity={0.18} pointerEvents="none" />}
       {extras.map((e, i) => {
         const x = EXTRA_SLOTS[stage.place][i]!;

@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** 「この夏の前提」を読んで、夏をはじめる。 */
+/** 「この夏の前提」などを読んで、はじめる。季節は作品によって違う（夏・学期）。 */
+const PREMISE_H = /^この.+の前提$/;
+const BEGIN = /^この.+をはじめる$/;
 async function beginSummer(page: Page) {
-  await expect(page.getByRole('heading', { name: 'この夏の前提' })).toBeVisible();
-  await page.getByRole('button', { name: 'この夏をはじめる' }).click();
+  await expect(page.getByRole('heading', { name: PREMISE_H })).toBeVisible();
+  await page.getByRole('button', { name: BEGIN }).click();
 }
 
 async function playToEnd(page: Page, role: string) {
@@ -12,7 +14,7 @@ async function playToEnd(page: Page, role: string) {
   await page.getByRole('button', { name: 'この視点ではじめる' }).click();
   await beginSummer(page);
   for (let i = 0; i < 240; i++) {
-    if (await page.getByRole('heading', { name: 'この夏の終わりに' }).isVisible()) return;
+    if (await page.getByRole('heading', { name: /^この.+の終わりに$/ }).isVisible()) return;
     const scene = page.locator('section[aria-labelledby="scene-h"]');
     await expect(scene).toBeVisible();
     await scene.getByRole('button').and(page.locator(':enabled')).first().click();
@@ -75,7 +77,7 @@ test('キーボードだけで選択できる', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'この視点ではじめる' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#premise-h')).toBeFocused();
-  await page.getByRole('button', { name: 'この夏をはじめる' }).focus();
+  await page.getByRole('button', { name: BEGIN }).focus();
   await page.keyboard.press('Enter');
   const heading = page.locator('#scene-h');
   await expect(heading).toBeFocused();
@@ -105,6 +107,7 @@ test('保存して再開できる', async ({ page }) => {
 test('はじめる前に前提を見せ、選べない出来事は一つのボタンで受けとめる', async ({ page }) => {
   await page.goto('/play/');
   await page.getByRole('textbox').first().fill('forced');
+  await page.getByLabel('子ども').check(); // 子どもの視点には、どの作品にも選べない出来事がある
   await page.getByRole('button', { name: 'この視点ではじめる' }).click();
   await expect(page.getByText('あなたが選んだものではありません')).toBeVisible();
   await beginSummer(page);
@@ -115,4 +118,14 @@ test('はじめる前に前提を見せ、選べない出来事は一つのボ�
   }
   await expect(scene.getByText('これは、あなたが選んだことではありません')).toBeVisible();
   await expect(scene.getByRole('button')).toHaveCount(1);
+});
+
+test('作品を選んで、その国の物語としてはじまる', async ({ page }) => {
+  await page.goto('/play/');
+  await page.getByRole('combobox').selectOption({ label: 'ケニア：水をきれいにする箱' });
+  await page.getByLabel('子ども').check();
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  await expect(page.getByRole('heading', { name: 'この学期の前提' })).toBeVisible();
+  await expect(page.getByText('生まれた国はケニアです。')).toBeAttached();
+  await expect(page.getByText('ワンジル（14歳）')).toBeVisible();
 });

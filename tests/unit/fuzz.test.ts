@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { choose, createGame } from '@/engine/engine';
 import { pickThemes } from '@/engine/endings';
 import { keyedRandom } from '@/engine/rng';
-import { content } from './helpers';
+import { compileContent } from '@/content/compile';
+import { listWorkIds, loadRawContent } from '../../scripts/load-content';
 
 describe('多数シードの自動試行', () => {
-  it('全視点・ランダムな選択で必ず終了し、全テーマ・全イベントに到達できる', () => {
+  it.each(listWorkIds())('%s: 全視点・ランダムな選択で必ず終了し、全テーマ・全イベントに到達できる', (work) => {
+    const content = compileContent(loadRawContent(work));
     const themes = new Set<string>();
     const events = new Set<string>();
     for (const role of ['child', 'caregiver', 'supporter'] as const) {

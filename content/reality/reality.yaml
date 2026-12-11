@@ -2,9 +2,11 @@
 # - 値は source_ref の出典から引用する（数値以外の文章・図は転載しない。要約は公式訳ではない）。
 # - 出典が verified でないカードは本番ビルドから除外され、開発版では「確認待ち」と表示される。
 # - show_when はエンディングで出す条件（省略すると、いつも出す）。
+# - country を書いたカードは、その国の作品のエンディングにだけ出す（日本の調査を他国の物語に重ねない）。
 
 - id: taiken_none
   placement: ending
+  country: JP
   order: 10
   title: 学校の外の「やってみたい」にも、差がある
   text: 1年のあいだ、学校の外でスポーツや音楽、自然の中での体験などを何もしなかった小学生の割合です。家庭の収入によって、約2.6倍の差がありました。
@@ -19,6 +21,7 @@
 
 - id: taiken_reasons
   placement: ending
+  country: JP
   order: 20
   show_when: { op: summary, key: realized, value: false }
   title: あきらめた理由は、お金だけじゃない
@@ -38,6 +41,7 @@
 
 - id: taiken_art
   placement: ending
+  country: JP
   order: 30
   title: 美術館に行くことにも、差がある
   text: 家庭の収入によって、音楽や、美術館・博物館に行くような体験に参加している小学生の割合が違いました。

@@ -14,7 +14,7 @@ const STEPS: { key: keyof Summary; label: string }[] = [
   { key: 'explained', label: '結果や理由が\n返ってきた' },
 ];
 
-export function VoiceJourney({ summary, color = '#d9734e' }: { summary: Summary; color?: string }) {
+export function VoiceJourney({ summary, color = '#d9734e', name = 'ハル', season = '夏' }: { summary: Summary; color?: string; name?: string; season?: string }) {
   // 実現したときは、結果そのものが本人に返っている
   const reached = STEPS.map((s) => (s.key === 'explained' ? summary.explained || summary.realized : summary[s.key]));
   let stop = reached.findIndex((r) => !r);
@@ -30,10 +30,10 @@ export function VoiceJourney({ summary, color = '#d9734e' }: { summary: Summary;
   // 話さないことも本人の選択として尊重する（「失敗」として描かない）
   const summaryText =
     stop === n
-      ? 'ハルの声は、最後まで道をたどった。'
+      ? `${name}の声は、最後まで道をたどった。`
       : stop === 1
-        ? 'ハルは、この夏、気持ちを胸にしまっておいた。'
-        : `ハルの声は「${plain(STEPS[stop - 1]?.label ?? 'はじまり')}」のところまで進み、「${plain(STEPS[stop]!.label)}」の手前で止まった。`;
+        ? `${name}は、この${season}、気持ちを胸にしまっておいた。`
+        : `${name}の声は「${plain(STEPS[stop - 1]?.label ?? 'はじまり')}」のところまで進み、「${plain(STEPS[stop]!.label)}」の手前で止まった。`;
 
   return (
     <figure className="rounded-xl border border-line bg-white p-4">

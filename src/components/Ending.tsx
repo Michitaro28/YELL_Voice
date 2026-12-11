@@ -15,7 +15,7 @@ import { RealityCards } from './Reality';
 import { evalCondition } from '@/engine/conditions';
 import { decisionsVisibleTo, SceneStage, voicesVisibleTo } from '@/visual/Stage';
 import { Face, lookForRole } from '@/visual/Figure';
-import { renderText } from '@/engine/text';
+import { childName, formatMoney, renderText, seasonOf } from '@/engine/text';
 import { VoiceJourney } from '@/visual/VoiceJourney';
 import { SummerCalendar } from '@/visual/Widgets';
 import { downloadText } from './download';
@@ -42,20 +42,23 @@ export function Ending() {
     .filter((p) => p.role !== 'child' && state.knowledge.some((k) => k.person === p.id && k.fact === CONTENT.scenario.focus_aspiration))
     .map((p) => p.id);
   const child = Object.values(state.people).find((p) => p.role === 'child')!.id;
+  const friend = CONTENT.scenario.work.friend;
   const finalStage = {
-    place: 'riverside' as const,
-    time: 'evening' as const,
+    place: CONTENT.scenario.work.ending_stage.place,
+    time: CONTENT.scenario.work.ending_stage.time,
     // あなた自身も、かならずその場にいる
     cast: [...new Set([child, ...knewHope, state.playerId])],
     // 夏のあいだに仲よくなった友だちのミオも、そばにいる
-    extras: state.flags.includes('mio_close') ? (['friend'] as const).slice() : [],
+    extras: friend && state.flags.includes(friend.flag) ? (['friend'] as const).slice() : [],
   };
   const myView = projectFor(CONTENT, state, state.role);
+  const name = childName(CONTENT, state);
+  const season = seasonOf(CONTENT);
   // 最後の場面（夏の終わり）の本文。あなたの視点で見た、この夏の結び。
   const finalText = myView.log.findLast((e) => e.event === 'ending')?.text;
   const ref = buildReflection(CONTENT, state);
   // 現実の統計・実践のカード（この夏に起きたことに関係するものだけ）
-  const realityCards = CONTENT.reality.filter((c) => c.placement.includes('ending') && (!c.show_when || evalCondition(c.show_when, state, CONTENT)));
+  const realityCards = CONTENT.reality.filter((c) => c.placement.includes('ending') && (!c.country || c.country === CONTENT.scenario.country) && (!c.show_when || evalCondition(c.show_when, state, CONTENT)));
   const lookByName = (name: string) => {
     const p = Object.values(state.people).find((x) => renderText(x.name, state, CONTENT) === name);
     return p ? lookForRole(p.role as Role, name) : ('guardian' as const);
@@ -70,7 +73,7 @@ export function Ending() {
 
   return (
     <div className="space-y-6">
-      <h1 className="rise text-center font-serif text-3xl font-bold sm:text-4xl">この夏の終わりに</h1>
+      <h1 className="rise text-center font-serif text-3xl font-bold sm:text-4xl">この{season}の終わりに</h1>
       <div className="rise mx-auto max-w-3xl" style={{ animationDelay: '0.15s' }}>
         <div className="overflow-hidden rounded-2xl border border-line">
           <SceneStage content={CONTENT} state={state} info={{ stage: finalStage, day: CONTENT.scenario.end_day }} viewer={state.role} />
@@ -109,7 +112,7 @@ export function Ending() {
         {tab === 'epilogue' && (
           <div className="space-y-5">
             <Reveal>
-              <VoiceJourney summary={summary} color={ROLE_HEX.child} />
+              <VoiceJourney summary={summary} color={ROLE_HEX.child} name={name} season={season} />
             </Reveal>
             <div className="grid gap-4 md:grid-cols-2">
               <Reveal className="h-full">
@@ -122,7 +125,7 @@ export function Ending() {
             <p className="text-center text-xs text-muted">「声が届いたか」と「希望がかなったか」は、べつべつに見ています。</p>
             <Reveal>
               <figure className="rounded-2xl bg-white p-4">
-                <figcaption className="mb-2 font-serif text-lg font-bold">あなたが見た、この夏</figcaption>
+                <figcaption className="mb-2 font-serif text-lg font-bold">あなたが見た、この{season}</figcaption>
                 <SummerCalendar content={CONTENT} today={CONTENT.scenario.end_day} role={state.role} marks={calendarMarks(myView)} ended />
               </figure>
             </Reveal>
@@ -140,7 +143,7 @@ export function Ending() {
               <RealityCards
                 cards={realityCards}
                 heading="ゲームの外の、ほんとうのこと"
-                lead="ハルの物語は架空です。でも、似たことは現実にも起きています。"
+                lead={`${name}の物語は架空です。でも、似たことは現実にも起きています。`}
               />
             </div>
           </div>

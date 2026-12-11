@@ -60,9 +60,9 @@ export function HoursPips({ hours, weekly, role }: { hours: number; weekly: numb
 }
 
 /** お金。硬貨ひとつ = 2,000円の積み上げで表す（上限15枚）。 */
-export function MoneyCoins({ money }: { money: number }) {
+export function MoneyCoins({ money, coin = 2000, format = (n: number) => `${n.toLocaleString('ja-JP')} 円` }: { money: number; coin?: number; format?: (n: number) => string }) {
   const shown = useCountUp(money);
-  const coins = Math.min(15, Math.ceil(money / 2000));
+  const coins = Math.min(15, Math.ceil(money / coin));
   return (
     <div className="flex items-end gap-3">
       <svg viewBox="0 0 40 64" className="h-16 w-10 shrink-0" aria-hidden="true">
@@ -73,7 +73,7 @@ export function MoneyCoins({ money }: { money: number }) {
           </g>
         ))}
       </svg>
-      <p className="text-lg font-bold tabular-nums">{shown.toLocaleString('ja-JP')} 円</p>
+      <p className="text-lg font-bold tabular-nums">{format(shown)}</p>
     </div>
   );
 }
@@ -195,7 +195,7 @@ export function SummerCalendar({
   const { month: tm, date: td } = monthDate(content, today);
   const color = ROLE_COLOR[role];
   return (
-    <div role="img" aria-label={`この夏のカレンダー。${ended ? '夏が終わった。' : `今日は${tm}月${td}日。`}出来事のあった日：${marks.length}日。`}>
+    <div role="img" aria-label={`この${content.scenario.work.season}のカレンダー。${ended ? `${content.scenario.work.season}が終わった。` : `今日は${tm}月${td}日。`}出来事のあった日：${marks.length}日。`}>
       <div className="space-y-1">
         {[...rows.entries()].map(([month, days]) => (
           <div key={month} className="flex items-center gap-1.5">

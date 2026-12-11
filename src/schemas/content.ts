@@ -321,6 +321,51 @@ export const PersonTemplateSchema = z
   })
   .strict();
 
+/** 作品の表示に使う情報（画面の言葉・通貨・季節など）。判定には使わない。 */
+export const WorkInfoSchema = z
+  .object({
+    /** 国名（表示用）。 */
+    country_name: z.string(),
+    /** 「この夏」の「夏」。作品の期間の呼び名（夏・学期 など）。 */
+    season: z.string().default('夏'),
+    /** 作品を選ぶ・明かすときのひとこと。 */
+    tagline: z.string(),
+    /** 抽選の重み（ゲーム上の仮定）。 */
+    weight: z.number().positive().default(1),
+    currency: z
+      .object({ unit: z.string(), prefix: z.boolean().default(false), coin: z.number().positive() })
+      .strict()
+      .default({ unit: '円', prefix: false, coin: 2000 }),
+    hours_label: z.object({ child: z.string(), caregiver: z.string(), supporter: z.string() }).strict(),
+    roles_intro: z
+      .object({
+        child: z.object({ who: z.string(), desc: z.string() }).strict(),
+        caregiver: z.object({ who: z.string(), desc: z.string() }).strict(),
+        supporter: z.object({ who: z.string(), desc: z.string() }).strict(),
+      })
+      .strict(),
+    /** カレンダーの赤い印の説明（例: 講座の申込締切）。締切イベントは id が deadline。 */
+    deadline_label: z.string().optional(),
+    /** 差し込み語 {word:キー}。エンディングの共通文などで使う。 */
+    words: z.record(Id, z.string()).default({}),
+    /** エピローグの一文（希望の実現）。 */
+    realized_line: z.string(),
+    alternative_line: z.string(),
+    not_realized_line: z.string(),
+    /** 振り返りで、希望をどう呼ぶか（例: ハルの講座への希望）。 */
+    hope_label: z.string(),
+    /** 最後の場面の場所と時間。 */
+    ending_stage: z.object({ place: z.enum(PLACES), time: z.enum(['morning', 'day', 'evening', 'night']).default('evening') }).strict(),
+    /** 場所の呼び名の上書き（例: hidamari → 地域の学習スペース「ひだまり」）。 */
+    place_labels: z.partialRecord(z.enum(PLACES), z.string()).default({}),
+    /** 雨の日がある月（場面の絵の天気。表示専用）。 */
+    rainy_months: z.array(z.number().int().min(1).max(12)).default([]),
+    /** 子どもの友だち（いれば、最後の場面にいる）。flag が立っているときだけ。 */
+    friend: z.object({ flag: Id, name: z.string() }).strict().optional(),
+  })
+  .strict();
+export type WorkInfo = z.infer<typeof WorkInfoSchema>;
+
 export const ScenarioSchema = z
   .object({
     id: Id,
@@ -328,6 +373,7 @@ export const ScenarioSchema = z
     title: z.string(),
     summary: z.string(),
     country: z.string().length(2),
+    work: WorkInfoSchema,
     fictional: z.literal(true),
     /** 0日目の暦（月・日）。年は持たない。 */
     start_month: z.number().int().min(1).max(12),
@@ -503,6 +549,8 @@ export const RealityCardSchema = z
       .transform((p) => (Array.isArray(p) ? p : [p])),
     /** 国・地域の札（例: ノルウェー、EU）。日本の資料では省略。 */
     region: z.string().optional(),
+    /** エンディングで、この国の作品のときだけ出す（省略すると、どの作品でも出す）。 */
+    country: z.string().length(2).optional(),
     order: z.number().int().default(0),
     show_when: ConditionSchema.optional(),
     title: z.string(),

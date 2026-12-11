@@ -2,7 +2,7 @@
 import type { RefObject } from 'react';
 import { CONTENT } from '@/content';
 import { projectFor, type ProjectedLogEntry } from '@/engine/projection';
-import { renderText } from '@/engine/text';
+import { childName, formatMoney, renderText, seasonOf } from '@/engine/text';
 import type { WorldState } from '@/engine/types';
 import { ROLE_HEX, stageOfEntry } from '@/visual/entries';
 import { lookForRole } from '@/visual/Figure';
@@ -70,7 +70,7 @@ export function ResultFrame({
     : speaker
       ? `${speaker.name}の${responded ? '返事' : '様子'}`
       : 'できごと';
-  const nextLabel = !last ? '次へ' : state.ended ? 'この夏の終わりへ' : '次の場面へ';
+  const nextLabel = !last ? '次へ' : state.ended ? `この${seasonOf(CONTENT)}の終わりへ` : '次の場面へ';
 
   return (
     <section aria-labelledby="scene-h" className="fade-up overflow-hidden rounded-xl border-2 bg-white" style={{ borderColor: hex }}>
@@ -139,7 +139,7 @@ function Changes({ before, state }: { before: WorldState | null; state: WorldSta
   if (b.me.hours < a.me.hours) items.push({ text: `時間を${a.me.hours - b.me.hours}時間使った` });
   if (a.money !== null && b.money !== null && a.money !== b.money) {
     const d = b.money - a.money;
-    items.push({ text: `この夏に使えるお金 ${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString('ja-JP')}円` });
+    items.push({ text: `この${seasonOf(CONTENT)}に使えるお金 ${d > 0 ? '+' : '−'}${formatMoney(CONTENT, Math.abs(d))}` });
   }
   for (const asp of b.aspirations) {
     const old = a.aspirations.find((x) => x.id === asp.id);

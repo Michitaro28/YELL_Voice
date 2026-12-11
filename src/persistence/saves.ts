@@ -19,6 +19,8 @@ export const SaveRecordSchema = z
     updatedAt: z.string().max(40),
     schemaVersion: z.number().int(),
     contentVersion: z.string().max(80),
+    /** 作品ID。以前のセーブにはないので、ないときは最初の作品（夏の美術講座）として読む。 */
+    scenarioId: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/).optional(),
     seed: z.string().regex(/^[a-zA-Z0-9_-]{1,32}$/),
     role: RoleSchema,
     choices: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).max(500),
@@ -34,6 +36,7 @@ export function toSaveRecord(state: WorldState, id: string, name: string, now: D
     updatedAt: now.toISOString(),
     schemaVersion: state.schemaVersion,
     contentVersion: state.contentVersion,
+    scenarioId: state.scenarioId,
     seed: state.seed,
     role: state.role,
     choices: [...state.choiceLog],
@@ -44,8 +47,20 @@ export type LoadResult =
   | { ok: true; state: WorldState; versionMismatch: boolean; record: SaveRecord }
   | { ok: false; error: string };
 
+/** 作品の引き方: 作品そのもの（その作品のセーブだけ読める）か、作品IDから引く関数。 */
+export type WorkLookup = CompiledContent | ((id: string) => CompiledContent | undefined);
+const LEGACY_WORK = 'jp_summer_art';
+
+function resolveWork(lookup: WorkLookup, record: SaveRecord): CompiledContent | undefined {
+  const id = record.scenarioId ?? LEGACY_WORK;
+  if (typeof lookup === 'function') return lookup(id);
+  return lookup.scenario.id === id ? lookup : undefined;
+}
+
 /** セーブから状態を復元する。版が違う場合は再生を試み、結果に注意書きを付ける。 */
-export function restore(content: CompiledContent, record: SaveRecord): LoadResult {
+export function restore(lookup: WorkLookup, record: SaveRecord): LoadResult {
+  const content = resolveWork(lookup, record);
+  if (!content) return { ok: false, error: 'このセーブの作品は、この版のゲームにはありません。' };
   if (record.schemaVersion !== SCHEMA_VERSION) {
     return { ok: false, error: `このセーブは別の形式（schema v${record.schemaVersion}）で作られたため、読み込めません。` };
   }
@@ -67,7 +82,7 @@ export function restore(content: CompiledContent, record: SaveRecord): LoadResul
 }
 
 /** JSON 文字列の読み込み。サイズ・型・再生の順に検証し、HTML やコードは一切実行しない。 */
-export function parseImport(content: CompiledContent, text: string): LoadResult {
+export function parseImport(content: WorkLookup, text: string): LoadResult {
   if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) return { ok: false, error: 'ファイルが大きすぎます。' };
   let json: unknown;
   try {

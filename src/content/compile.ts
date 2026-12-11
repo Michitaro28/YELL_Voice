@@ -223,7 +223,11 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
   const checkText = (t: string, where: string) => {
     for (const m of t.matchAll(PLACEHOLDER_RE)) {
       const [, key, arg] = m;
-      if (key === 'money') continue;
+      if (key === 'money' || key === 'child') continue;
+      if (key === 'word') {
+        if (!arg || scenario.work.words[arg] === undefined) problems.push(`${where}: 差し込み語 {word:${arg}} が work.words にない`);
+        continue;
+      }
       if (key === 'hours' || key === 'name') {
         if (!arg || !personIds.has(arg)) problems.push(`${where}: 差し込み語 {${key}:${arg}} の人物が未定義`);
         continue;

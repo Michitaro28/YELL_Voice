@@ -5,9 +5,9 @@ import { LockIcon } from '@/visual/PremiseIcon';
 import { Reveal } from './Motion';
 
 const STEPS = [
-  { n: 1, title: '立場をえらぶ', text: '子ども・親・支援者のだれかになって、同じ夏を生きる。', art: <ThreeFaces /> },
+  { n: 1, title: '国と立場が決まる', text: '世界のたねで、国と物語と立場が決まる。子ども・養育者・支援者のだれかとして生きる。', art: <ThreeFaces /> },
   { n: 2, title: '出来事に向きあう', text: '自分で選べることも、選べないこともある。前提も人それぞれ。', art: <Choices /> },
-  { n: 3, title: '声のゆくえを見る', text: '気持ちは届いた？ 考えてもらえた？ 夏の終わりにふりかえる。', art: <VoicePath /> },
+  { n: 3, title: '声のゆくえを見る', text: '気持ちは届いた？ 考えてもらえた？ 季節の終わりにふりかえる。', art: <VoicePath /> },
 ];
 
 export function HowToPlay() {

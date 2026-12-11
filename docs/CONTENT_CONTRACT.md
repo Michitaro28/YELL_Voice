@@ -69,6 +69,18 @@
 | resource | 資源の状態（known / open / applied / used / full / unavailable）。状態を知るのは、選択した本人と `inform: [人物ID]` で知らされた人だけ |
 | end | 終了 |
 
+## 作品（work）
+
+- 作品は `content/scenarios/<id>.yaml` 一つにつき一つ。`scenario.id` はファイル名と同じにする（ビルド時に検証）。
+- 社会資源は `content/resources/<id>.yaml`。エンディングは `content/endings/<id>.yaml` があればそれを、なければ共通の `content/endings/generic.yaml` を使う。権利・相談先・出典・現実のカードは全作品で共通。
+- `scenario.work` に、作品ごとの見せ方を書く：`country_name`、`season`（「夏」「学期」など。画面の「この◯◯の前提」「この◯◯が終わる」に使う）、`tagline`、`weight`（抽選の重み。既定1）、`currency`（`unit`・`prefix`・`coin`）、`hours_label`、`roles_intro`（始める前に見せる「あなたは◯◯」）、`deadline_label`、`words`、`realized_line` / `alternative_line` / `not_realized_line`、`hope_label`、`ending_stage`、`place_labels`（場面の絵の名札の上書き）、`rainy_months`、`friend`。
+- 作品はたねで抽選される（既定は「おまかせ」）。お金の値は、その作品の通貨の単位で書く（表示は `formatMoney`）。
+- 締切は `deadline`、終わりは `ending`、実現は旗 `participated` という名前で揃える（画面がこの名前を使う）。
+
+## 差し込み語
+
+`{caregiver}` などのラベル、`{money}`（作品の通貨で表示）、`{hours:人物ID}`、`{name:人物ID}`、`{child}`（子どもの名前）、`{word:キー}`（`work.words` の語。語の中にも差し込み語を書ける）。イベントの題名（title）には差し込まれないので、そのまま書く。共通エンディング（generic）は、新しい作品が `hope` `want` `place` `subject` `grant` `alt` `cost` `deadline_name` `new_hope` `redirect` `season` の語を持つ前提で書かれている。
+
 ## 検証（`npm run validate`）
 
-型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice（条件・コストなし）、世界生成の人物・変数、前提の when と generated_is の値、forced（選択肢一つ・条件/コストなし）、相談先の確認情報、到達不能イベント、fallback エンディングの存在。
+型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice（条件・コストなし）、世界生成の人物・変数、前提の when と generated_is の値、forced（選択肢一つ・条件/コストなし）、相談先の確認情報、到達不能イベント、fallback エンディングの存在、`scenario.id` とファイル名の一致（全作品をそれぞれ検証）。全作品について、多数シードの自動試行（`tests/unit/fuzz.test.ts`）で全イベント・全テーマへの到達を確かめる。

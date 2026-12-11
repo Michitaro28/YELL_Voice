@@ -21,5 +21,8 @@ export function calendarMarks(view: RoleView): CalendarMark[] {
   });
 }
 
-export const DEADLINE_DAY = CONTENT.scenario.initial_events.find((x) => x.event === 'deadline')?.day;
+/** 締切の日（作品の初期予約に deadline があれば）。作品を切り替えるので、毎回引く。 */
+export function deadlineDay(): number | undefined {
+  return CONTENT.scenario.initial_events.find((x) => x.event === 'deadline')?.day;
+}
 

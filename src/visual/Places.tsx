@@ -178,7 +178,7 @@ function ArtPoster({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
-export function Backdrop({ place, time, weather, month, date }: { place: Place } & BackdropProps) {
+export function Backdrop({ place, time, weather, month, date, sign, subject }: { place: Place; sign?: string; subject?: string } & BackdropProps) {
   const id = `${place}-${time}`;
   const lit = time === 'night' || time === 'evening';
   switch (place) {
@@ -256,7 +256,7 @@ export function Backdrop({ place, time, weather, month, date }: { place: Place }
               <line key={i} className="sun-ray" style={{ animationDelay: `${i * 0.2}s`, transformOrigin: '58px 34px' }} x1={58 + Math.cos((i * Math.PI) / 4) * 16} y1={34 + Math.sin((i * Math.PI) / 4) * 16} x2={58 + Math.cos((i * Math.PI) / 4) * 21} y2={34 + Math.sin((i * Math.PI) / 4) * 21} stroke="#f2b84b" strokeWidth={2} strokeLinecap="round" />
             ))}
             <text x={58} y={62} textAnchor="middle" fontSize={8} fill="#8a6a2c" fontWeight={700}>
-              ひだまり
+              {sign ?? 'ひだまり'}
             </text>
           </g>
           <Window id={id} x={118} y={22} w={64} h={44} time={time} weather={weather} />
@@ -394,7 +394,7 @@ export function Backdrop({ place, time, weather, month, date }: { place: Place }
         <Room wall="#eef0e6" floor="#c7a983">
           <rect x={70} y={18} width={150} height={56} rx={2} fill="#3f6b55" stroke="#a98a62" strokeWidth={3} />
           <text x={145} y={38} textAnchor="middle" fontSize={8} fill="#f1f1e6">
-            {`${month}月${date}日　美術`}
+            {`${month}月${date}日　${subject ?? '美術'}`}
           </text>
           <path d="M92,58 q14,-12 28,0 t28,0 t28,0" stroke="#f1f1e6" strokeWidth={1} fill="none" opacity={0.8} />
           <rect x={70} y={74} width={150} height={4} fill="#a98a62" />

@@ -6,6 +6,32 @@ scenario:
   title: 夏の美術講座
   summary: 中学2年のハルは、絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。その希望は、誰に、どう届くだろう。
   country: JP
+  work:
+    country_name: 日本
+    season: 夏
+    tagline: 絵を描くのが好きな中学2年生。夏の美術講座に行きたい。
+    currency: { unit: 円, prefix: false, coin: 2000 }
+    hours_label: { child: 自由な時間, caregiver: ハルと話せる時間, supporter: ハルに使える時間 }
+    roles_intro:
+      child: { who: ハル（中学2年）, desc: 絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。 }
+      caregiver: { who: ハルの養育者, desc: 仕事をしながら家計をやりくりしている。ハルと話せる時間は多くない。 }
+      supporter: { who: サエキさん（地域の学習スペースのスタッフ）, desc: 何人もの子に関わる。使える時間と権限には限りがある。 }
+    deadline_label: 講座の申込締切
+    words: { hope: 美術講座, place: ひだまり, subject: 美術 }
+    place_labels:
+      child_room: ハルの部屋
+      hidamari: 地域の学習スペース「ひだまり」
+      hidamari_office: 「ひだまり」の事務室
+      city_office: 市の窓口（架空）
+      studio: 講座の教室
+      festival: 夏祭り
+    rainy_months: [6]
+    realized_line: 講座への参加は実現した。
+    alternative_line: 講座には行かなかったが、別の形で描く機会を見つけた。
+    not_realized_line: 講座への参加は実現しなかった。
+    hope_label: ハルの講座への希望
+    ending_stage: { place: riverside, time: evening }
+    friend: { flag: mio_close, name: ミオ }
   fictional: true
   start_month: 6
   start_day: 1

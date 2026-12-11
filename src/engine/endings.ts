@@ -5,7 +5,7 @@ import type { CompiledContent, EndingTheme, Role } from '@/schemas/content';
 import { deciderOf, evalCondition } from './conditions';
 
 import { computeSummary, type Summary } from './summary';
-import { dayToDate, renderText } from './text';
+import { childName, dayToDate, renderText } from './text';
 import type { WorldState } from './types';
 
 export type Epilogue = {
@@ -30,24 +30,26 @@ export function buildEpilogue(content: CompiledContent, s: WorldState, role: Rol
     text: renderText(t.text[role], s, content),
     reflection: renderText(t.reflection, s, content),
   }));
+  const name = childName(content, s);
+  const w = content.scenario.work;
   const voiceLine = summary.voice_respected
-    ? 'ハルの声は、届き、考慮され、結果や理由が本人に返された。'
+    ? `${name}の声は、届き、考慮され、結果や理由が本人に返された。`
     : !summary.expressed
-      ? 'ハルの希望は、言葉になって誰かに届く前にとどまった。'
+      ? `${name}の希望は、言葉になって誰かに届く前にとどまった。`
       : !summary.received
-        ? 'ハルの声は、受け止められなかった。'
+        ? `${name}の声は、受け止められなかった。`
         : summary.consent_bypassed
-          ? 'ハルの声は伝わったが、本人の知らないところで話が進んだ。'
+          ? `${name}の声は伝わったが、本人の知らないところで話が進んだ。`
           : summary.rewritten
-            ? 'ハルの声は、別の希望に置きかえて受け取られた。'
+            ? `${name}の声は、別の希望に置きかえて受け取られた。`
             : !summary.considered
-              ? 'ハルの声は届いたが、十分に考慮されなかった。'
+              ? `${name}の声は届いたが、十分に考慮されなかった。`
               : '考慮はされたが、その結果や理由は本人に十分に返されなかった。';
-  const realizationLine = summary.realized
-    ? '講座への参加は実現した。'
-    : summary.alternative_found
-      ? '講座には行かなかったが、別の形で描く機会を見つけた。'
-      : '講座への参加は実現しなかった。';
+  const realizationLine = renderText(
+    summary.realized ? w.realized_line : summary.alternative_found ? w.alternative_line : w.not_realized_line,
+    s,
+    content,
+  );
   return { themes, voiceLine, realizationLine, summary };
 }
 
@@ -85,7 +87,7 @@ export function buildReflection(content: CompiledContent, s: WorldState): Reflec
     const items = ks
       .filter((k) => k.fact === asp || content.scenario.facts[k.fact])
       .map((k) => {
-        const fact = k.fact === asp ? 'ハルの講座への希望' : content.scenario.facts[k.fact];
+        const fact = k.fact === asp ? renderText(content.scenario.work.hope_label, s, content) : content.scenario.facts[k.fact];
         const src = { self: '本人', observation: '観察', statement: '本人の言葉', hearsay: '伝聞', inference: '推測' }[k.source];
         return `${fact}（${src}・${dayToDate(content, k.day)}）`;
       });

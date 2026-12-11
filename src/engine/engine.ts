@@ -8,7 +8,7 @@ import { ROLES } from '@/schemas/content';
 import { EngineError, evalAll, evalCondition, readVar, writeVar, type EngineOptions } from './conditions';
 import { applyEffect, scheduleEvent } from './effects';
 import { keyedRandom, weightedPick } from './rng';
-import { renderText } from './text';
+import { formatMoney, renderText, seasonOf } from './text';
 import { SCHEMA_VERSION, type AwaitingChoice, type HistoryEntry, type WorldState } from './types';
 
 export { EngineError, type EngineOptions };
@@ -129,15 +129,16 @@ export function evaluateChoices(
     for (const c of choice.costs) {
       const have = readVar(s, c.var);
       if (have < c.amount) {
-        return { choice, visible: true, available: false, reason: costReason(c.var, c.amount, have, actor) };
+        return { choice, visible: true, available: false, reason: costReason(content, c.var, c.amount, have, actor) };
       }
     }
     return { choice, visible: true, available: true };
   });
 }
 
-function costReason(path: string, need: number, have: number, _actor: Role | 'system') {
-  if (path === 'household.money') return `お金が足りない（必要 ${need.toLocaleString('ja-JP')}円／この夏に使えるお金の残り ${have.toLocaleString('ja-JP')}円）`;
+function costReason(content: CompiledContent, path: string, need: number, have: number, _actor: Role | 'system') {
+  if (path === 'household.money')
+    return `お金が足りない（必要 ${formatMoney(content, need)}／この${seasonOf(content)}に使えるお金の残り ${formatMoney(content, have)}）`;
   return `時間が足りない（必要 ${need}時間／今週の残り ${have}時間）`;
 }
 

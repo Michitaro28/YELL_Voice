@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Role } from '@/schemas/content';
-import { CONTENT } from '@/content';
+import { contentFor, WORKS } from '@/content';
 import { randomSeed } from '@/engine/rng';
 import { ROLE_LABEL } from '@/engine/projection';
 import {
@@ -22,17 +22,19 @@ import { downloadText } from './download';
 /** 視点選びの絵。養育者の見た目は世界のたねで決まるので、ここでは特定しない絵にする。 */
 const ROLE_LOOK = { child: 'child', caregiver: 'guardian', supporter: 'supporter' } as const;
 
+/** 作品はたねで決まるので、ここでは特定の人物ではなく「立場」として紹介する。 */
 const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string; tint: string }> = {
-  child: { who: 'ハル（中学2年）', desc: '絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。', border: 'border-child', tint: 'bg-[#fdf1ea]' },
-  caregiver: { who: 'ハルの養育者', desc: '仕事をしながら家計をやりくりしている。ハルと話せる時間は多くない。', border: 'border-caregiver', tint: 'bg-[#eaf5f3]' },
-  supporter: { who: 'サエキさん（地域の学習スペースのスタッフ）', desc: '何人もの子に関わる。使える時間と権限には限りがある。', border: 'border-supporter', tint: 'bg-[#eef0fa]' },
+  child: { who: 'やってみたいことがある', desc: 'どこかの国の、ある子どもとして生きる。', border: 'border-child', tint: 'bg-[#fdf1ea]' },
+  caregiver: { who: 'その子と暮らす大人', desc: '仕事をしながら、家計をやりくりしている。', border: 'border-caregiver', tint: 'bg-[#eaf5f3]' },
+  supporter: { who: '地域でその子に関わる人', desc: '話を聞き、方法を探す。時間と権限には限りがある。', border: 'border-supporter', tint: 'bg-[#eef0fa]' },
 };
 
 export function Setup() {
   const start = useGame((s) => s.start);
   const load = useGame((s) => s.load);
   const startError = useGame((s) => s.startError);
-  const [role, setRole] = useState<Role>('child');
+  const [role, setRole] = useState<Role | 'random'>('random');
+  const [work, setWork] = useState<string>('random');
   const [seed, setSeed] = useState('');
   const [saveMode, setSaveMode] = useState<'none' | 'local'>('none');
   const [saves, setSaves] = useState<SaveRecord[]>([]);
@@ -49,13 +51,13 @@ export function Setup() {
   const seedValid = /^[a-zA-Z0-9_-]{1,32}$/.test(seed);
 
   function onLoad(r: SaveRecord) {
-    const res = restore(CONTENT, r);
+    const res = restore(contentFor, r);
     if (!res.ok) return setMessage(res.error);
     load(res.state, r.id, res.versionMismatch ? 'このセーブは以前の版で作られました。内容が少し変わっている可能性があります。' : undefined);
   }
 
   async function onImport(file: File) {
-    const res = parseImport(CONTENT, await file.text());
+    const res = parseImport(contentFor, await file.text());
     if (!res.ok) return setMessage(res.error);
     // 手元のセーブを上書きしないよう、新しい ID で保存する。
     const saved = importAsNew(res.record);
@@ -67,52 +69,63 @@ export function Setup() {
   return (
     <div className="space-y-8">
       <div className="rise">
-        <p className="text-xs tracking-widest text-muted">シナリオ</p>
-        <h1 className="font-serif text-3xl font-bold">{CONTENT.scenario.title}</h1>
-        <p className="mt-2 text-muted">{CONTENT.scenario.summary}</p>
+        <p className="text-xs tracking-widest text-muted">{WORKS.length}つの作品・{new Set(WORKS.map((w) => w.scenario.country)).size}つの国</p>
+        <h1 className="font-serif text-3xl font-bold">どこで、だれとして生きる？</h1>
+        <p className="mt-2 text-muted">国も、物語も、家庭の事情も、世界のたねで決まります。あなたが選べるのは、その先のことです。</p>
       </div>
 
       <form
         className="space-y-8"
         onSubmit={(e) => {
           e.preventDefault();
-          if (seedValid) start(seed, role, saveMode);
+          if (seedValid) start(seed, role, saveMode, work);
         }}
       >
+        <WorkPicker work={work} setWork={setWork} />
+
         <fieldset>
           <legend className="flex items-center gap-2 font-bold">
-            <StepNo n={1} />
+            <StepNo n={2} />
             だれの視点で生きる？
           </legend>
-          <p className="mt-1 text-sm text-muted">3つの視点は、同じ世界・同じ出来事を共有しています。</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {(['child', 'caregiver', 'supporter'] as const).map((r, i) => {
+          <p className="mt-1 text-sm text-muted">3つの視点は、同じ世界・同じ出来事を共有しています。どの作品でも、この3つの立場があります。</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(['random', 'child', 'caregiver', 'supporter'] as const).map((r, i) => {
               const on = role === r;
+              const intro = r === 'random' ? null : ROLE_INTRO[r];
               return (
                 <div key={r} className="para-in" style={{ animationDelay: `${i * 0.1}s` }}>
-                <label
-                  className={`lift relative block h-full cursor-pointer rounded-xl border-2 border-l-8 ${ROLE_INTRO[r].border} p-4 focus-within:ring-2 focus-within:ring-ink ${
-                    on ? `lift-on ring-2 ring-ink ${ROLE_INTRO[r].tint}` : 'border-line bg-white hover:bg-paper'
-                  }`}
-                  style={{ borderLeftColor: ROLE_HEX[r] }}
-                >
-                  {on && (
-                    <span className="stamp absolute right-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">
-                      ✓ えらんだ
+                  <label
+                    className={`lift relative block h-full cursor-pointer rounded-xl border-2 border-l-8 p-4 focus-within:ring-2 focus-within:ring-ink ${
+                      on ? `lift-on ring-2 ring-ink ${intro?.tint ?? 'bg-[#f6efe3]'}` : 'border-line bg-white hover:bg-paper'
+                    }`}
+                    style={{ borderLeftColor: r === 'random' ? '#1f2430' : ROLE_HEX[r] }}
+                  >
+                    {on && (
+                      <span className="stamp absolute right-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">
+                        ✓ えらんだ
+                      </span>
+                    )}
+                    <span className="flex flex-col items-center gap-2 text-center">
+                      <span key={on ? 'on' : 'off'} className={`flex h-28 items-end ${on ? 'hop' : ''}`}>
+                        {r === 'random' ? (
+                          <span className="flex items-end gap-0.5">
+                            <Portrait look="guardian" className="h-20 w-10 opacity-80" />
+                            <Portrait look="child" className="h-24 w-12" />
+                            <Portrait look="supporter" className="h-20 w-10 opacity-80" />
+                          </span>
+                        ) : (
+                          <Portrait look={ROLE_LOOK[r]} className="h-28 w-16" />
+                        )}
+                      </span>
+                      <span>
+                        <input type="radio" name="role" value={r} checked={on} onChange={() => setRole(r)} className="mr-2 accent-[#1f2430]" />
+                        <span className="text-lg font-bold">{r === 'random' ? 'おまかせ' : ROLE_LABEL[r]}</span>
+                      </span>
+                      <span className="block text-sm">{intro?.who ?? 'だれになるかは、たねが決める'}</span>
+                      <span className="block text-sm text-muted">{intro?.desc ?? '自分では選ばずに、生まれてみる。'}</span>
                     </span>
-                  )}
-                  <span className="flex flex-col items-center gap-2 text-center">
-                    <span key={on ? 'on' : 'off'} className={on ? 'hop' : ''}>
-                      <Portrait look={ROLE_LOOK[r]} className="h-28 w-16" />
-                    </span>
-                    <span>
-                      <input type="radio" name="role" value={r} checked={on} onChange={() => setRole(r)} className="mr-2 accent-[#1f2430]" />
-                      <span className="text-lg font-bold">{ROLE_LABEL[r]}</span>
-                    </span>
-                    <span className="block text-sm">{ROLE_INTRO[r].who}</span>
-                    <span className="block text-sm text-muted">{ROLE_INTRO[r].desc}</span>
-                  </span>
-                </label>
+                  </label>
                 </div>
               );
             })}
@@ -121,7 +134,7 @@ export function Setup() {
 
         <div>
           <label htmlFor={seedId} className="flex items-center gap-2 font-bold">
-            <StepNo n={2} />
+            <StepNo n={3} />
             世界のたね（シード）
           </label>
           <p className="mt-1 text-sm text-muted">
@@ -156,7 +169,7 @@ export function Setup() {
 
         <fieldset>
           <legend className="flex items-center gap-2 font-bold">
-            <StepNo n={3} />
+            <StepNo n={4} />
             保存する？
           </legend>
           <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
@@ -304,6 +317,88 @@ function SaveIcon({ kind }: { kind: 'leaf' | 'box' }) {
             <path d="M8 12l8 4 8-4M16 16v9" />
           </>
         )}
+      </g>
+    </svg>
+  );
+}
+
+/** 作品と国：既定は「おまかせ」（たねで抽選）。授業などで同じ作品を遊ぶときは選べる。 */
+function WorkPicker({ work, setWork }: { work: string; setWork: (w: string) => void }) {
+  const selectId = useId();
+  return (
+    <fieldset>
+      <legend className="flex items-center gap-2 font-bold">
+        <StepNo n={1} />
+        どの国の、どんな物語？
+      </legend>
+      <p className="mt-1 text-sm text-muted">
+        『おまかせ』では、たねで作品が決まります（どの作品も同じ割合。人口の割合ではなく、ゲーム上の仮定です）。
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label
+          className={`lift flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 focus-within:ring-2 focus-within:ring-ink ${
+            work === 'random' ? 'lift-on border-ink bg-white' : 'border-line bg-white/60 hover:bg-white'
+          }`}
+        >
+          <input type="radio" name="work" checked={work === 'random'} onChange={() => setWork('random')} className="accent-[#1f2430]" />
+          <GlobeDice />
+          <span>
+            <span className="block font-bold">おまかせ（たねで決まる）</span>
+            <span className="block text-sm text-muted">
+              {[...new Set(WORKS.map((w) => w.scenario.work.country_name))].join('・')}のどこか
+            </span>
+          </span>
+        </label>
+        <div
+          className={`lift flex items-center gap-3 rounded-xl border-2 p-3 focus-within:ring-2 focus-within:ring-ink ${
+            work !== 'random' ? 'lift-on border-ink bg-white' : 'border-line bg-white/60'
+          }`}
+        >
+          <input
+            type="radio"
+            name="work"
+            aria-label="作品をえらぶ"
+            checked={work !== 'random'}
+            onChange={() => setWork(WORKS[0]!.scenario.id)}
+            className="accent-[#1f2430]"
+          />
+          <span className="min-w-0 flex-1">
+            <label htmlFor={selectId} className="block font-bold">
+              作品をえらぶ
+            </label>
+            <select
+              id={selectId}
+              value={work === 'random' ? '' : work}
+              onChange={(e) => setWork(e.target.value || 'random')}
+              className="mt-1 w-full rounded-lg border-2 border-line bg-white px-2 py-1.5 text-sm"
+            >
+              <option value="">（えらばない）</option>
+              {WORKS.map((w) => (
+                <option key={w.scenario.id} value={w.scenario.id}>
+                  {w.scenario.work.country_name}：{w.scenario.title}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
+      </div>
+      {work !== 'random' && contentFor(work) && (
+        <p className="fade-up mt-2 rounded-lg bg-white p-3 text-sm">{contentFor(work)!.scenario.summary}</p>
+      )}
+    </fieldset>
+  );
+}
+
+function GlobeDice() {
+  return (
+    <svg viewBox="0 0 40 40" className="h-11 w-11 shrink-0" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" fill="#e3ecf5" stroke="#36597d" strokeWidth="2" />
+      <path d="M3 20h34M20 3c6 6 6 28 0 34M20 3c-6 6-6 28 0 34" fill="none" stroke="#36597d" strokeOpacity=".5" strokeWidth="1.5" />
+      <g className="floaty">
+        <rect x="24" y="22" width="14" height="14" rx="3" fill="#fff" stroke="#1f2430" strokeWidth="1.6" />
+        <circle cx="28" cy="26" r="1.3" fill="#d9734e" />
+        <circle cx="31" cy="29" r="1.3" fill="#2f8a83" />
+        <circle cx="34" cy="32" r="1.3" fill="#4a5bb0" />
       </g>
     </svg>
   );

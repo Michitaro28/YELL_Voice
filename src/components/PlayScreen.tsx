@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/content';
 import { premiseFor, projectFor, ROLE_LABEL, type ProjectedLogEntry, type RoleView } from '@/engine/projection';
-import { dayToDate } from '@/engine/text';
+import { dayToDate, formatMoney, seasonOf } from '@/engine/text';
 import type { WorldState } from '@/engine/types';
 import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
-import { calendarMarks, DEADLINE_DAY, ROLE_HEX, stageOfEntry } from '@/visual/entries';
+import { calendarMarks, deadlineDay, ROLE_HEX, stageOfEntry } from '@/visual/entries';
 import { decisionsVisibleTo, SceneStage, voicesVisibleTo } from '@/visual/Stage';
 import { LockIcon, PremiseIcon } from '@/visual/PremiseIcon';
 import { HopePlant, HoursPips, LetterIcon, MoneyCoins, SummerCalendar, TrustDots } from '@/visual/Widgets';
@@ -239,25 +239,25 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
   const knowsHope = view.aspirations.length > 0;
   return (
     <aside aria-label="あなたの状況" className="space-y-4 text-sm">
-      <Panel title="この夏">
-        <SummerCalendar content={CONTENT} today={view.day} role={view.role} marks={calendarMarks(view)} deadlineDay={knowsHope ? DEADLINE_DAY : undefined} />
+      <Panel title={`この${seasonOf(CONTENT)}`}>
+        <SummerCalendar content={CONTENT} today={view.day} role={view.role} marks={calendarMarks(view)} deadlineDay={knowsHope ? deadlineDay() : undefined} />
         <p className="mt-2 text-xs text-muted">
           1マスが1日。濃いマスは、あなたの視点で出来事があった日。
-          {knowsHope && DEADLINE_DAY !== undefined && <>赤い印は講座の申込締切（{dayToDate(CONTENT, DEADLINE_DAY)}）。</>}
+          {knowsHope && deadlineDay() !== undefined && <>赤い印は{CONTENT.scenario.work.deadline_label ?? '締切'}（{dayToDate(CONTENT, deadlineDay()!)}）。</>}
         </p>
       </Panel>
 
       <Panel title="時間とお金" flashKey={`${view.me.hours}/${view.me.weeklyHours}/${view.money}`}>
-        <p className="mb-1">{view.role === 'child' ? '自由な時間' : view.role === 'caregiver' ? 'ハルと話せる時間' : 'ハルに使える時間'}</p>
+        <p className="mb-1">{CONTENT.scenario.work.hours_label[view.role]}</p>
         <HoursPips hours={view.me.hours} weekly={view.me.weeklyHours} role={view.role} />
         <p className="mt-1 text-xs text-muted">
           今週 残り {view.me.hours} / {view.me.weeklyHours} 時間（砂時計ひとつが1時間）
         </p>
         {view.money !== null && (
           <div className="mt-3">
-            <p className="mb-1">この夏に使えるお金</p>
-            <MoneyCoins money={view.money} />
-            <p className="text-xs text-muted">硬貨ひとつが約2,000円</p>
+            <p className="mb-1">この{seasonOf(CONTENT)}に使えるお金</p>
+            <MoneyCoins money={view.money} coin={CONTENT.scenario.work.currency.coin} format={(n) => formatMoney(CONTENT, n)} />
+            <p className="text-xs text-muted">硬貨ひとつが約{formatMoney(CONTENT, CONTENT.scenario.work.currency.coin)}</p>
           </div>
         )}
       </Panel>
@@ -368,7 +368,7 @@ function PremisePanel({ state }: { state: WorldState }) {
   if (items.length === 0) return null;
   return (
     <details className="rounded-lg border border-line bg-white p-3">
-      <summary className="cursor-pointer font-bold">この夏の前提（選んでいない条件）</summary>
+      <summary className="cursor-pointer font-bold">この{seasonOf(CONTENT)}の前提（選んでいない条件）</summary>
       <ul className="mt-2 space-y-2">
         {items.map((p) => (
           <li key={p.id} className="flex items-start gap-2">
@@ -386,7 +386,7 @@ function SummerProgress({ day, role }: { day: number; role: WorldState['role'] }
   const end = CONTENT.scenario.end_day;
   const pct = Math.min(100, Math.round((day / end) * 100));
   return (
-    <div className="mt-1.5 flex items-center gap-2" aria-label={`夏の${pct}%まで進んだ`}>
+    <div className="mt-1.5 flex items-center gap-2" aria-label={`${seasonOf(CONTENT)}の${pct}%まで進んだ`}>
       <span aria-hidden="true">🌱</span>
       <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-paper">
         <div className="progress-fill h-full rounded-full" style={{ width: `${Math.max(2, pct)}%`, backgroundColor: ROLE_HEX[role] }} />
