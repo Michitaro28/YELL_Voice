@@ -110,18 +110,40 @@ export function listSaves(st: StorageLike | null = storage()): SaveRecord[] {
   }
 }
 
-export function putSave(record: SaveRecord, st: StorageLike | null = storage()) {
-  if (!st) return;
+/** 保存する。容量不足や保存禁止の端末では false を返す（例外は外に出さない）。 */
+export function putSave(record: SaveRecord, st: StorageLike | null = storage()): boolean {
+  if (!st) return false;
   const all = listSaves(st).filter((x) => x.id !== record.id);
   all.unshift(record);
-  st.setItem(STORAGE_KEY, JSON.stringify(all.slice(0, 20)));
+  return safely(() => st.setItem(STORAGE_KEY, JSON.stringify(all.slice(0, 20))));
 }
 
-export function deleteSave(id: string, st: StorageLike | null = storage()) {
-  if (!st) return;
-  st.setItem(STORAGE_KEY, JSON.stringify(listSaves(st).filter((x) => x.id !== id)));
+export function deleteSave(id: string, st: StorageLike | null = storage()): boolean {
+  if (!st) return false;
+  return safely(() => st.setItem(STORAGE_KEY, JSON.stringify(listSaves(st).filter((x) => x.id !== id))));
 }
 
-export function deleteAllSaves(st: StorageLike | null = storage()) {
-  st?.removeItem(STORAGE_KEY);
+export function deleteAllSaves(st: StorageLike | null = storage()): boolean {
+  if (!st) return false;
+  return safely(() => st.removeItem(STORAGE_KEY));
+}
+
+function safely(fn: () => void): boolean {
+  try {
+    fn();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 新しいセーブID。書き出し・読み込みのたびに別の ID にして、既存のセーブを上書きしない。 */
+export function newSaveId(now: number = Date.now(), rand: () => number = Math.random): string {
+  return `save-${now.toString(36)}-${Math.floor(rand() * 36 ** 6).toString(36).padStart(6, '0')}`;
+}
+
+/** 読み込んだセーブを、手元のセーブを上書きしないよう新しい ID で保存する。 */
+export function importAsNew(record: SaveRecord, st: StorageLike | null = storage(), id: string = newSaveId()): SaveRecord | null {
+  const copy = { ...record, id };
+  return putSave(copy, st) ? copy : null;
 }

@@ -13,7 +13,7 @@
   actor: caregiver              # child | caregiver | supporter | system
   once: false                   # 既定 true。false でも重複予約はされない
   priority: 0                   # 同日内で大きいほど先
-  sensitivity: none             # moderate/severe は skip_choice 必須
+  sensitivity: none             # moderate/severe は skip_choice 必須（skip_choice には条件・コストを付けない）
   rights_articles: [12, 3]      # content/rights にある条文のみ
   tags: [rights, turning]       # turning は振り返りの「転機」に出る
   conditions: []                # 発生時に評価。満たさなければ何も起きない
@@ -41,7 +41,7 @@
 
 `chance` は `evidence_kind` 必須。`observed` / `research_estimate` は出典台帳の `source_ref` 必須、`game_assumption` は `note` 必須。
 
-変数は `household.money` と `person.<id>.hours|weekly_hours` のみ。
+変数は `household.money` と `person.<id>.hours|weekly_hours` のみ。`household.money` は「この夏（シナリオ期間）に家計から自由に使えるお金」で、月ごとには戻らない（本文で「今月」と書かない）。`hours` は今週の残り、`weekly_hours` は毎週戻る基準値（生成で `weekly_hours` を指定すると初週の残りも同じ値になる）。
 
 ## 効果（op）
 
@@ -49,19 +49,19 @@
 |---|---|
 | set_flag / clear_flag | フラグ |
 | add_var | 数値の増減（負になるとエラー→全体を巻き戻し） |
-| schedule | N日後にイベントを予約 |
-| know | 人物が事実を知る（self / observation / statement / hearsay / inference） |
+| schedule | N日後にイベントを予約。予約済みなら重複させず、より早い日なら前倒しする |
+| know | 人物が事実を知る（self / observation / statement / hearsay / inference）。資源について知らされた人は、その時点の資源の状態も知る |
 | trust | 方向付きの信頼（0〜5） |
 | aspiration | 希望の作成・状態変更（forming / formed / held / changed / withdrawn / realized / continuing） |
 | voice | 表明（相手・方法・原文・受領）。表明しない選択は `to: null, method: none` |
 | interpret | 受け手の解釈（原文と分離。rewritten で書き換えを記録） |
 | decision | 決定（結果・考慮の有無・理由・本人へのフィードバック・再検討経路） |
-| plan | 支援計画（create / add_step / complete_step / suspend / resume / consent） |
+| plan | 支援計画（create / add_step / complete_step / suspend / resume / consent）。所有者は常に最新を見る。ほかの人は `inform: [人物ID]` で知らされた時点の写しだけを見る。consent では希望の本人に自動で知らされる |
 | share | 情報共有（共有元・相手・目的・同意状態・例外理由） |
 | rights | 権利保障の記録（respected / unmet / at_risk） |
-| resource | 資源の状態（known / open / applied / used / full / unavailable） |
+| resource | 資源の状態（known / open / applied / used / full / unavailable）。状態を知るのは、選択した本人と `inform: [人物ID]` で知らされた人だけ |
 | end | 終了 |
 
 ## 検証（`npm run validate`）
 
-型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice、相談先の確認情報、到達不能イベント、fallback エンディングの存在。
+型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice（条件・コストなし）、世界生成の人物・変数、相談先の確認情報、到達不能イベント、fallback エンディングの存在。

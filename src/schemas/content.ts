@@ -160,6 +160,8 @@ export const EffectSchema = z.discriminatedUnion('op', [
       owner: Id.optional(),
       step: z.string().optional(),
       consent: ConsentSchema.optional(),
+      /** この変更（計画の現状）を知らせる相手。所有者は常に最新を知る。consent では希望の本人に自動で知らされる。 */
+      inform: z.array(Id).default([]),
     })
     .strict(),
   z
@@ -181,6 +183,8 @@ export const EffectSchema = z.discriminatedUnion('op', [
       op: z.literal('resource'),
       resource: Id,
       status: z.enum(['known', 'open', 'applied', 'used', 'full', 'unavailable']),
+      /** この状態を知る人。選択した本人（行動主体）には自動で知らされる。 */
+      inform: z.array(Id).default([]),
     })
     .strict(),
   z.object({ op: z.literal('end') }).strict(),

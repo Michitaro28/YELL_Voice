@@ -2,12 +2,12 @@
 import { create } from 'zustand';
 import type { Role } from '@/schemas/content';
 import { CONTENT } from '@/content';
-import { choose, createGame, EngineError } from '@/engine/engine';
+import { ChoiceUnavailableError, choose, createGame } from '@/engine/engine';
 import { computeSummary, type Summary } from '@/engine/summary';
 import { deciderOf } from '@/engine/conditions';
 import { pickThemes } from '@/engine/endings';
 import type { WorldState } from '@/engine/types';
-import { putSave, toSaveRecord } from '@/persistence/saves';
+import { newSaveId, putSave, toSaveRecord } from '@/persistence/saves';
 
 export type TimelineDigest = { label: string; role: Role; seed: string; summary: Summary; themes: string[] };
 
@@ -16,6 +16,8 @@ type GameStore = {
   saveMode: 'none' | 'local';
   saveId: string | null;
   notice: string | null;
+  /** ゲームを始められなかったときの通知（設定画面に出す）。 */
+  startError: string | null;
   previous: TimelineDigest | null;
   start: (seed: string, role: Role, saveMode: 'none' | 'local') => void;
   load: (state: WorldState, saveId: string, notice?: string) => void;
@@ -36,8 +38,19 @@ function digest(s: WorldState, label: string): TimelineDigest {
   };
 }
 
-function newSaveId() {
-  return `save-${Date.now().toString(36)}`;
+const UNAVAILABLE = 'その選択肢は、いまは選べません。';
+const INTERNAL = 'ゲームの内部でエラーが起きたため、先へ進めませんでした。お手数ですが、はじめからやり直してください。';
+const SAVE_FAILED = 'このブラウザに保存できませんでした（容量不足や、保存が許可されていない端末の可能性があります）。ゲームは続けられますが、保存はされません。';
+
+function report(e: unknown) {
+  // 内容の不具合などは利用者の選択のせいにしない。開発者向けにだけ詳細を出す。
+  console.error(e);
+}
+
+/** 保存を試み、失敗したら通知文を返す。 */
+function save(state: WorldState, saveMode: 'none' | 'local', saveId: string | null): string | null {
+  if (saveMode !== 'local' || !saveId) return null;
+  return putSave(toSaveRecord(state, saveId, autoName(state))) ? null : SAVE_FAILED;
 }
 
 export const useGame = create<GameStore>((set, get) => ({
@@ -45,36 +58,53 @@ export const useGame = create<GameStore>((set, get) => ({
   saveMode: 'none',
   saveId: null,
   notice: null,
+  startError: null,
   previous: null,
   start: (seed, role, saveMode) => {
-    const state = createGame(CONTENT, { seed, role });
+    let state: WorldState;
+    try {
+      state = createGame(CONTENT, { seed, role });
+    } catch (e) {
+      report(e);
+      set({ startError: INTERNAL });
+      return;
+    }
     const saveId = newSaveId();
-    set({ state, saveMode, saveId, notice: null, previous: null });
-    if (saveMode === 'local') putSave(toSaveRecord(state, saveId, autoName(state)));
+    set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null });
   },
   load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null }),
   pick: (choiceId) => {
     const { state, saveMode, saveId } = get();
     if (!state) return;
+    let next: WorldState;
     try {
-      const next = choose(CONTENT, state, choiceId);
-      set({ state: next });
-      if (saveMode === 'local' && saveId) putSave(toSaveRecord(next, saveId, autoName(next)));
+      next = choose(CONTENT, state, choiceId);
     } catch (e) {
-      if (e instanceof EngineError) set({ notice: 'その選択肢は、いまは選べません。' });
-      else throw e;
+      if (e instanceof ChoiceUnavailableError) set({ notice: UNAVAILABLE });
+      else {
+        report(e);
+        set({ notice: INTERNAL });
+      }
+      return;
     }
+    set({ state: next, notice: save(next, saveMode, saveId) });
   },
   whatIf: (role) => {
     const { state, saveMode } = get();
     if (!state) return;
     const prev = digest(state, `前回（${roleName(state.role)}の視点）`);
-    const next = createGame(CONTENT, { seed: state.seed, role });
+    let next: WorldState;
+    try {
+      next = createGame(CONTENT, { seed: state.seed, role });
+    } catch (e) {
+      report(e);
+      set({ notice: INTERNAL });
+      return;
+    }
     const saveId = newSaveId();
-    set({ state: next, previous: prev, saveId, notice: null });
-    if (saveMode === 'local') putSave(toSaveRecord(next, saveId, autoName(next)));
+    set({ state: next, previous: prev, saveId, notice: save(next, saveMode, saveId) });
   },
-  quit: () => set({ state: null, saveId: null, notice: null, previous: null }),
+  quit: () => set({ state: null, saveId: null, notice: null, previous: null, startError: null }),
   clearNotice: () => set({ notice: null }),
 }));
 

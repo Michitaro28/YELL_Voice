@@ -119,6 +119,15 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     if (m && !personIds.has(m[1]!)) problems.push(`${where}: 変数 ${v} の人物が未定義`);
   };
 
+  for (const g of scenario.generation) {
+    const w = `generation ${g.key}`;
+    if (g.person && !personIds.has(g.person)) problems.push(`${w}: 人物 ${g.person} が未定義`);
+    if ((g.person === undefined) !== (g.trait === undefined)) problems.push(`${w}: person と trait は両方指定する`);
+    for (const opt of g.options) {
+      for (const path of Object.keys(opt.vars)) checkVar(path, w);
+    }
+  }
+
   const checkCondition = (c: Condition, where: string) =>
     walkConditions(c, (x) => {
       switch (x.op) {
@@ -180,6 +189,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
         break;
       case 'plan':
         if (e.owner) persons.push(e.owner);
+        persons.push(...e.inform);
         break;
       case 'share':
         persons.push(e.from, e.to);
@@ -190,6 +200,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
         break;
       case 'resource':
         if (!resourceIds.has(e.resource)) problems.push(`${where}: 資源 ${e.resource} が未定義`);
+        persons.push(...e.inform);
         break;
     }
     for (const p of persons) if (!personIds.has(p)) problems.push(`${where}: 人物 ${p} が未定義`);
@@ -217,7 +228,13 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
       problems.push(`${w}: system イベントの選択肢には npc.reason が必要`);
     if ((ev.sensitivity === 'moderate' || ev.sensitivity === 'severe') && !ev.skip_choice)
       problems.push(`${w}: 深刻な場面には skip_choice が必要`);
-    if (ev.skip_choice && !ev.choices.some((c) => c.id === ev.skip_choice)) problems.push(`${w}: skip_choice が選択肢にない`);
+    if (ev.skip_choice) {
+      const skip = ev.choices.find((c) => c.id === ev.skip_choice);
+      if (!skip) problems.push(`${w}: skip_choice が選択肢にない`);
+      // スキップに罰を付けない: いつでも選べて、時間やお金を使わないこと。
+      else if (skip.conditions.length > 0 || skip.costs.length > 0)
+        problems.push(`${w}: skip_choice ${skip.id} には条件やコストを付けない`);
+    }
     const choiceIds = new Set<string>();
     for (const [role, n] of Object.entries(ev.narrative)) {
       if (typeof n === 'string') checkText(n, `${w}.narrative.${role}`);

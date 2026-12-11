@@ -104,15 +104,17 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
     .filter((r) => r.from === me)
     .map((r) => ({ name: renderText(s.people[r.to]?.name ?? r.to, s, content), text: trustText(trustOf(s, me, r.to)) }));
 
-  const plan = s.supportPlans.find((p) => p.owner === me || (role === 'child' && s.people[me] && p.aspiration && ownsAsp(s, me, p.aspiration)));
-  const resources = s.resources
-    .filter((r) => s.knowledge.some((k) => k.person === me && k.fact === r.id))
-    .map((r) => ({ name: content.resources[r.id]?.name ?? r.id, status: RESOURCE_STATUS_LABEL[r.status] ?? r.status }));
-  // 初期から知っている資源（まだ状態記録のないもの）
-  for (const k of s.knowledge) {
-    if (k.person === me && content.resources[k.fact] && !s.resources.some((r) => r.id === k.fact)) {
-      resources.push({ name: content.resources[k.fact]!.name, status: '知っている' });
-    }
+  // 支援計画: 所有者は最新の状態、それ以外の人は「知らされた時点の写し」だけを見る。
+  const ownPlan = s.supportPlans.find((p) => p.owner === me);
+  const shared = ownPlan ? undefined : s.supportPlans.map((p) => p.sharedViews[me]).find((v) => v !== undefined);
+  const planView = ownPlan ?? shared;
+
+  // 資源: 存在を知っていても、状態は自分が見聞きした場合にだけわかる。
+  const resources: RoleView['resources'] = [];
+  for (const id of new Set(s.knowledge.filter((k) => k.person === me && content.resources[k.fact]).map((k) => k.fact))) {
+    const r = s.resources.find((x) => x.id === id);
+    const status = r && r.knownBy.includes(me) ? (RESOURCE_STATUS_LABEL[r.status] ?? r.status) : '知っている';
+    resources.push({ name: content.resources[id]!.name, status });
   }
 
   return {
@@ -125,11 +127,11 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
     knowledge,
     aspirations,
     relations,
-    plan: plan
+    plan: planView
       ? {
-          status: plan.status === 'active' ? '進行中' : '止まっている',
-          consent: { granted: '本人の同意あり', refused: '本人は同意していない', not_asked: '同意を確認していない' }[plan.consent],
-          steps: plan.steps.map((x) => ({ text: x.text, done: x.done })),
+          status: planView.status === 'active' ? '進行中' : '止まっている',
+          consent: { granted: '本人の同意あり', refused: '本人は同意していない', not_asked: '同意を確認していない' }[planView.consent],
+          steps: planView.steps.map((x) => ({ text: x.text, done: x.done })),
         }
       : null,
     resources,
@@ -138,7 +140,4 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
 
 function isAspiration(s: WorldState, fact: string) {
   return s.aspirations.some((a) => a.id === fact);
-}
-function ownsAsp(s: WorldState, me: string, asp: string) {
-  return s.aspirations.some((a) => a.id === asp && a.owner === me);
 }

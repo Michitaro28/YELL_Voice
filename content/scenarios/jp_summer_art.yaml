@@ -79,7 +79,7 @@ scenario:
         - { value: unsure, weight: 1 }
     - key: household_money
       evidence_kind: game_assumption
-      note: 今月、自由に使えるお金。所得統計ではない仮置き。講座（13,200円）が払える／払えない両方の家庭を生むための値。
+      note: この夏（6〜8月）に家計から自由に使えるお金。月ごとの収入・支出は扱わない。所得統計ではない仮置き。講座（13,200円）が払える／払えない両方の家庭を生むための値。
       options:
         - { value: tight, weight: 1, vars: { household.money: 6000 } }
         - { value: middle, weight: 1, vars: { household.money: 15000 } }
@@ -165,7 +165,7 @@ x-effects:
     - { op: share, from: p_supporter, to: p_caregiver, fact: res_culture_grant, purpose: 講座費用の相談, consent: granted }
     - { op: know, person: p_caregiver, fact: res_culture_grant, source: statement, from: p_supporter }
   start_plan: &start_plan
-    - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人の希望と心配を聞く }
+    - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人の希望と心配を聞く, inform: [p_child] }
     - { op: decision, aspiration: asp_workshop, by: p_supporter, outcome: pending, considered: true, feedback: brief, review_path: true }
     - { op: schedule, event: ask_share_consent, delay_days: 1 }
     - { op: schedule, event: resource_search, delay_days: 2 }
@@ -453,8 +453,8 @@ events:
             of:
               - { op: knows_via, person: p_caregiver, fact: asp_workshop, source: hearsay }
               - { op: not, cond: { op: knows_via, person: p_caregiver, fact: asp_workshop, source: statement } }
-          text: サエキさんから電話があった。ハルが夏の美術講座に行きたがっているらしい。本人からは何も聞いていない。今月使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
-        - text: ハルが、夏の美術講座に行きたいと言う。参加費は12,000円、交通費もかかる。今月使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+          text: サエキさんから電話があった。ハルが夏の美術講座に行きたがっているらしい。本人からは何も聞いていない。この夏に使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
+        - text: ハルが、夏の美術講座に行きたいと言う。参加費は12,000円、交通費もかかる。この夏に使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
       child: "{caregiver}は、箸を置いて、こちらを見た。"
     choices:
       - id: listen
@@ -490,7 +490,7 @@ events:
           weight: 1
           reason: 家計を守る
           modifiers:
-            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
             - { when: { op: trait_is, person: p_caregiver, key: shift, value: night_some }, factor: 1.5, reason: 夜勤明けで疲れている }
       - id: redirect_study
         label: 「絵もいいけど、夏は塾の講習のほうが」と話す
@@ -561,7 +561,7 @@ events:
           weight: 1
           reason: 家計を守る
           modifiers:
-            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
       - id: swamped
         label: 急な仕事が入り、話せなかった
         conditions: [{ op: not, cond: { op: chance, key: weekend_kept, p: 0.75, evidence_kind: game_assumption, note: 急な仕事が入らない確率の仮置き } }]
@@ -633,14 +633,14 @@ events:
     conditions:
       - { op: not_flag, key: missed }
     narrative:
-      caregiver: 家計簿を開く。今月、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
+      caregiver: 家計簿を開く。この夏、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
     choices:
       - id: pay
         label: 家計から出す
         costs: [{ var: household.money, amount: 13200 }]
         effects:
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
-          - { op: resource, resource: res_art_workshop, status: applied }
+          - { op: resource, resource: res_art_workshop, status: applied, inform: [p_child] }
           - { op: set_flag, key: applied }
         result: ほかの出費を少しずつ削ることにした。申込書に名前を書いて、ハルにわたした。
         observed:
@@ -664,20 +664,20 @@ events:
           weight: 1.5
           reason: 使える制度を探す
           modifiers:
-            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
       - id: explain_no
         label: 今回は見送る。理由を正直に話し、ほかの方法を一緒に考える
         effects:
-          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 今月の費用, feedback: explained, review_path: true }
+          - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 講座の費用, feedback: explained, review_path: true }
           - { op: set_flag, key: alternative_offered }
-        result: 「今月はどうしても難しい。ごめん。でも、描くことは応援したい」。図書館や学校でできることを一緒に調べよう、と話した。
+        result: 「この夏はどうしても難しい。ごめん。でも、描くことは応援したい」。図書館や学校でできることを一緒に調べよう、と話した。
         observed:
           child: "{caregiver}は、お金が足りない理由を正直に話してくれた。くやしいけど、ちゃんと聞いてもらえた気がした。"
         npc:
           weight: 1
           reason: できないことは正直に伝える
           modifiers:
-            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
     review_status: draft
 
   # ---------- 支援者の対応 ----------
@@ -752,7 +752,7 @@ events:
         label: ハルと保護者と一緒に方法を探す
         costs: [{ var: person.p_supporter.hours, amount: 1 }]
         effects:
-          - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人と保護者の希望・心配を聞く }
+          - { op: plan, aspiration: asp_workshop, action: create, owner: p_supporter, consent: granted, step: 本人と保護者の希望・心配を聞く, inform: [p_child, p_caregiver] }
           - { op: schedule, event: resource_search, delay_days: 1 }
         result: 「ハルさんにも話を聞かせてください。使える制度を調べてみます」と答えた。
         observed:
@@ -840,7 +840,7 @@ events:
       - id: self_tell
         label: 「自分で話す。でも、一緒にいてほしい」
         effects:
-          - { op: plan, aspiration: asp_workshop, action: add_step, step: 本人が保護者に話す（サエキさん同席） }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 本人が保護者に話す（サエキさん同席）, inform: [p_child] }
           - { op: set_flag, key: child_self_tell }
         result: 「自分で言いたい。でも、一緒にいてほしい」と伝えた。
         observed:
@@ -884,7 +884,7 @@ events:
         costs: [{ var: person.p_supporter.hours, amount: 2 }]
         effects:
           - { op: know, person: p_supporter, fact: res_culture_grant, source: observation }
-          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する, inform: [p_child] }
           - { op: schedule, event: grant_check, delay_days: 2 }
         result: 電話を3本かけて、市の「こども体験活動応援金」（架空）を見つけた。申請には保護者の署名が要る。
         observed:
@@ -919,7 +919,7 @@ events:
         costs: [{ var: person.p_supporter.hours, amount: 2 }]
         effects:
           - { op: know, person: p_supporter, fact: res_culture_grant, source: observation }
-          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 応援金の枠を確認する, inform: [p_child] }
           - { op: schedule, event: grant_check, delay_days: 2 }
         result: なんとか時間をつくり、市の「こども体験活動応援金」（架空）を見つけた。
         observed:
@@ -959,7 +959,7 @@ events:
             evidence_kind: game_assumption
             note: 架空制度の枠が残っている確率の仮置き。実在制度の充足率ではない。
         effects:
-          - { op: resource, resource: res_culture_grant, status: open }
+          - { op: resource, resource: res_culture_grant, status: open, inform: [p_supporter] }
           - { op: set_flag, key: grant_open }
           - { op: schedule, event: family_meeting, delay_days: 2 }
           - { op: schedule, event: no_consent_path, delay_days: 1 }
@@ -969,7 +969,7 @@ events:
       - id: grant_full
         label: 枠が埋まっている
         effects:
-          - { op: resource, resource: res_culture_grant, status: full }
+          - { op: resource, resource: res_culture_grant, status: full, inform: [p_supporter] }
           - { op: set_flag, key: grant_full }
           - { op: schedule, event: family_meeting, delay_days: 2 }
           - { op: schedule, event: no_consent_path, delay_days: 1 }
@@ -1000,7 +1000,7 @@ events:
         effects:
           - { op: set_flag, key: alternative_offered }
           - { op: know, person: p_child, fact: res_library_sketch, source: statement, from: p_supporter }
-          - { op: plan, aspiration: asp_workshop, action: add_step, step: 費用のかからない機会を探す }
+          - { op: plan, aspiration: asp_workshop, action: add_step, step: 費用のかからない機会を探す, inform: [p_child] }
           - { op: schedule, event: consent_retry, delay_days: 4 }
         result: 「講座とは違うけど、図書館で無料のスケッチ会もあるよ」。気が向いたら家族に話すことも、いつでも一緒に考えると伝えた。
         observed:
@@ -1081,7 +1081,7 @@ events:
     narrative:
       caregiver:
         - when: { op: flag, key: grant_full }
-          text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）は、今年度の枠が埋まっていたそうだ。今月使えるお金は残り{money}円。
+          text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）は、今年度の枠が埋まっていたそうだ。この夏に使えるお金は残り{money}円。
         - text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
       child: サエキさんと{caregiver}と三人で、講座のことを話した。
       supporter: ハルと保護者と三人で話した。
@@ -1093,9 +1093,9 @@ events:
         effects:
           - *family_meeting_common
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
-          - { op: resource, resource: res_culture_grant, status: applied }
-          - { op: resource, resource: res_art_workshop, status: applied }
-          - { op: plan, aspiration: asp_workshop, action: complete_step, step: 応援金の枠を確認する }
+          - { op: resource, resource: res_culture_grant, status: applied, inform: [p_child, p_supporter] }
+          - { op: resource, resource: res_art_workshop, status: applied, inform: [p_child, p_supporter] }
+          - { op: plan, aspiration: asp_workshop, action: complete_step, step: 応援金の枠を確認する, inform: [p_child, p_caregiver] }
           - { op: set_flag, key: applied }
         result: 申請書に署名した。「やりたいって言ってくれて、よかった」とハルに伝えた。
         observed:
@@ -1109,7 +1109,7 @@ events:
         effects:
           - *family_meeting_common
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
-          - { op: resource, resource: res_art_workshop, status: applied }
+          - { op: resource, resource: res_art_workshop, status: applied, inform: [p_child, p_supporter] }
           - { op: set_flag, key: applied }
         result: 応援金は使えないけれど、なんとか家計から出すことにした。
         observed:
@@ -1183,7 +1183,7 @@ events:
     actor: caregiver
     tags: [daily]
     narrative:
-      caregiver: 職場で、今週あと2時間の残業を頼まれた。残業代は3,000円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。今月使えるお金は残り{money}円。
+      caregiver: 職場で、今週あと2時間の残業を頼まれた。残業代は3,000円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。この夏に使えるお金は残り{money}円。
     choices:
       - id: accept_overtime
         label: 引き受ける（家計+3,000円／時間−2）
@@ -1197,7 +1197,7 @@ events:
           weight: 1
           reason: 家計を助けたい
           modifiers:
-            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 今月の家計が苦しい }
+            - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
       - id: decline_overtime
         label: 断る
         result: 今週は断った。少しでも家にいる時間を残したい。
@@ -1333,7 +1333,7 @@ events:
         effects:
           - { op: set_flag, key: participated }
           - { op: aspiration, id: asp_workshop, status: realized }
-          - { op: resource, resource: res_art_workshop, status: used }
+          - { op: resource, resource: res_art_workshop, status: used, inform: [p_caregiver] }
         result: 5日間、川ばかり描いた。最後の日、講師が「水の色を、よく見ていたね」と言った。
         observed:
           caregiver: 夕方、帰ってきたハルは、スケッチブックを見せながら、ずっと話していた。
@@ -1343,7 +1343,7 @@ events:
         effects:
           - { op: set_flag, key: participated }
           - { op: aspiration, id: asp_workshop, status: realized }
-          - { op: resource, resource: res_art_workshop, status: used }
+          - { op: resource, resource: res_art_workshop, status: used, inform: [p_caregiver] }
         result: 隣の席の子と、お互いの顔を描き合った。最後の日に連絡先を交換した。
         observed:
           caregiver: 夕方、帰ってきたハルは「友だちができた」と言った。

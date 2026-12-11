@@ -1,23 +1,33 @@
 import type { CompiledContent, Effect } from '@/schemas/content';
 import { EngineError, readVar, writeVar } from './conditions';
-import type { WorldState } from './types';
+import type { SupportPlan, WorldState } from './types';
+
+/** 効果を適用する文脈。actor は選択した人物（システム・フォールバックでは undefined）。 */
+export type EffectContext = { actor?: string };
 
 function nextSeq(s: WorldState) {
   s.seqCounter += 1;
   return s.seqCounter;
 }
 
-/** 予約。同じイベントがすでに予約済みなら重複させない。 */
+/**
+ * 予約。同じイベントがすでに予約済みなら重複させない。
+ * ただし、より早い日の予約が来たら前倒しする（遅い予約に吸収されて期限を過ぎないように）。
+ */
 export function scheduleEvent(s: WorldState, content: CompiledContent, event: string, day: number, priority?: number) {
   const ev = content.events[event];
   if (!ev) throw new EngineError(`unknown event ${event}`);
-  if (s.pendingEvents.some((p) => p.event === event)) return;
+  const pending = s.pendingEvents.find((p) => p.event === event);
+  if (pending) {
+    if (day < pending.day) pending.day = day;
+    return;
+  }
   if (ev.once && (s.firedEvents[event] ?? 0) > 0) return;
   s.pendingEvents.push({ event, day, priority: priority ?? ev.priority, seq: nextSeq(s) });
 }
 
 /** 状態を直接変更する。呼び出し側で複製してから使い、例外時は複製を捨てる（原子性）。 */
-export function applyEffect(s: WorldState, content: CompiledContent, e: Effect): void {
+export function applyEffect(s: WorldState, content: CompiledContent, e: Effect, ctx: EffectContext = {}): void {
   const day = s.day;
   switch (e.op) {
     case 'set_flag':
@@ -35,6 +45,9 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect):
     case 'know': {
       const exists = s.knowledge.some((k) => k.person === e.person && k.fact === e.fact && k.source === e.source);
       if (!exists) s.knowledge.push({ person: e.person, fact: e.fact, source: e.source, from: e.from, day });
+      // 資源について知らされた人は、その時点の状態も知る。
+      const r = s.resources.find((x) => x.id === e.fact);
+      if (r && !r.knownBy.includes(e.person)) r.knownBy.push(e.person);
       return;
     }
     case 'trust': {
@@ -99,12 +112,21 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect):
       if (e.action === 'create') {
         if (!p) {
           if (!e.owner) throw new EngineError('plan create には owner が必要');
-          p = { aspiration: e.aspiration, owner: e.owner, status: 'active', consent: e.consent ?? 'not_asked', steps: [], createdDay: day };
+          p = {
+            aspiration: e.aspiration,
+            owner: e.owner,
+            status: 'active',
+            consent: e.consent ?? 'not_asked',
+            steps: [],
+            createdDay: day,
+            sharedViews: {},
+          };
           s.supportPlans.push(p);
         } else if (p.status === 'suspended') {
           p.status = 'active';
         }
         if (e.step) p.steps.push({ text: e.step, done: false, day });
+        informPlan(s, p, e.inform, day);
         return;
       }
       if (!p) throw new EngineError(`plan ${e.action}: 支援計画がない`);
@@ -116,6 +138,13 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect):
       if (e.action === 'suspend') p.status = 'suspended';
       if (e.action === 'resume') p.status = 'active';
       if (e.action === 'consent' && e.consent) p.consent = e.consent;
+      const inform = [...e.inform];
+      // 同意を確認されたのは希望の本人なので、その時点の計画を知る。
+      if (e.action === 'consent') {
+        const owner = s.aspirations.find((a) => a.id === e.aspiration)?.owner;
+        if (owner) inform.push(owner);
+      }
+      informPlan(s, p, inform, day);
       return;
     }
     case 'share':
@@ -125,15 +154,30 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect):
       s.rightsRecords.push({ day, article: e.article, status: e.status, note: e.note });
       return;
     case 'resource': {
+      // 状態が変わったことを知るのは、行動した本人と知らされた人だけ。
+      const knownBy = [...new Set([...(ctx.actor ? [ctx.actor] : []), ...e.inform])];
       const r = s.resources.find((x) => x.id === e.resource);
       if (r) {
         r.status = e.status;
         r.day = day;
-      } else s.resources.push({ id: e.resource, status: e.status, day });
+        r.knownBy = knownBy;
+      } else s.resources.push({ id: e.resource, status: e.status, day, knownBy });
       return;
     }
     case 'end':
       s.ended = true;
       return;
+  }
+}
+
+function informPlan(s: WorldState, p: SupportPlan, people: readonly string[], day: number) {
+  for (const person of people) {
+    if (person === p.owner || !s.people[person]) continue;
+    p.sharedViews[person] = {
+      status: p.status,
+      consent: p.consent,
+      steps: p.steps.map((x) => ({ text: x.text, done: x.done })),
+      day,
+    };
   }
 }

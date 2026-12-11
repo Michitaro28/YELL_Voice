@@ -6,7 +6,7 @@ import { CONTENT } from '@/content';
 import { buildEpilogue, buildReflection } from '@/engine/endings';
 import { projectFor, ROLE_LABEL } from '@/engine/projection';
 import type { Summary } from '@/engine/summary';
-import { exportJson, toSaveRecord } from '@/persistence/saves';
+import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { currentDigest, useGame, type TimelineDigest } from '@/stores/game';
 import { downloadText } from './download';
 import { Story } from './Story';
@@ -18,6 +18,8 @@ export function Ending() {
   const previous = useGame((s) => s.previous);
   const whatIf = useGame((s) => s.whatIf);
   const quit = useGame((s) => s.quit);
+  const notice = useGame((s) => s.notice);
+  const clearNotice = useGame((s) => s.clearNotice);
   const [tab, setTab] = useState<Tab>('epilogue');
   const [otherRole, setOtherRole] = useState<Role>(state.role === 'child' ? 'caregiver' : 'child');
 
@@ -34,6 +36,14 @@ export function Ending() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">この夏の終わりに</h1>
+      {notice && (
+        <p role="status" className="flex justify-between rounded bg-amber-50 p-3 text-sm">
+          {notice}
+          <button onClick={clearNotice} className="underline">
+            閉じる
+          </button>
+        </p>
+      )}
 
       <div role="tablist" aria-label="エンディングの表示" className="flex flex-wrap gap-1 border-b border-line">
         {tabs.map(([id, label]) => (
@@ -184,7 +194,7 @@ export function Ending() {
       <div className="flex flex-wrap gap-2 text-sm">
         <button
           className="rounded border border-line px-3 py-2"
-          onClick={() => downloadText(`yell-voice-${state.seed}.json`, exportJson(toSaveRecord(state, 'export', 'ファイルに書き出したデータ')))}
+          onClick={() => downloadText(`yell-voice-${state.seed}.json`, exportJson(toSaveRecord(state, newSaveId(), 'ファイルに書き出したデータ')))}
         >
           この記録を書き出す
         </button>

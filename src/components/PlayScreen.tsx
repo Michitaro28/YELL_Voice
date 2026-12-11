@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/content';
 import { projectFor, ROLE_LABEL, type RoleView } from '@/engine/projection';
 import { dayToDate } from '@/engine/text';
-import { exportJson, toSaveRecord } from '@/persistence/saves';
+import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
 import { downloadText } from './download';
 import { Story } from './Story';
@@ -18,7 +18,6 @@ export function PlayScreen() {
   const notice = useGame((s) => s.notice);
   const clearNotice = useGame((s) => s.clearNotice);
   const saveMode = useGame((s) => s.saveMode);
-  const saveId = useGame((s) => s.saveId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [ackSensitive, setAckSensitive] = useState<string | null>(null);
 
@@ -26,6 +25,8 @@ export function PlayScreen() {
   const aw = state.awaiting;
   const ev = aw ? CONTENT.events[aw.event] : undefined;
   const sensitive = ev && (ev.sensitivity === 'moderate' || ev.sensitivity === 'severe') && ackSensitive !== aw?.event;
+  // とばす選択肢は、いま実際に選べるときだけ出す（選べないボタンで先へ進めなくならないように）。
+  const canSkip = !!ev?.skip_choice && !!aw?.choices.some((c) => c.id === ev.skip_choice && c.available);
 
   // 新しい場面が来たら見出しにフォーカスを移す（スクリーンリーダー・キーボード操作向け）
   useEffect(() => {
@@ -46,7 +47,7 @@ export function PlayScreen() {
           <div className="flex gap-2 text-sm">
             <button
               className="rounded border border-line px-2 py-1"
-              onClick={() => downloadText(`yell-voice-${state.seed}.json`, exportJson(toSaveRecord(state, saveId ?? 'export', 'ファイルに書き出したデータ')))}
+              onClick={() => downloadText(`yell-voice-${state.seed}.json`, exportJson(toSaveRecord(state, newSaveId(), 'ファイルに書き出したデータ')))}
             >
               書き出す
             </button>
@@ -106,7 +107,7 @@ export function PlayScreen() {
                   <button className="rounded border border-ink px-4 py-2" onClick={() => setAckSensitive(aw.event)}>
                     読む
                   </button>
-                  {ev.skip_choice && (
+                  {canSkip && (
                     <button className="rounded border border-ink px-4 py-2" onClick={() => pick(ev.skip_choice!)}>
                       この場面をとばす
                     </button>
@@ -162,7 +163,7 @@ function Dashboard({ view }: { view: RoleView }) {
           </dd>
           {view.money !== null && (
             <>
-              <dt>今月使えるお金</dt>
+              <dt>この夏に使えるお金</dt>
               <dd>{view.money.toLocaleString('ja-JP')} 円</dd>
             </>
           )}

@@ -10,7 +10,7 @@ import {
   exportJson,
   listSaves,
   parseImport,
-  putSave,
+  importAsNew,
   restore,
   type SaveRecord,
 } from '@/persistence/saves';
@@ -26,6 +26,7 @@ const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string }> = 
 export function Setup() {
   const start = useGame((s) => s.start);
   const load = useGame((s) => s.load);
+  const startError = useGame((s) => s.startError);
   const [role, setRole] = useState<Role>('child');
   const [seed, setSeed] = useState('');
   const [saveMode, setSaveMode] = useState<'none' | 'local'>('none');
@@ -50,9 +51,11 @@ export function Setup() {
   async function onImport(file: File) {
     const res = parseImport(CONTENT, await file.text());
     if (!res.ok) return setMessage(res.error);
-    putSave(res.record);
+    // 手元のセーブを上書きしないよう、新しい ID で保存する。
+    const saved = importAsNew(res.record);
+    if (!saved) return setMessage('このブラウザに保存できませんでした（容量不足や、保存が許可されていない端末の可能性があります）。');
     setSaves(listSaves());
-    setMessage(`「${res.record.name}」を読み込みました。一覧の「つづきから」で再開できます。`);
+    setMessage(`「${saved.name}」を読み込みました。一覧の「つづきから」で再開できます。`);
   }
 
   return (
@@ -134,6 +137,11 @@ export function Setup() {
           この視点ではじめる
         </button>
       </form>
+      {startError && (
+        <p role="alert" className="rounded bg-amber-50 p-3 text-sm">
+          {startError}
+        </p>
+      )}
 
       <section aria-labelledby="saves-h" className="rounded-lg border border-line bg-white p-4">
         <h2 id="saves-h" className="font-bold">保存したデータ</h2>
@@ -162,7 +170,7 @@ export function Setup() {
                   <button
                     className="rounded border border-line px-2 py-1"
                     onClick={() => {
-                      deleteSave(r.id);
+                      if (!deleteSave(r.id)) setMessage('削除できませんでした。');
                       setSaves(listSaves());
                     }}
                   >
@@ -193,8 +201,8 @@ export function Setup() {
               className="rounded border border-line px-3 py-1"
               onClick={() => {
                 if (window.confirm('このブラウザに保存したデータをすべて削除しますか？')) {
-                  deleteAllSaves();
-                  setSaves([]);
+                  if (!deleteAllSaves()) setMessage('削除できませんでした。');
+                  setSaves(listSaves());
                 }
               }}
             >

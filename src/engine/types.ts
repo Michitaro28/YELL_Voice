@@ -73,6 +73,15 @@ export type SupportPlan = {
   consent: 'granted' | 'refused' | 'not_asked';
   steps: { text: string; done: boolean; day: number }[];
   createdDay: number;
+  /** 所有者以外が知っている計画の様子（知らされた時点の写し）。人物ID → 写し。 */
+  sharedViews: Record<string, PlanSnapshot>;
+};
+
+export type PlanSnapshot = {
+  status: SupportPlan['status'];
+  consent: SupportPlan['consent'];
+  steps: { text: string; done: boolean }[];
+  day: number;
 };
 
 export type ShareRecord = {
@@ -87,7 +96,13 @@ export type ShareRecord = {
 
 export type RightsRecord = { day: number; article: number; status: 'respected' | 'unmet' | 'at_risk'; note: string };
 
-export type ResourceState = { id: string; status: 'known' | 'open' | 'applied' | 'used' | 'full' | 'unavailable'; day: number };
+export type ResourceState = {
+  id: string;
+  status: 'known' | 'open' | 'applied' | 'used' | 'full' | 'unavailable';
+  day: number;
+  /** 現在の状態を知っている人。状態が変わると、知らされた人だけに入れ替わる。 */
+  knownBy: string[];
+};
 
 export type ScheduledEvent = { event: string; day: number; priority: number; seq: number };
 

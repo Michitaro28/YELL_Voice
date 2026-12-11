@@ -3,15 +3,18 @@
  * 処理順（設計書 §10）: 条件評価 → 候補抽出 → 重み付き選択 → 視点別表示 →
  * 選択肢の再検証 → 原子的な状態更新 → 遅延登録 → 履歴。
  */
-import type { Choice, CompiledContent, GameEvent, Role } from '@/schemas/content';
+import type { Choice, CompiledContent, GameEvent, Role, VarPath } from '@/schemas/content';
 import { ROLES } from '@/schemas/content';
-import { EngineError, evalAll, evalCondition, readVar, type EngineOptions } from './conditions';
+import { EngineError, evalAll, evalCondition, readVar, writeVar, type EngineOptions } from './conditions';
 import { applyEffect, scheduleEvent } from './effects';
 import { keyedRandom, weightedPick } from './rng';
 import { renderText } from './text';
 import { SCHEMA_VERSION, type AwaitingChoice, type HistoryEntry, type WorldState } from './types';
 
 export { EngineError, type EngineOptions };
+
+/** プレイヤーの選んだ選択肢が、いまは選べない（再検証で不可）ことを表す。内容の不具合とは区別する。 */
+export class ChoiceUnavailableError extends EngineError {}
 
 const MAX_STEPS_PER_ADVANCE = 500;
 const MAX_TOTAL_STEPS = 5000;
@@ -79,15 +82,10 @@ export function createGame(content: CompiledContent, params: NewGameParams, opts
       if (!p) throw new EngineError(`generation: unknown person ${g.person}`);
       p.traits[g.trait] = opt.value;
     }
-    for (const [path, v] of Object.entries(opt.vars)) {
-      if (path === 'household.money') s.households.h_main!.money = v;
-      const m = /^person\.([a-z0-9_]+)\.(hours|weekly_hours)$/.exec(path);
-      if (m) {
-        const p = s.people[m[1]!];
-        if (!p) throw new EngineError(`generation: unknown person in ${path}`);
-        p.weeklyHours = v;
-        p.hours = v;
-      }
+    for (const [path, v] of Object.entries(opt.vars) as [VarPath, number][]) {
+      // weekly_hours は「毎週の時間」なので、初週の残り時間も同じ値から始める。hours は今週分だけ。
+      writeVar(s, path, v);
+      if (path.endsWith('.weekly_hours')) writeVar(s, path.replace(/weekly_hours$/, 'hours') as VarPath, v);
     }
     for (const f of opt.flags) if (!s.flags.includes(f)) s.flags.push(f);
   }
@@ -137,7 +135,7 @@ export function evaluateChoices(
 }
 
 function costReason(path: string, need: number, have: number, _actor: Role | 'system') {
-  if (path === 'household.money') return `お金が足りない（必要 ${need.toLocaleString('ja-JP')}円／今月の残り ${have.toLocaleString('ja-JP')}円）`;
+  if (path === 'household.money') return `お金が足りない（必要 ${need.toLocaleString('ja-JP')}円／この夏に使えるお金の残り ${have.toLocaleString('ja-JP')}円）`;
   return `時間が足りない（必要 ${need}時間／今週の残り ${have}時間）`;
 }
 
@@ -258,8 +256,9 @@ function applyChoice(
 
   // 原子的な更新: 複製に適用し、失敗したら元の状態は変わらない。
   const work = clone(s);
+  const actor = ev.actor === 'system' ? undefined : Object.values(s.people).find((p) => p.role === ev.actor)?.id;
   for (const c of choice.costs) applyEffect(work, content, { op: 'add_var', var: c.var, delta: -c.amount });
-  for (const e of choice.effects) applyEffect(work, content, e);
+  for (const e of choice.effects) applyEffect(work, content, e, { actor });
   Object.assign(s, work);
 
   const texts: Partial<Record<Role, string>> = {};
@@ -305,7 +304,7 @@ export function choose(content: CompiledContent, input: WorldState, choiceId: st
   const s = clone(input);
   const evaluated = evaluateChoices(ev, ev.actor, s, content, opts);
   const target = evaluated.find((c) => c.choice.id === choiceId);
-  if (!target || !target.available) throw new EngineError(`選べない選択肢です: ${choiceId}`);
+  if (!target || !target.available) throw new ChoiceUnavailableError(`選べない選択肢です: ${choiceId}`);
   s.awaiting = null;
   applyChoice(content, s, ev, target.choice, 'player', [], opts);
   s.choiceLog.push(choiceId);
