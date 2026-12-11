@@ -17,5 +17,6 @@ export function loadRawContent(): RawContent {
     contacts: y('content/help/contacts.yaml'),
     resources: y('content/resources/jp_fictional_town.yaml'),
     sources: y('datasets/sources/sources.yaml'),
+    reality: y('content/reality/reality.yaml'),
   };
 }

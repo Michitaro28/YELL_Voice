@@ -1,0 +1,148 @@
+# 「ゲームの外の、ほんとうのこと」。現実の統計・国際文書・子どもアドボカシーの実践を、子どもにもわかる言葉で紹介する。
+# - 値は source_ref の出典から引用する（数値以外の文章・図は転載しない。要約は公式訳ではない）。
+# - 出典が verified でないカードは本番ビルドから除外され、開発版では「確認待ち」と表示される。
+# - show_when はエンディングで出す条件（省略すると、いつも出す）。
+
+- id: taiken_none
+  placement: ending
+  order: 10
+  title: 学校の外の「やってみたい」にも、差がある
+  text: 1年のあいだ、学校の外でスポーツや音楽、自然の中での体験などを何もしなかった小学生の割合です。家庭の収入によって、約2.6倍の差がありました。
+  figure:
+    kind: pictogram
+    items:
+      - { label: 世帯年収300万円未満, value: 29.9 }
+      - { label: 世帯年収600万円以上, value: 11.3 }
+  caveat: 小学1〜6年生の子どもがいる保護者2,097人へのWEB調査（2022年10月）。ハルのような中学生の数字ではありません。
+  source_ref: cfc_taiken_2023_none
+  review_status: draft
+
+- id: taiken_reasons
+  placement: ending
+  order: 20
+  show_when: { op: summary, key: realized, value: false }
+  title: あきらめた理由は、お金だけじゃない
+  text: 子どもがやりたい体験をさせてあげられなかった家庭（世帯年収300万円未満）が答えた理由です。送り迎えの時間や、どんな活動があるのか知らないことも、壁になっていました。
+  figure:
+    kind: bars
+    unit: "%"
+    items:
+      - { label: お金の余裕がない, value: 56.3 }
+      - { label: 送り迎えや付き添いの時間がない, value: 51.5 }
+      - { label: 近くに参加できる活動がない, value: 26.6 }
+      - { label: 心や体の余裕がない, value: 20.7 }
+      - { label: どんな活動があるかわからない, value: 14.3 }
+  caveat: 体験をさせてあげられなかった経験がある保護者503人の回答（複数回答）。小学生の保護者への調査（2022年）。
+  source_ref: cfc_taiken_2023_reasons
+  review_status: draft
+
+- id: taiken_art
+  placement: ending
+  order: 30
+  title: 美術館に行くことにも、差がある
+  text: 家庭の収入によって、音楽や、美術館・博物館に行くような体験に参加している小学生の割合が違いました。
+  figure:
+    kind: bars
+    unit: "%"
+    items:
+      - { label: 美術館・博物館などの見学（300万円未満）, value: 28.8 }
+      - { label: 美術館・博物館などの見学（600万円以上）, value: 40.0 }
+      - { label: 音楽を習う・体験する（300万円未満）, value: 7.5 }
+      - { label: 音楽を習う・体験する（600万円以上）, value: 17.5 }
+  caveat: 小学生の保護者への調査（2022年）。複数回答。
+  source_ref: cfc_taiken_2023_culture
+  review_status: draft
+
+- id: gc12_feedback
+  placement: [ending, help]
+  order: 40
+  title: 聞くだけじゃなく、「どう考えたか」を返す
+  text: 国連の子どもの権利委員会は、子どもの意見をただ聞くだけでは足りず、真剣に考えることを求めています。そして、決めた人は、結果と、子どもの意見がどう考えられたかを、その子に伝えなければならない、としています。
+  figure:
+    kind: steps
+    items:
+      - { title: 準備, text: 話せること、話した意見がどう使われるかを知らせる }
+      - { title: 聴く, text: 一方的に問いつめず、対話の形で、安心できる場で聴く }
+      - { title: 考える, text: その子の意見を、決めるときの大事な要素として考える }
+      - { title: 伝え返す, text: 結果と、意見がどう考えられたかを、その子に伝える }
+      - { title: 不服を言える, text: 納得できないとき、申し立てる道がある }
+  caveat: 一般的意見第12号（2009年）第28・40〜47段落の要約。公式訳ではありません。
+  source_ref: crc_gc12_2009
+  review_status: draft
+
+- id: gc12_choice
+  placement: ending
+  order: 50
+  show_when: { op: summary, key: expressed, value: false }
+  title: 話さないことも、えらんでいい
+  text: 意見を言うことは、子どもの選択であって、義務ではありません。国連の子どもの権利委員会も、そう書いています。話したくなったときに、話せる場所や人があることが大切です。
+  caveat: 一般的意見第12号（2009年）第16段落の要約。公式訳ではありません。
+  source_ref: crc_gc12_2009
+  review_status: draft
+
+- id: advocacy_jigsaw
+  placement: help
+  order: 10
+  title: 子どもの声を支える人は、いろいろ
+  text: 子どもの声を支えることを「子どもアドボカシー」といいます。アドボカシーは「声をあげる」という意味の言葉から来ています。支える人には、いくつかの種類があります。
+  figure:
+    kind: list
+    items:
+      - { title: 自分で, text: 自分の気持ちや考えを、自分で伝える（セルフアドボカシー）, who: child }
+      - { title: 家族や近所の人, text: 身近な大人が、気持ちを代わりに伝えたり、一緒に伝えたりする, who: caregiver }
+      - { title: 友だち・仲間, text: 同じ立場の仲間が、一緒に先生に相談に行く, who: friend }
+      - { title: 仕事として関わる人, text: 先生や支援者など、仕事の中で子どもの声を聴いて代わりに伝える, who: supporter }
+      - { title: どこにも属さない第三者, text: 決める立場の人たちとは利害関係のない人が、100%子どもの側に立つ（独立アドボカシー。このゲームにはまだ登場しません）, who: null }
+  caveat: 熊本県の子どもアドボカシーのモデル事業報告書（2022年度）の説明の要約。
+  source_ref: kumamoto_advocacy_2022
+  review_status: draft
+
+- id: advocacy_principles
+  placement: help
+  order: 20
+  title: 声を支える人が大事にしていること
+  text: 子どもアドボカシーには、大事にされている6つの考え方（原則）があります。
+  figure:
+    kind: list
+    items:
+      - { title: 子どもが運転席, text: 行き先を決めるのは子ども。支える人はナビの役目 }
+      - { title: 秘密を守る, text: 本人の許可なく、ほかの人に話さない（命や安全に関わるときは例外） }
+      - { title: あなたの側に立つ, text: 決める立場の人たちとは別の立場で支える }
+      - { title: 自分で言える力を, text: 自分で伝えられる力を取りもどすのを手伝う }
+      - { title: だれでも使える, text: 小さな子も、言葉で話すのが難しい子も }
+      - { title: 子どもも一緒につくる, text: しくみづくりにも、子どもが加わる }
+  caveat: 熊本県のモデル事業報告書（2022年度）が紹介する「子どもアドボカシーの6原則」の要約。
+  source_ref: kumamoto_advocacy_2022
+  review_status: draft
+
+- id: advocacy_feedback
+  placement: help
+  order: 30
+  title: すぐに答えが出なくても、「受けとったよ」を返す
+  text: 地域で子どもの声を聴く活動では、子どもの意見にそえないときも理由を説明すること、考えている途中でも「受けとったこと」「いま考えていること」「これからの予定」を子どもに伝えることが大切にされています。近い関係だからこそ言えないこともあるので、家族や先生とは別の大人が聴く意味もあります。
+  caveat: 東京子供応援協議会 総会資料（2025年6月、一般社団法人子どもの声からはじめよう）の要約。
+  source_ref: tokyo_community_advocacy_2025
+  review_status: draft
+
+- id: advocacy_many_talks
+  placement: help
+  order: 40
+  title: 何度も話して、やっと言えることもある
+  text: 福岡県では、施設などで暮らす子どものところに、意見を言うのを手伝う人（こども意見表明等支援員）が通っています。2,713回の面接のうち、子どもが意見を伝えることにつながったのは163回でした。くりかえし会って話すことで、やっと言えることもあります。
+  figure:
+    kind: number
+    items:
+      - { label: 面接, value: 2713, unit: 回 }
+      - { label: 意見を伝えることにつながった, value: 163, unit: 回 }
+  caveat: 福岡県の事業の実績（令和6〜7年度の累計）。施設などで暮らす子どもが対象で、家で暮らす子どもの数字ではありません。
+  source_ref: fukuoka_advocacy_r7
+  review_status: draft
+
+- id: real_grant_example
+  placement: help
+  order: 50
+  title: 現実にも、習いごとの費用を助けるしくみがある
+  text: ゲームの「こども体験活動応援金」は架空です。現実にも、たとえば大阪市には、小学5年生〜中学3年生の習いごと（音楽・美術・スポーツなど）や塾の費用を、月1万円まで助けるしくみがあります。住んでいる地域によって、あるかどうか・内容がちがいます。
+  caveat: 大阪市「習い事・塾代助成事業」（令和8年度）の案内の要約。くわしい条件は、各自治体の案内で確かめてください。
+  source_ref: osaka_naraigoto_r8
+  review_status: draft

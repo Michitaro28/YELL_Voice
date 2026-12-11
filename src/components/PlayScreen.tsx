@@ -2,11 +2,16 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/content';
-import { projectFor, ROLE_LABEL, type RoleView } from '@/engine/projection';
+import { projectFor, ROLE_LABEL, type ProjectedLogEntry, type RoleView } from '@/engine/projection';
 import { dayToDate } from '@/engine/text';
+import type { WorldState } from '@/engine/types';
 import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
+import { calendarMarks, DEADLINE_DAY, ROLE_HEX, stageOfEntry } from '@/visual/entries';
+import { decisionsVisibleTo, SceneStage, voicesVisibleTo } from '@/visual/Stage';
+import { HopePlant, HoursPips, LetterIcon, MoneyCoins, SummerCalendar, TrustDots } from '@/visual/Widgets';
 import { downloadText } from './download';
+import { ResultFrame, speakerOf } from './ResultFrame';
 import { Story } from './Story';
 
 const ROLE_BORDER = { child: 'border-child', caregiver: 'border-caregiver', supporter: 'border-supporter' } as const;
@@ -19,6 +24,10 @@ export function PlayScreen() {
   const clearNotice = useGame((s) => s.clearNotice);
   const saveMode = useGame((s) => s.saveMode);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const seenSeq = useGame((s) => s.seenSeq);
+  const batchFrom = useGame((s) => s.batchFrom);
+  const before = useGame((s) => s.before);
+  const ack = useGame((s) => s.ack);
   const [ackSensitive, setAckSensitive] = useState<string | null>(null);
 
   const view = projectFor(CONTENT, state, state.role);
@@ -28,17 +37,26 @@ export function PlayScreen() {
   // とばす選択肢は、いま実際に選べるときだけ出す（選べないボタンで先へ進めなくならないように）。
   const canSkip = !!ev?.skip_choice && !!aw?.choices.some((c) => c.id === ev.skip_choice && c.available);
 
-  // 新しい場面が来たら見出しにフォーカスを移す（スクリーンリーダー・キーボード操作向け）
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, [aw?.event, aw?.day]);
+  // 選んだあとに起きたこと（自分の視点で見えたもの）を、次の場面の前に一件ずつ見せる。
+  const unseen = view.log.filter((e) => e.seq > seenSeq && e.event !== 'ending');
+  const current = unseen[0];
+  const batch = view.log.filter((e) => e.seq > batchFrom && e.event !== 'ending');
+  const read = view.log.filter((e) => e.seq <= seenSeq);
 
-  // 直前の場面以降に起きたこと（自分の視点で見えたもの）
-  const recent = view.log.slice(-4);
-  const older = view.log.slice(0, -4);
+  // 新しい場面・結果が来たら見出しにフォーカスを移し、枠の上端を画面に入れる（読み飛ばしを防ぐ）
+  useEffect(() => {
+    const h = headingRef.current;
+    if (!h) return;
+    h.focus({ preventScroll: true });
+    const frame = h.closest('section');
+    if (frame && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: 'start' });
+  }, [current?.seq, aw?.event, aw?.day]);
+  // 文章が出そろってから選択肢を出す
+  const paraCount = aw ? aw.text.split('\n\n').length : 0;
+  const choiceDelay = 0.5 + paraCount * 0.35;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-5">
         <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-8 ${ROLE_BORDER[state.role]} bg-white px-4 py-2`}>
           <p className="text-sm">
@@ -71,117 +89,162 @@ export function PlayScreen() {
           </p>
         )}
 
-        {older.length > 0 && (
+        {current ? (
+          <ResultFrame
+            key={current.seq}
+            entry={current}
+            state={state}
+            before={before}
+            batch={batch}
+            last={unseen.length === 1}
+            headingRef={headingRef}
+            onNext={() => ack(current.seq)}
+          />
+        ) : null}
+
+        {!current && aw && ev && (
+          <section aria-labelledby="scene-h" className="fade-up overflow-hidden rounded-xl border-2 border-ink bg-white" key={`${aw.event}-${aw.day}`}>
+            {ev.stage && !sensitive && <SceneStage content={CONTENT} state={state} info={{ stage: ev.stage, day: aw.day }} viewer={state.role} />}
+            <div className="p-5">
+              <p className="text-xs tracking-widest text-muted">{dayToDate(CONTENT, aw.day)}</p>
+              <h2 id="scene-h" ref={headingRef} tabIndex={-1} className="font-serif text-2xl font-bold">
+                {ev.title}
+              </h2>
+              {sensitive ? (
+                <div className="mt-3 space-y-3">
+                  <p>この先には、つらく感じるかもしれない場面があります。読まずにとばしても、不利になることはありません。</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button className="rounded border border-ink px-4 py-2" onClick={() => setAckSensitive(aw.event)}>
+                      読む
+                    </button>
+                    {canSkip && (
+                      <button className="rounded border border-ink px-4 py-2" onClick={() => pick(ev.skip_choice!)}>
+                        この場面をとばす
+                      </button>
+                    )}
+                    <Link href="/help/" className="rounded border border-ink px-4 py-2">
+                      相談先を見る
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-3 text-[1.05rem]">
+                    <Story text={aw.text} stagger baseDelay={0.3} bubbles />
+                  </div>
+                  <ul className="mt-5 space-y-2">
+                    {aw.choices.map((c, i) => (
+                      <li key={c.id} className="para-in" style={{ animationDelay: `${choiceDelay + i * 0.12}s` }}>
+                        <button
+                          className="w-full rounded-lg border-2 border-ink px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md disabled:border-line disabled:font-normal disabled:text-muted disabled:shadow-none"
+                          disabled={!c.available}
+                          aria-describedby={c.reason ? `why-${c.id}` : undefined}
+                          onClick={() => pick(c.id)}
+                        >
+                          {c.label}
+                        </button>
+                        {c.reason && (
+                          <p id={`why-${c.id}`} className="mt-1 pl-2 text-sm text-muted">
+                            選べない理由：{c.reason}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
+        {read.length > 0 && (
           <details className="rounded-lg border border-line bg-white p-3 text-sm">
-            <summary className="cursor-pointer">これまでのこと（{older.length}件）</summary>
-            <ol className="mt-3 space-y-4">
-              {older.map((e) => (
-                <li key={e.seq}>
-                  <p className="text-xs text-muted">{e.date}</p>
-                  <Story text={e.text} />
-                </li>
+            <summary className="cursor-pointer font-bold">これまでの出来事（{read.length}件・新しい順）</summary>
+            <ol className="mt-3 space-y-3">
+              {[...read].reverse().map((e) => (
+                <LogCard key={e.seq} entry={e} state={state} />
               ))}
             </ol>
           </details>
         )}
-
-        <ol className="space-y-4" aria-label="最近の出来事">
-          {recent.map((e) => (
-            <li key={e.seq} className="fade-up rounded-lg bg-white/60 p-4">
-              <p className="text-xs text-muted">{e.date}</p>
-              <Story text={e.text} />
-            </li>
-          ))}
-        </ol>
-
-        {aw && ev && (
-          <section aria-labelledby="scene-h" className="fade-up rounded-lg border-2 border-ink bg-white p-5" key={`${aw.event}-${aw.day}`}>
-            <p className="text-xs text-muted">{dayToDate(CONTENT, aw.day)}</p>
-            <h2 id="scene-h" ref={headingRef} tabIndex={-1} className="text-lg font-bold">
-              {ev.title}
-            </h2>
-            {sensitive ? (
-              <div className="mt-3 space-y-3">
-                <p>この先には、つらく感じるかもしれない場面があります。読まずにとばしても、不利になることはありません。</p>
-                <div className="flex flex-wrap gap-2">
-                  <button className="rounded border border-ink px-4 py-2" onClick={() => setAckSensitive(aw.event)}>
-                    読む
-                  </button>
-                  {canSkip && (
-                    <button className="rounded border border-ink px-4 py-2" onClick={() => pick(ev.skip_choice!)}>
-                      この場面をとばす
-                    </button>
-                  )}
-                  <Link href="/help/" className="rounded border border-ink px-4 py-2">
-                    相談先を見る
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="mt-3">
-                  <Story text={aw.text} />
-                </div>
-                <ul className="mt-5 space-y-2">
-                  {aw.choices.map((c) => (
-                    <li key={c.id}>
-                      <button
-                        className="w-full rounded-lg border-2 border-ink px-4 py-3 text-left font-bold hover:bg-paper disabled:border-line disabled:font-normal disabled:text-muted"
-                        disabled={!c.available}
-                        aria-describedby={c.reason ? `why-${c.id}` : undefined}
-                        onClick={() => pick(c.id)}
-                      >
-                        {c.label}
-                      </button>
-                      {c.reason && (
-                        <p id={`why-${c.id}`} className="mt-1 pl-2 text-sm text-muted">
-                          選べない理由：{c.reason}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        )}
       </div>
 
-      <Dashboard view={view} />
+      <Dashboard view={view} state={state} />
     </div>
   );
 }
 
-function Dashboard({ view }: { view: RoleView }) {
+/** 出来事一件: 小さな場面の絵と文章。声や決定の動きは、その視点で知りえたものだけ。 */
+function LogCard({ entry, state }: { entry: ProjectedLogEntry; state: WorldState }) {
+  const stage = stageOfEntry(entry.event, entry.choice);
+  const voices = voicesVisibleTo(state, state.playerId, entry.event, entry.day);
+  const decisions = decisionsVisibleTo(state, state.playerId, entry.event, entry.day);
+  return (
+    <li className="grid gap-3 rounded-xl bg-paper/60 p-3 sm:grid-cols-[200px_1fr]">
+      {stage ? (
+        <div className="self-start overflow-hidden rounded-lg border border-line">
+          <SceneStage content={CONTENT} state={state} info={{ stage, day: entry.day }} viewer={state.role} voices={voices} decisions={decisions} size="small" />
+        </div>
+      ) : (
+        <div />
+      )}
+      <div>
+        <p className="text-xs text-muted">
+          {entry.date}
+          {!entry.mine && entry.actorName && `・${entry.actorName}の反応`}
+        </p>
+        <Story text={entry.text} bubbles speaker={speakerOf(entry)} />
+      </div>
+    </li>
+  );
+}
+
+function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
+  const knowsHope = view.aspirations.length > 0;
   return (
     <aside aria-label="あなたの状況" className="space-y-4 text-sm">
+      <Panel title="この夏">
+        <SummerCalendar content={CONTENT} today={view.day} role={view.role} marks={calendarMarks(view)} deadlineDay={knowsHope ? DEADLINE_DAY : undefined} />
+        <p className="mt-2 text-xs text-muted">
+          1マスが1日。濃いマスは、あなたの視点で出来事があった日。
+          {knowsHope && DEADLINE_DAY !== undefined && <>赤い印は講座の申込締切（{dayToDate(CONTENT, DEADLINE_DAY)}）。</>}
+        </p>
+      </Panel>
+
       <Panel title="時間とお金">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3">
-          <dt>{view.role === 'child' ? '自由な時間' : view.role === 'caregiver' ? 'ハルと話せる時間' : 'ハルに使える時間'}</dt>
-          <dd>
-            今週 残り {view.me.hours} / {view.me.weeklyHours} 時間
-          </dd>
-          {view.money !== null && (
-            <>
-              <dt>この夏に使えるお金</dt>
-              <dd>{view.money.toLocaleString('ja-JP')} 円</dd>
-            </>
-          )}
-        </dl>
+        <p className="mb-1">{view.role === 'child' ? '自由な時間' : view.role === 'caregiver' ? 'ハルと話せる時間' : 'ハルに使える時間'}</p>
+        <HoursPips hours={view.me.hours} weekly={view.me.weeklyHours} role={view.role} />
+        <p className="mt-1 text-xs text-muted">
+          今週 残り {view.me.hours} / {view.me.weeklyHours} 時間（砂時計ひとつが1時間）
+        </p>
+        {view.money !== null && (
+          <div className="mt-3">
+            <p className="mb-1">この夏に使えるお金</p>
+            <MoneyCoins money={view.money} />
+            <p className="text-xs text-muted">硬貨ひとつが約2,000円</p>
+          </div>
+        )}
       </Panel>
 
       <Panel title={view.role === 'child' ? '自分の希望' : view.role === 'supporter' ? 'ケース：把握している希望' : '子どもについて把握している希望'}>
         {view.aspirations.length === 0 ? (
-          <p className="text-muted">{view.role === 'child' ? 'まだ、はっきりした希望はない。' : '把握している希望はない。'}</p>
+          <div className="flex items-center gap-3">
+            {view.role === 'child' && <HopePlant status={undefined} size={56} />}
+            <p className="text-muted">{view.role === 'child' ? 'まだ、はっきりした希望はない。' : '把握している希望はない。'}</p>
+          </div>
         ) : (
           <ul className="space-y-2">
             {view.aspirations.map((a) => (
-              <li key={a.id}>
-                <p>{a.text}</p>
-                <p className="text-xs text-muted">
-                  {a.how}
-                  {a.status && `・${a.status}`}
-                </p>
+              <li key={a.id} className="flex items-center gap-3">
+                {/* 植物で表すのは本人の希望だけ。他者には「受け取った言葉」として表す */}
+                {a.status ? <HopePlant status={state.aspirations.find((x) => x.id === a.id)?.status} size={64} /> : <LetterIcon />}
+                <div>
+                  <p className="font-bold">{a.text}</p>
+                  <p className="text-xs text-muted">
+                    {a.how}
+                    {a.status && `・${a.status}`}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
@@ -191,14 +254,23 @@ function Dashboard({ view }: { view: RoleView }) {
 
       {view.plan && (
         <Panel title="支援計画">
-          <p>
+          <p className="mb-1">
+            <span className={`mr-1 inline-block h-2 w-2 rounded-full ${view.plan.status === '進行中' ? 'bg-emerald-500' : 'bg-stone-400'}`} aria-hidden="true" />
             {view.plan.status}・{view.plan.consent}
           </p>
-          <ul className="mt-1 list-disc pl-5">
+          <ul className="space-y-1">
             {view.plan.steps.map((s, i) => (
-              <li key={i}>
-                {s.text}
-                {s.done && '（済）'}
+              <li key={i} className="flex items-start gap-2">
+                <span
+                  className={`mt-1 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border text-[9px] ${s.done ? 'border-emerald-600 bg-emerald-500 text-white' : 'border-stone-400'}`}
+                  aria-hidden="true"
+                >
+                  {s.done ? '✓' : ''}
+                </span>
+                <span>
+                  {s.text}
+                  {s.done && '（済）'}
+                </span>
               </li>
             ))}
           </ul>
@@ -234,16 +306,17 @@ function Dashboard({ view }: { view: RoleView }) {
       <Panel title="関係">
         <ul className="space-y-1">
           {view.relations.map((r, i) => (
-            <li key={i}>
-              {r.name}：{r.text}
+            <li key={i} className="flex items-center justify-between gap-2">
+              <span>{r.name}</span>
+              <span className="flex items-center gap-2 text-xs text-muted">
+                <TrustDots level={r.level} color={ROLE_HEX[view.role]} />
+                {r.text}
+              </span>
             </li>
           ))}
         </ul>
       </Panel>
 
-      <Link href="/help/" className="block rounded-lg border border-line bg-white p-3 text-center underline">
-        ゲームの外で話したいときは（相談先）
-      </Link>
     </aside>
   );
 }

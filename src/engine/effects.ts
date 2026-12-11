@@ -3,7 +3,7 @@ import { EngineError, readVar, writeVar } from './conditions';
 import type { SupportPlan, WorldState } from './types';
 
 /** 効果を適用する文脈。actor は選択した人物（システム・フォールバックでは undefined）。 */
-export type EffectContext = { actor?: string };
+export type EffectContext = { actor?: string; event?: string };
 
 function nextSeq(s: WorldState) {
   s.seqCounter += 1;
@@ -77,6 +77,7 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect, 
       s.voiceRecords.push({
         seq: nextSeq(s),
         day,
+        event: ctx.event,
         aspiration: e.aspiration,
         by: e.by,
         to: e.to,
@@ -98,6 +99,7 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect, 
       s.decisions.push({
         seq: nextSeq(s),
         day,
+        event: ctx.event,
         aspiration: e.aspiration,
         by: e.by,
         outcome: e.outcome,

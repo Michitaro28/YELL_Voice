@@ -67,11 +67,37 @@ export default function AboutPage() {
 
       <section>
         <h2 className="text-lg font-bold">出典</h2>
-        <p className="mt-1 text-sm">
-          {CONTENT.sources.length === 0
-            ? '検証済みの出典はまだありません。統計・制度データは調査と監修のあとで追加します。'
-            : `${CONTENT.sources.length}件の出典を登録しています。`}
-        </p>
+        {CONTENT.sources.length === 0 ? (
+          <p className="mt-1 text-sm">出典はまだありません。統計・制度データは調査と監修のあとで追加します。</p>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-muted">
+              ゲームの中の確率や設定には、まだ使っていません。エンディングと相談先ページの「ほんとうのデータ・実践」で紹介しています。
+              「確認待ち」の出典は、第二者が原典を確認するまで公開版には表示しません。
+            </p>
+            <ul className="mt-3 space-y-2">
+              {CONTENT.sources.map((s) => (
+                <li key={s.source_id} className="rounded border border-line bg-white p-3 text-sm">
+                  <p className="font-bold">
+                    {s.title}
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-normal ${s.review_status === 'verified' ? 'bg-[#dff0e4] text-[#2f6a45]' : 'bg-[#f6ecd2] text-[#7a5a1c]'}`}>
+                      {s.review_status === 'verified' ? '確認済み' : s.review_status === 'candidate' ? '確認待ち' : '不採用'}
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted">
+                    {s.publisher}
+                    {s.published && `／${s.published}`}
+                    {s.population && `／対象：${s.population}`}
+                  </p>
+                  {s.value && <p className="mt-1 text-xs">値：{s.value}</p>}
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs underline">
+                    原典を見る（外部サイト）
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
   );

@@ -15,7 +15,11 @@ import {
   type SaveRecord,
 } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
+import { Portrait } from '@/visual/Hero';
 import { downloadText } from './download';
+
+/** 視点選びの絵。養育者の見た目は世界のたねで決まるので、ここでは特定しない絵にする。 */
+const ROLE_LOOK = { child: 'child', caregiver: 'guardian', supporter: 'supporter' } as const;
 
 const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string }> = {
   child: { who: 'ハル（中学2年）', desc: '絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。', border: 'border-child' },
@@ -83,11 +87,16 @@ export function Setup() {
                   role === r ? 'ring-2 ring-ink' : 'border-line'
                 }`}
               >
-                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mr-2" />
-                <span className="font-bold">{ROLE_LABEL[r]}</span>
-                {role === r && <span className="ml-2 text-xs">（選択中）</span>}
-                <span className="mt-1 block text-sm">{ROLE_INTRO[r].who}</span>
-                <span className="mt-1 block text-sm text-muted">{ROLE_INTRO[r].desc}</span>
+                <span className="flex gap-3">
+                  <Portrait look={ROLE_LOOK[r]} />
+                  <span>
+                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mr-2" />
+                    <span className="font-bold">{ROLE_LABEL[r]}</span>
+                    {role === r && <span className="ml-2 text-xs">（選択中）</span>}
+                    <span className="mt-1 block text-sm">{ROLE_INTRO[r].who}</span>
+                    <span className="mt-1 block text-sm text-muted">{ROLE_INTRO[r].desc}</span>
+                  </span>
+                </span>
               </label>
             ))}
           </div>

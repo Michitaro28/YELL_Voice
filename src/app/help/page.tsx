@@ -1,4 +1,5 @@
 import { CONTENT } from '@/content';
+import { RealityCards } from '@/components/Reality';
 
 export const metadata = { title: '権利と相談先 — YELL Voice（仮称）' };
 
@@ -70,6 +71,12 @@ export default function HelpPage() {
           })
         )}
       </section>
+
+      <RealityCards
+        cards={CONTENT.reality.filter((c) => c.placement.includes('help'))}
+        heading="子どもアドボカシーって？"
+        lead="子どもの声を聴き、子どもと一緒に声をあげること。現実の取り組みから紹介します。"
+      />
 
       <section aria-labelledby="rights-h">
         <h2 id="rights-h" className="text-lg font-bold">子どもの権利（このゲームに出てくるもの）</h2>

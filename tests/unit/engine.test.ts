@@ -198,8 +198,9 @@ describe('コンテンツ検証', () => {
     };
     const root = structuredClone(raw.scenario) as { scenario: { source_refs: string[] } };
     root.scenario.source_refs = ['src_x'];
-    expect(() => compileContent({ ...raw, scenario: root, sources: [src] })).not.toThrow();
-    expect(() => compileContent({ ...raw, scenario: root, sources: [src] }, { production: true })).toThrow(/未検証/);
+    const sources = [...(raw.sources as unknown[]), src];
+    expect(() => compileContent({ ...raw, scenario: root, sources })).not.toThrow();
+    expect(() => compileContent({ ...raw, scenario: root, sources }, { production: true })).toThrow(/未検証/);
   });
 
   it('未確認の相談先は公開コンテンツに含まれず、確認済みには確認日が必須', () => {

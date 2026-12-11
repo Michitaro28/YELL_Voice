@@ -4,7 +4,7 @@ async function playToEnd(page: Page, role: string) {
   await page.goto('/play/');
   await page.getByLabel(role).check();
   await page.getByRole('button', { name: 'この視点ではじめる' }).click();
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {
     if (await page.getByRole('heading', { name: 'この夏の終わりに' }).isVisible()) return;
     const scene = page.locator('section[aria-labelledby="scene-h"]');
     await expect(scene).toBeVisible();
@@ -28,8 +28,8 @@ for (const role of ['子ども', '親・養育者', '支援者']) {
       if (!r.url().startsWith('http://localhost:4173')) external.push(r.url());
     });
     await playToEnd(page, role);
-    await expect(page.getByText('声のゆくえ（過程）')).toBeVisible();
-    await expect(page.getByText('希望のゆくえ（結果）')).toBeVisible();
+    await expect(page.getByText('声のゆくえ', { exact: true })).toBeVisible();
+    await expect(page.getByText('希望のゆくえ', { exact: true })).toBeVisible();
     await page.getByRole('tab', { name: '別の視点で見る' }).click();
     await expect(page.getByText('同じ出来事を、別の立場から見た記録です')).toBeVisible();
     await page.getByRole('tab', { name: '振り返り' }).click();
@@ -42,6 +42,23 @@ for (const role of ['子ども', '親・養育者', '支援者']) {
     expect(external).toEqual([]); // 外部への通信なし
   });
 }
+
+test('選んだあと、相手の返事を読んでから次の場面へ進む', async ({ page }) => {
+  await page.goto('/play/');
+  await page.getByLabel('子ども').check();
+  await page.getByRole('button', { name: 'この視点ではじめる' }).click();
+  const scene = page.locator('section[aria-labelledby="scene-h"]');
+  const first = await page.locator('#scene-h').textContent();
+  await scene.getByRole('button').and(page.locator(':enabled')).first().click();
+  // まず自分の選択の結果が出て、次の場面はまだ出ない
+  await expect(scene.getByText('あなたの選択')).toBeVisible();
+  await expect(page.locator('#scene-h')).not.toHaveText(first ?? '');
+  const next = page.getByRole('button', { name: /次へ|次の場面へ/ });
+  await expect(next).toBeVisible();
+  while (await next.isVisible()) await next.click();
+  // 結果を読み終えると、選択肢のある場面に戻る
+  await expect(scene.getByRole('button').first()).not.toHaveText(/次へ|次の場面へ/);
+});
 
 test('キーボードだけで選択できる', async ({ page, isMobile }) => {
   test.skip(isMobile, 'キーボード操作はPCで確認');
@@ -62,6 +79,9 @@ test('保存して再開できる', async ({ page }) => {
   await page.getByRole('button', { name: 'この視点ではじめる' }).click();
   const scene = page.locator('section[aria-labelledby="scene-h"]');
   await scene.getByRole('button').and(page.locator(':enabled')).first().click();
+  // 選んだ結果を読み進めて、次の場面まで行く
+  const next = page.getByRole('button', { name: /次へ|次の場面へ/ });
+  while (await next.isVisible()) await next.click();
   const title = await page.locator('#scene-h').textContent();
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: '中断する' }).click();

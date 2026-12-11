@@ -5,10 +5,21 @@ import type { Role } from '@/schemas/content';
 import { CONTENT } from '@/content';
 import { buildEpilogue, buildReflection } from '@/engine/endings';
 import { projectFor, ROLE_LABEL } from '@/engine/projection';
-import type { Summary } from '@/engine/summary';
+import { computeSummary, type Summary } from '@/engine/summary';
+import { deciderOf } from '@/engine/conditions';
 import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { currentDigest, useGame, type TimelineDigest } from '@/stores/game';
+import { calendarMarks, ROLE_HEX, stageOfEntry } from '@/visual/entries';
+import { speakerOf } from './ResultFrame';
+import { RealityCards } from './Reality';
+import { evalCondition } from '@/engine/conditions';
+import { decisionsVisibleTo, SceneStage, voicesVisibleTo } from '@/visual/Stage';
+import { Face, lookForRole } from '@/visual/Figure';
+import { renderText } from '@/engine/text';
+import { VoiceJourney } from '@/visual/VoiceJourney';
+import { SummerCalendar } from '@/visual/Widgets';
 import { downloadText } from './download';
+import { HopeCard, PeopleRow, Reveal, StatsCard, Subtitles, ThemeCard } from './EndingParts';
 import { Story } from './Story';
 
 type Tab = 'epilogue' | 'other' | 'reflection' | 'whatif';
@@ -24,7 +35,31 @@ export function Ending() {
   const [otherRole, setOtherRole] = useState<Role>(state.role === 'child' ? 'caregiver' : 'child');
 
   const epi = buildEpilogue(CONTENT, state, state.role);
+  const summary = computeSummary(state, CONTENT.scenario.focus_aspiration, deciderOf(CONTENT));
+  const focus = state.aspirations.find((a) => a.id === CONTENT.scenario.focus_aspiration);
+  // 最後の場面: 夏の終わりの川べり。ハルの希望を知っていた人が、そばに並ぶ（エンディングでは全体を明かす）。
+  const knewHope = Object.values(state.people)
+    .filter((p) => p.role !== 'child' && state.knowledge.some((k) => k.person === p.id && k.fact === CONTENT.scenario.focus_aspiration))
+    .map((p) => p.id);
+  const child = Object.values(state.people).find((p) => p.role === 'child')!.id;
+  const finalStage = {
+    place: 'riverside' as const,
+    time: 'evening' as const,
+    // あなた自身も、かならずその場にいる
+    cast: [...new Set([child, ...knewHope, state.playerId])],
+    // 夏のあいだに仲よくなった友だちのミオも、そばにいる
+    extras: state.flags.includes('mio_close') ? (['friend'] as const).slice() : [],
+  };
+  const myView = projectFor(CONTENT, state, state.role);
+  // 最後の場面（夏の終わり）の本文。あなたの視点で見た、この夏の結び。
+  const finalText = myView.log.findLast((e) => e.event === 'ending')?.text;
   const ref = buildReflection(CONTENT, state);
+  // 現実の統計・実践のカード（この夏に起きたことに関係するものだけ）
+  const realityCards = CONTENT.reality.filter((c) => c.placement.includes('ending') && (!c.show_when || evalCondition(c.show_when, state, CONTENT)));
+  const lookByName = (name: string) => {
+    const p = Object.values(state.people).find((x) => renderText(x.name, state, CONTENT) === name);
+    return p ? lookForRole(p.role as Role, name) : ('guardian' as const);
+  };
 
   const tabs: [Tab, string][] = [
     ['epilogue', 'エピローグ'],
@@ -35,7 +70,16 @@ export function Ending() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">この夏の終わりに</h1>
+      <h1 className="rise text-center font-serif text-3xl font-bold sm:text-4xl">この夏の終わりに</h1>
+      <div className="rise mx-auto max-w-3xl" style={{ animationDelay: '0.15s' }}>
+        <div className="overflow-hidden rounded-2xl border border-line">
+          <SceneStage content={CONTENT} state={state} info={{ stage: finalStage, day: CONTENT.scenario.end_day }} viewer={state.role} />
+        </div>
+        {finalText && <Subtitles text={finalText} color={ROLE_HEX[state.role]} />}
+      </div>
+      <Reveal>
+        <PeopleRow state={state} relations={myView.relations} knewHope={knewHope} />
+      </Reveal>
       {notice && (
         <p role="status" className="flex justify-between rounded bg-amber-50 p-3 text-sm">
           {notice}
@@ -45,7 +89,7 @@ export function Ending() {
         </p>
       )}
 
-      <div role="tablist" aria-label="エンディングの表示" className="flex flex-wrap gap-1 border-b border-line">
+      <div role="tablist" aria-label="エンディングの表示" className="flex flex-wrap justify-center gap-2 rounded-full bg-white p-1.5">
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -53,7 +97,7 @@ export function Ending() {
             id={`tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
-            className={`rounded-t px-4 py-2 text-sm ${tab === id ? 'border border-b-0 border-line bg-white font-bold' : ''}`}
+            className={`rounded-full px-4 py-2 text-sm font-bold transition ${tab === id ? 'bg-ink text-white' : 'text-muted hover:bg-paper'}`}
             onClick={() => setTab(id)}
           >
             {label}
@@ -64,28 +108,41 @@ export function Ending() {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'epilogue' && (
           <div className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-line bg-white p-4">
-                <h2 className="text-sm font-bold text-muted">声のゆくえ（過程）</h2>
-                <p className="mt-1">{epi.voiceLine}</p>
-              </div>
-              <div className="rounded-lg border border-line bg-white p-4">
-                <h2 className="text-sm font-bold text-muted">希望のゆくえ（結果）</h2>
-                <p className="mt-1">{epi.realizationLine}</p>
-              </div>
+            <Reveal>
+              <VoiceJourney summary={summary} color={ROLE_HEX.child} />
+            </Reveal>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Reveal className="h-full">
+                <HopeCard status={focus?.status} line={epi.realizationLine} />
+              </Reveal>
+              <Reveal className="h-full" delay={0.15}>
+                <StatsCard state={state} days={new Set(myView.log.map((e) => e.day)).size} />
+              </Reveal>
             </div>
-            <p className="text-xs text-muted">
-              意見が尊重されたかどうかと、希望が実現したかどうかは、別々に記録しています。どちらも点数ではありません。
-            </p>
+            <p className="text-center text-xs text-muted">「声が届いたか」と「希望がかなったか」は、べつべつに見ています。</p>
+            <Reveal>
+              <figure className="rounded-2xl bg-white p-4">
+                <figcaption className="mb-2 font-serif text-lg font-bold">あなたが見た、この夏</figcaption>
+                <SummerCalendar content={CONTENT} today={CONTENT.scenario.end_day} role={state.role} marks={calendarMarks(myView)} ended />
+              </figure>
+            </Reveal>
+            <h2 className="pt-2 text-center font-serif text-2xl font-bold">それから</h2>
             <ul className="space-y-4">
-              {epi.themes.map((t) => (
-                <li key={t.id} className="rounded-lg bg-white p-5">
-                  <h3 className="text-lg font-bold">{t.title}</h3>
-                  <p className="mt-2">{t.text}</p>
-                  <p className="mt-3 border-t border-line pt-2 text-sm text-muted">{t.reflection}</p>
+              {epi.themes.map((t, i) => (
+                <li key={t.id}>
+                  <Reveal delay={i * 0.1}>
+                    <ThemeCard id={t.id} title={t.title} text={t.text} reflection={t.reflection} color={ROLE_HEX[state.role]} />
+                  </Reveal>
                 </li>
               ))}
             </ul>
+            <div className="pt-4">
+              <RealityCards
+                cards={realityCards}
+                heading="ゲームの外の、ほんとうのこと"
+                lead="ハルの物語は架空です。でも、似たことは現実にも起きています。"
+              />
+            </div>
           </div>
         )}
 
@@ -115,9 +172,10 @@ export function Ending() {
           <div className="space-y-6">
             <section>
               <h2 className="font-bold">転機</h2>
-              <ol className="mt-2 space-y-2 text-sm">
+              <ol className="mt-2 space-y-2 border-l-4 border-line pl-4 text-sm">
                 {ref.turningPoints.map((t, i) => (
-                  <li key={i} className="rounded bg-white p-3">
+                  <li key={i} className="relative rounded-2xl bg-white p-3">
+                    <span className="absolute -left-[1.6rem] top-4 h-3 w-3 rounded-full border-2 border-white bg-ink" aria-hidden="true" />
                     <span className="text-xs text-muted">
                       {t.date}・{t.actor}
                     </span>
@@ -131,8 +189,11 @@ export function Ending() {
               <h2 className="font-bold">誰が、何を知っていたか</h2>
               <div className="mt-2 grid gap-3 sm:grid-cols-3">
                 {ref.whoKnew.map((w) => (
-                  <div key={w.person} className="rounded bg-white p-3 text-sm">
-                    <h3 className="font-bold">{w.person}</h3>
+                  <div key={w.person} className="rounded-2xl bg-white p-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Face look={lookByName(w.person)} className="h-10 w-10" />
+                      <h3 className="font-bold">{w.person}</h3>
+                    </div>
                     {w.items.length === 0 ? (
                       <p className="text-muted">特になし</p>
                     ) : (
@@ -183,10 +244,15 @@ export function Ending() {
         </p>
       )}
 
-      <section className="rounded-lg border-2 border-ink bg-white p-5">
-        <p className="font-bold">ゲームの外にも、あなたの人生がある。</p>
-        <p className="mt-1">話したいこと、やってみたいこと、変えてほしいことがあるとき、相談できる場所があります。</p>
-        <Link href="/help/" className="mt-3 inline-block underline">
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-ink bg-white p-5">
+        <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden="true">
+          <path d="M24,42 l-16,-15 a9,9 0 0 1 16,-11 a9,9 0 0 1 16,11 z" fill="#f29b6b" />
+        </svg>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold">ゲームの外にも、あなたの人生がある。</p>
+          <p className="mt-1 text-sm">話したいこと、やってみたいことがあるとき、相談できる場所があります。</p>
+        </div>
+        <Link href="/help/" className="rounded-full bg-ink px-5 py-2 font-bold text-white">
           相談先と権利について見る
         </Link>
       </section>
@@ -210,23 +276,46 @@ function OtherView({ role }: { role: Role }) {
   const state = useGame((s) => s.state)!;
   const v = projectFor(CONTENT, state, role);
   const epi = buildEpilogue(CONTENT, state, role);
+  const pid = Object.values(state.people).find((p) => p.role === role)!.id;
   return (
     <div className="space-y-4">
       <ol className="space-y-3">
-        {v.log.map((e) => (
-          <li key={e.seq} className="rounded bg-white p-4">
-            <p className="text-xs text-muted">{e.date}</p>
-            <Story text={e.text.replace(/^▶ /m, '')} />
-          </li>
-        ))}
+        {v.log.map((e) => {
+          const stage = stageOfEntry(e.event, e.choice);
+          return (
+            <li key={e.seq} className="grid gap-3 rounded-2xl bg-white p-3 sm:grid-cols-[220px_1fr]">
+              {stage ? (
+                <div className="self-start overflow-hidden rounded-lg border border-line">
+                  <SceneStage
+                    content={CONTENT}
+                    state={state}
+                    info={{ stage, day: e.day }}
+                    viewer={role}
+                    voices={voicesVisibleTo(state, pid, e.event, e.day)}
+                    decisions={decisionsVisibleTo(state, pid, e.event, e.day)}
+                    size="small"
+                  />
+                </div>
+              ) : (
+                <div />
+              )}
+              <div>
+                <p className="text-xs text-muted">
+                  {e.date}
+                  {!e.mine && e.actorName && `・${e.actorName}の様子`}
+                </p>
+                <Story text={e.text.replace(/^▶ /m, '')} bubbles speaker={speakerOf(e)} />
+              </div>
+            </li>
+          );
+        })}
       </ol>
       <div className="rounded-lg border border-line bg-white p-4">
-        <h3 className="font-bold">{ROLE_LABEL[role]}から見たこの夏</h3>
-        <ul className="mt-2 space-y-2">
+        <h3 className="font-serif text-lg font-bold">{ROLE_LABEL[role]}から見た、それから</h3>
+        <ul className="mt-3 space-y-3">
           {epi.themes.map((t) => (
             <li key={t.id}>
-              <span className="font-bold">{t.title}：</span>
-              {t.text}
+              <ThemeCard id={t.id} title={t.title} text={t.text} reflection={t.reflection} color={ROLE_HEX[role]} />
             </li>
           ))}
         </ul>
@@ -270,8 +359,12 @@ function Compare({ a, b }: { a: TimelineDigest; b: TimelineDigest }) {
             <th scope="row" className="p-2 text-left font-normal">
               {label}
             </th>
-            <td className="p-2">{a.summary[k] ? 'はい' : 'いいえ'}</td>
-            <td className="p-2">{b.summary[k] ? 'はい' : 'いいえ'}</td>
+            <td className="p-2">
+              <YesNo yes={a.summary[k]} />
+            </td>
+            <td className="p-2">
+              <YesNo yes={b.summary[k]} />
+            </td>
           </tr>
         ))}
         <tr>
@@ -283,5 +376,17 @@ function Compare({ a, b }: { a: TimelineDigest; b: TimelineDigest }) {
         </tr>
       </tbody>
     </table>
+  );
+}
+
+function YesNo({ yes }: { yes: boolean }) {
+  return yes ? (
+    <span className="inline-flex items-center gap-1 font-bold text-[#2f8a5a]">
+      <span aria-hidden="true">●</span>はい
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 text-muted">
+      <span aria-hidden="true">○</span>いいえ
+    </span>
   );
 }

@@ -228,7 +228,7 @@ function pickNonPlayer(ev: GameEvent, available: Choice[], s: WorldState, conten
 
 function applyFallback(content: CompiledContent, s: WorldState, ev: GameEvent, _opts: EngineOptions) {
   const work = clone(s);
-  for (const e of ev.fallback?.effects ?? []) applyEffect(work, content, e);
+  for (const e of ev.fallback?.effects ?? []) applyEffect(work, content, e, { event: ev.id });
   Object.assign(s, work);
   const texts: Partial<Record<Role, string>> = {};
   for (const r of ROLES) {
@@ -258,7 +258,7 @@ function applyChoice(
   const work = clone(s);
   const actor = ev.actor === 'system' ? undefined : Object.values(s.people).find((p) => p.role === ev.actor)?.id;
   for (const c of choice.costs) applyEffect(work, content, { op: 'add_var', var: c.var, delta: -c.amount });
-  for (const e of choice.effects) applyEffect(work, content, e, { actor });
+  for (const e of choice.effects) applyEffect(work, content, e, { actor, event: ev.id });
   Object.assign(s, work);
 
   const texts: Partial<Record<Role, string>> = {};

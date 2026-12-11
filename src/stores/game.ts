@@ -19,6 +19,12 @@ type GameStore = {
   /** ゲームを始められなかったときの通知（設定画面に出す）。 */
   startError: string | null;
   previous: TimelineDigest | null;
+  /** 読み終えた記録の最後の番号。これより後の記録は「結果」として一件ずつ見せる。 */
+  seenSeq: number;
+  /** 直前の選択より前の最後の記録番号（結果の「何件中何件目」用）。 */
+  batchFrom: number;
+  /** 直前の選択をする前の状態（結果で「変わったこと」を見せるため。表示専用）。 */
+  before: WorldState | null;
   start: (seed: string, role: Role, saveMode: 'none' | 'local') => void;
   load: (state: WorldState, saveId: string, notice?: string) => void;
   pick: (choiceId: string) => void;
@@ -26,6 +32,8 @@ type GameStore = {
   whatIf: (role: Role) => void;
   quit: () => void;
   clearNotice: () => void;
+  /** 結果を一件読み終えた。 */
+  ack: (seq: number) => void;
 };
 
 function digest(s: WorldState, label: string): TimelineDigest {
@@ -60,6 +68,9 @@ export const useGame = create<GameStore>((set, get) => ({
   notice: null,
   startError: null,
   previous: null,
+  seenSeq: 0,
+  batchFrom: 0,
+  before: null,
   start: (seed, role, saveMode) => {
     let state: WorldState;
     try {
@@ -70,9 +81,9 @@ export const useGame = create<GameStore>((set, get) => ({
       return;
     }
     const saveId = newSaveId();
-    set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null });
+    set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null, ...fresh(state) });
   },
-  load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null }),
+  load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null, ...fresh(state) }),
   pick: (choiceId) => {
     const { state, saveMode, saveId } = get();
     if (!state) return;
@@ -87,7 +98,7 @@ export const useGame = create<GameStore>((set, get) => ({
       }
       return;
     }
-    set({ state: next, notice: save(next, saveMode, saveId) });
+    set({ state: next, notice: save(next, saveMode, saveId), before: state, batchFrom: state.seqCounter, seenSeq: Math.max(get().seenSeq, state.seqCounter) });
   },
   whatIf: (role) => {
     const { state, saveMode } = get();
@@ -102,11 +113,22 @@ export const useGame = create<GameStore>((set, get) => ({
       return;
     }
     const saveId = newSaveId();
-    set({ state: next, previous: prev, saveId, notice: save(next, saveMode, saveId) });
+    set({ state: next, previous: prev, saveId, notice: save(next, saveMode, saveId), ...fresh(next) });
   },
   quit: () => set({ state: null, saveId: null, notice: null, previous: null, startError: null }),
   clearNotice: () => set({ notice: null }),
+  ack: (seq) => set({ seenSeq: Math.max(get().seenSeq, seq) }),
 }));
+
+/** 始めた・読み込んだ直後は、それまでの記録を読み終えたものとして扱う。 */
+function fresh(s: WorldState) {
+  return { seenSeq: s.seqCounter, batchFrom: s.seqCounter, before: null };
+}
+
+/** まだ読んでいない「結果」の記録があるか（エンディングの文章は除く。エンディング画面で出す）。 */
+export function hasUnseen(s: WorldState, seenSeq: number): boolean {
+  return s.history.some((h) => h.seq > seenSeq && h.texts[s.role] && h.event !== 'ending');
+}
 
 export function currentDigest(s: WorldState): TimelineDigest {
   return digest(s, `今回（${roleName(s.role)}の視点）`);

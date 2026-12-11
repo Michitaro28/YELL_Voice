@@ -33,6 +33,8 @@
   review_status: draft
 ```
 
+場面の絵：`stage: { place, time, cast, extras }`（表示専用。判定には使わない）。`place` は home_kitchen / home_living / child_room / library / hidamari / hidamari_office / city_office / workplace / studio / riverside / calendar / classroom / festival、`time` は morning / day / evening / night、`cast` はその場にいて誰からも見える人物ID。`extras` は背景の人物（friend / kids / teacher / coworker）で、世界の人物ではなく関係・状態を持たない。選択肢にも `stage` を書くと、その選択の結果の場面になる（例: 居間で話しかける）。
+
 差し込み語：`{caregiver}`（labels で定義）、`{money}`、`{hours:人物ID}`、`{name:人物ID}`。
 
 ## 条件（op）

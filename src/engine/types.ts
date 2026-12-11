@@ -44,6 +44,8 @@ export type Aspiration = {
 export type VoiceRecord = {
   seq: number;
   day: number;
+  /** 表明が起きたイベント（絵の演出で、どの場面の出来事かを結びつけるため）。 */
+  event?: string;
   aspiration: string;
   by: string;
   to: string | null;
@@ -57,6 +59,7 @@ export type VoiceRecord = {
 export type DecisionRecord = {
   seq: number;
   day: number;
+  event?: string;
   aspiration: string;
   by: string;
   outcome: 'pending' | 'accepted' | 'rejected' | 'deferred' | 'rewritten';

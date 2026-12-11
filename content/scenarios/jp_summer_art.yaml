@@ -17,19 +17,19 @@ scenario:
       role: child
       name: ハル
       age: 13
-      description: 中学2年生。放課後はよく地域の学習スペース「ひだまり」に寄る。ノートの端に絵を描くのが好き。
+      description: 中学2年生。口数は多くないが、よく見ている子。家の近くの川と、近所の野良猫「ムギ」を描くのが好き。放課後はよく地域の学習スペース「ひだまり」に寄る。同じクラスのミオとは、最近よく一緒に帰る。
       weekly_hours: 10
     - id: p_caregiver
       role: caregiver
       name: "{caregiver}"
       age: 42
-      description: ハルと二人で暮らしている。仕事をしながら家計をやりくりしている。
+      description: ハルと二人で暮らしている。介護の仕事をしながら家計をやりくりしている。ハルのことは大事に思っているが、ゆっくり話す時間をなかなか作れない。若いころ、本当は行きたい学校があった。
       weekly_hours: 4
     - id: p_supporter
       role: supporter
       name: サエキさん
       age: 34
-      description: 地域の学習スペース「ひだまり」（架空のNPO）のスタッフ。学校や行政の決定権はもたない。できるのは、話を聞くこと、一緒に方法を探すこと、本人の同意を得て関係者とつなぐこと。
+      description: 地域の学習スペース「ひだまり」（架空のNPO）のスタッフ。中学生のころ、似たような場所に通っていた。毎日20人近い子が来るなかで、一人ひとりに使える時間は限られている。学校や行政の決定権はもたない。できるのは、話を聞くこと、一緒に方法を探すこと、本人の同意を得て関係者とつなぐこと。
       weekly_hours: 6
   household:
     money: 15000
@@ -113,15 +113,25 @@ scenario:
       map: { mother: お母さん, father: お父さん, grandmother: おばあちゃん, default: 家の人 }
   initial_events:
     - { event: breakfast, day: 0 }
+    - { event: art_class, day: 1 }
+    - { event: hidamari_day, day: 1 }
     - { event: poster, day: 2 }
     - { event: hidamari_checkin, day: 3 }
+    - { event: caregiver_sketchbook, day: 3 }
+    - { event: walk_home, day: 4 }
     - { event: decide_to_tell, day: 5 }
     - { event: caregiver_overtime, day: 8 }
     - { event: hidamari_budget, day: 10 }
     - { event: deadline, day: 29, priority: 10 }
+    - { event: tanabata, day: 35 }
+    - { event: caregiver_memory, day: 40 }
     - { event: alt_sketch, day: 45 }
+    - { event: summer_start, day: 51 }
+    - { event: supporter_training, day: 56 }
     - { event: workshop, day: 64 }
+    - { event: festival, day: 69 }
     - { event: after_summer, day: 80 }
+    - { event: supporter_note, day: 84 }
     - { event: ending, day: 90, priority: -10 }
   resources: [res_art_workshop, res_culture_grant, res_library_sketch]
   source_refs: []
@@ -177,20 +187,39 @@ events:
     fictional: true
     country: JP
     title: 朝ごはん
+    stage: { place: home_kitchen, time: morning, cast: [p_child, p_caregiver] }
     actor: child
     tags: [daily]
     narrative:
-      child: 6月の朝。台所からみそ汁のにおいがする。{caregiver}は、もう仕事に出る準備をしている。机の上には、きのうの夜に描いた猫の絵が置きっぱなしだ。
-      caregiver: 6月の朝。仕事に出る前の、あわただしい時間。ハルはまだ眠そうだ。
+      child: |-
+        6月の朝。窓の外は、また雨。台所からみそ汁のにおいがする。
+
+        「ハル、起きてる？ 傘、玄関に出しといたからね」
+
+        {caregiver}は、もう仕事の制服に着がえている。テーブルの上には、きのうの夜に描いたムギ（近所の野良猫）の絵が置きっぱなしだ。
+      caregiver: |-
+        6月の朝。早番の日は、6時半には家を出なければならない。
+
+        ハルはまだ眠そうな顔で、みそ汁をすすっている。テーブルの端に、鉛筆で描いた猫の絵がある。
     choices:
       - id: show_drawing
         label: きのう描いた絵を見せる
         effects:
           - { op: know, person: p_caregiver, fact: child_likes_drawing, source: observation }
           - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
-        result: "{caregiver}は「うまいじゃん」と言って、少し笑った。それから急いで靴をはいて出ていった。"
+        result: |-
+          「これ、ムギ」と絵を差し出した。
+
+          {caregiver}は手を止めて、しばらく絵を見ていた。「……ひげの感じ、ムギそっくり。うまいじゃん」
+
+          それから時計を見て、あわてて靴をはいて出ていった。玄関のドアが閉まる音がした。少しだけ、うれしかった。
         observed:
-          caregiver: ハルが猫の絵を見せてくれた。思っていたより、ずっとうまい。
+          caregiver: |-
+            「これ、ムギ」とハルが絵を差し出した。
+
+            ひげの一本一本まで描いてある。思っていたより、ずっとうまい。「うまいじゃん」と言うと、ハルは照れたように目をそらした。
+
+            もっと見ていたかったが、バスの時間だった。
         npc:
           weight: 1
           reason: 日常を分かち合う
@@ -198,9 +227,9 @@ events:
             - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 2, reason: 気持ちを表に出しやすい }
       - id: hurry
         label: 急いで学校へ行く
-        result: パンを持って家を出た。絵は机に置いたまま。
+        result: 「いってきます」。パンをくわえて家を出た。絵はテーブルに置いたまま。どうせ、見せるほどのものじゃない。
         observed:
-          caregiver: ハルはパンを持って、急いで出ていった。
+          caregiver: ハルは「いってきます」とだけ言って、パンを持って出ていった。テーブルの上の猫の絵を、少しだけ眺めてから家を出た。
         npc: { weight: 1, reason: 朝はいそがしい }
     review_status: draft
 
@@ -209,18 +238,28 @@ events:
     fictional: true
     country: JP
     title: 図書館のポスター
+    stage: { place: library, time: day, cast: [p_child] }
     actor: child
     tags: [daily, turning]
     rights_articles: [31]
     narrative:
-      child: 放課後、図書館の掲示板に一枚のポスター。「夏の美術講座 — 画家といっしょに5日間、描いてみよう」。場所はとなり町の市民文化センター。参加費12,000円。申込締切は6月30日。胸が少しどきどきした。
+      child: |-
+        放課後、雨宿りに寄った図書館。掲示板に、一枚のポスターが貼ってあった。
+
+        「夏の美術講座 ― 画家といっしょに5日間、描いてみよう」
+
+        ポスターの絵は、夕方の川だった。水の色が、オレンジと青でできている。こんなふうに描けたら、と思った。
+
+        場所はとなり町の市民文化センター。参加費12,000円。申込締切は6月30日。
+
+        胸が少しどきどきした。
     choices:
       - id: take_form
         label: 申込用紙を1枚もらって帰る
         effects:
           - { op: aspiration, id: asp_workshop, owner: p_child, text: 夏の美術講座に参加したい, status: formed }
           - { op: set_flag, key: has_form }
-        result: 用紙を折りたたんで、かばんの奥にしまった。
+        result: 申込用紙を一枚、そっと抜き取った。四つ折りにして、かばんの奥にしまう。誰にも見られていないか、なぜか周りを見回した。
         npc: { weight: 1, reason: 興味が行動になる }
       - id: pass_by
         label: 気になるけど、そのまま帰る
@@ -235,11 +274,17 @@ events:
     fictional: true
     country: JP
     title: 放課後の「ひだまり」
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
     actor: supporter
     tags: [daily]
     narrative:
-      supporter: 放課後の学習スペース「ひだまり」。今日は8人の中高生が来ている。ハルは隅の席で、ノートの端に何かを描いている。最近、少し口数が少ない気がする。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
-      child: 放課後、「ひだまり」に寄った。宿題をするつもりが、気づくとノートの端に絵を描いていた。
+      supporter: |-
+        放課後の学習スペース「ひだまり」。今日は中高生が12人。宿題の質問、部活の愚痴、おやつの取り合い。
+
+        ハルはいつもの隅の席で、ノートの端に何かを描いている。最近、少し口数が少ない気がする。
+
+        今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+      child: 放課後、「ひだまり」に寄った。宿題をするつもりが、気づくとノートの端に、図書館で見たポスターの川を描いていた。
     choices:
       - id: check_in
         label: ハルに「最近どう？」と声をかける
@@ -249,12 +294,51 @@ events:
           - { op: trust, from: p_child, to: p_supporter, delta: 1 }
           - { op: know, person: p_supporter, fact: child_likes_drawing, source: observation }
           - { op: know, person: p_supporter, fact: child_quiet_lately, source: observation }
-        result: 「……まあまあ」とハルは言った。ノートの絵を見て「いい線だね」と言うと、少しだけ顔を上げた。
+        result: |-
+          「最近どう？」
+
+          「……まあまあ」とハルは言った。ノートの絵が目に入る。川だ。水面の光が、鉛筆の濃淡だけで描いてある。
+
+          「いい線だね。これ、どこの川？」
+
+          ハルは少しだけ顔を上げた。「……家の近くの」
         observed:
-          child: サエキさんが「最近どう？」と声をかけてきた。ノートの絵を「いい線だね」と言ってくれた。
+          child: |-
+            サエキさんが「最近どう？」と声をかけてきた。
+
+            「まあまあ」と答えると、サエキさんはノートの絵をのぞきこんで、「いい線だね。これ、どこの川？」と聞いた。
+
+            絵のことを聞かれたのは、ひさしぶりだった。
         npc:
           weight: 2
           reason: 気になる様子に声をかける
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 0.4, reason: 業務が多く手が回らない }
+      - id: feelings_cards
+        label: 気持ちの言葉が書かれたカードを並べて、ハルと話す
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: door_opened }
+          - { op: set_flag, key: cards_used }
+          - { op: trust, from: p_child, to: p_supporter, delta: 1 }
+          - { op: know, person: p_supporter, fact: child_likes_drawing, source: observation }
+          - { op: know, person: p_supporter, fact: child_quiet_lately, source: observation }
+        result: |-
+          机に、気持ちの言葉が書かれたカードを並べた。「わくわく」「もやもや」「やってみたい」「どうせむり」「わからない」。
+
+          「話したくなかったら、話さなくていいからね。気になるカードがあったら、さわるだけでもいいよ」
+
+          ハルはしばらく黙っていた。それから、「やってみたい」と「どうせむり」の2枚を、指で少しだけ引き寄せた。
+        observed:
+          child: |-
+            サエキさんが、気持ちの言葉が書かれたカードを机に並べた。「わくわく」「もやもや」「やってみたい」「どうせむり」。
+
+            「話さなくてもいいよ。さわるだけでもいい」と言われた。
+
+            気づいたら、「やってみたい」と「どうせむり」の2枚を引き寄せていた。両方とも、ほんとうだった。
+        npc:
+          weight: 1
+          reason: 言葉にする手がかりを渡す
           modifiers:
             - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 0.4, reason: 業務が多く手が回らない }
       - id: other_kids
@@ -273,35 +357,70 @@ events:
     fictional: true
     country: JP
     title: 話すかどうか
+    stage: { place: child_room, time: night, cast: [p_child] }
     actor: child
     tags: [rights, turning]
     rights_articles: [12]
     narrative:
-      child: 講座のことが、ずっと頭にある。締切まで、あと25日。誰かに話してみる？
+      child:
+        - when: { op: flag, key: practiced_saying }
+          text: |-
+            夜。かばんの奥の申込用紙を、もう一度広げてみる。締切まで、あと25日。
+
+            「言ってみなよ。だめって言われたら、そのとき考えればいいじゃん」。帰り道のミオの声が、まだ耳に残っている。
+
+            誰かに話してみる？
+        - text: |-
+            夜。かばんの奥の申込用紙を、もう一度広げてみる。締切まで、あと25日。
+
+            12,000円。自分のおこづかいでは、とても足りない。言ったら、困らせるだろうか。
+
+            誰かに話してみる？
     choices:
       - id: tell_caregiver
+        stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
         label: "{caregiver}に話してみる"
         effects: *tell_caregiver
-        result: 夕ごはんのあと、思い切って講座の話をした。
+        result: |-
+          夕ごはんのあと、お皿を洗っている背中に声をかけた。
+
+          「……あのさ。ちょっと、話がある」
+
+          申込用紙をテーブルに置く。手のひらが、少し汗ばんでいた。「夏に、美術の講座があって。行ってみたい」
         observed:
-          caregiver: 夕ごはんのあと、ハルが「ちょっと話がある」と言ってきた。
+          caregiver: |-
+            夕ごはんのあと、皿を洗っていると、ハルが「ちょっと話がある」と言ってきた。
+
+            振り向くと、テーブルの上に、折り目のついた申込用紙が置いてあった。
         npc:
           weight: 1
           reason: 家族に相談する
           modifiers:
             - { when: { op: trust_gte, from: p_child, to: p_caregiver, value: 3 }, factor: 2, reason: 家の人に話しやすい }
             - { when: { op: trait_is, person: p_child, key: temperament, value: reserved }, factor: 0.6, reason: 言葉にするのに時間がかかる }
+            - { when: { op: flag, key: practiced_saying }, factor: 1.6, reason: 友だちに話して、言葉にする練習ができた }
+            - { when: { op: flag, key: cards_used }, factor: 1.4, reason: カードで、気持ちを言葉にする手がかりができた }
       - id: tell_supporter
+        stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
         label: サエキさんに話してみる
         conditions: [{ op: flag, key: door_opened }]
         unavailable_text: まだ、そこまで話せる気がしない
         effects: *tell_supporter
-        result: 「ひだまり」で、サエキさんに「ちょっと相談があるんだけど」と話しかけた。
+        result: |-
+          「ひだまり」が閉まる少し前。ほかの子が帰ったのを見計らって、サエキさんに声をかけた。
+
+          「ちょっと、相談があるんだけど」
         observed:
-          supporter: ハルが「ちょっと相談があるんだけど」と話しかけてきた。
+          supporter: |-
+            閉館間際、ハルが「ちょっと相談があるんだけど」と話しかけてきた。
+
+            ハルから相談されるのは、初めてだった。片づけの手を止めた。
         npc:
           weight: 1.5
           reason: 声をかけてくれた大人に話す
+          modifiers:
+            - { when: { op: flag, key: practiced_saying }, factor: 1.6, reason: 友だちに話して、言葉にする練習ができた }
+            - { when: { op: flag, key: cards_used }, factor: 1.4, reason: カードで、気持ちを言葉にする手がかりができた }
       - id: stay_silent
         label: 今はまだ、誰にも話さない
         tags: [silence]
@@ -312,7 +431,10 @@ events:
           - { op: schedule, event: caregiver_notice, delay_days: 6 }
           - { op: schedule, event: supporter_notice, delay_days: 7 }
           - { op: schedule, event: second_chance, delay_days: 9 }
-        result: 用紙はかばんの奥のまま。言葉にしたら、「だめ」と言われる気がした。
+        result: |-
+          用紙を四つ折りに戻して、かばんの奥にしまった。
+
+          言葉にしたら、「だめ」と言われる気がした。言わなければ、まだ「行けるかもしれない」のままでいられる。
         npc:
           weight: 1
           reason: 今は話さないことを選ぶ
@@ -325,6 +447,7 @@ events:
     fictional: true
     country: JP
     title: 机の上の用紙
+    stage: { place: child_room, time: night, cast: [p_caregiver] }
     actor: caregiver
     tags: [daily]
     conditions:
@@ -358,6 +481,7 @@ events:
     fictional: true
     country: JP
     title: スマホの画面
+    stage: { place: hidamari_office, time: evening, cast: [p_supporter] }
     actor: supporter
     tags: [daily]
     conditions:
@@ -391,6 +515,7 @@ events:
     fictional: true
     country: JP
     title: もう一度、考える
+    stage: { place: child_room, time: night, cast: [p_child] }
     actor: child
     tags: [rights, turning]
     rights_articles: [12]
@@ -403,6 +528,7 @@ events:
         - text: 締切まで、あと16日。ポスターの写真を、もう何回も見ている。
     choices:
       - id: tell_caregiver_2
+        stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
         label: "{caregiver}に話してみる"
         effects: *tell_caregiver
         result: 思い切って、講座の話をした。
@@ -414,6 +540,7 @@ events:
           modifiers:
             - { when: { op: flag, key: caregiver_asked }, factor: 3, reason: 聞いてもらえたので話しやすくなった }
       - id: tell_supporter_2
+        stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
         label: サエキさんに話してみる
         conditions: [{ op: flag, key: door_opened }]
         unavailable_text: まだ、そこまで話せる気がしない
@@ -442,6 +569,7 @@ events:
     fictional: true
     country: JP
     title: 講座の話を聞いて
+    stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
     actor: caregiver
     once: false
     tags: [rights, turning]
@@ -455,7 +583,10 @@ events:
               - { op: not, cond: { op: knows_via, person: p_caregiver, fact: asp_workshop, source: statement } }
           text: サエキさんから電話があった。ハルが夏の美術講座に行きたがっているらしい。本人からは何も聞いていない。この夏に使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
         - text: ハルが、夏の美術講座に行きたいと言う。参加費は12,000円、交通費もかかる。この夏に使えるお金は残り{money}円。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
-      child: "{caregiver}は、箸を置いて、こちらを見た。"
+      child:
+        - when: { op: flag, key: family_contacted }
+          text: 家に帰ると、{caregiver}がもう講座のことを知っていた。
+        - text: "{caregiver}は、手を拭いて、テーブルの向かいに座った。申込用紙を手に取って、しばらく黙って読んでいる。"
     choices:
       - id: listen
         label: 手を止めて、どうして行きたいのか聞く
@@ -466,9 +597,19 @@ events:
           - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
           - { op: know, person: p_caregiver, fact: child_likes_drawing, source: statement }
           - { op: schedule, event: caregiver_money, delay_days: 2 }
-        result: ハルは、画家に教わってみたいこと、5日間ずっと描いていられることを、いつもより早口で話した。「少し考えさせて。方法を一緒に探そう」と伝えた。
+        result: |-
+          手を止めて、ハルの顔を見た。「どうして行きたいの？」
+
+          ハルは、ポスターの川の絵のこと、本物の画家に教わってみたいこと、5日間ずっと描いていられることを、いつもより早口で話した。こんなに話すハルを見るのは、ひさしぶりだった。
+
+          「わかった。お金のこと、少し考えさせて。方法を一緒に探そう」
         observed:
-          child: "{caregiver}は最後まで聞いてくれた。「少し考えさせて。方法を一緒に探そう」と言われた。"
+          child: |-
+            「どうして行きたいの？」と聞かれた。
+
+            ポスターの川のこと、本物の画家に教わってみたいこと。気づいたら、たくさんしゃべっていた。{caregiver}は、最後まで口をはさまずに聞いてくれた。
+
+            「わかった。お金のこと、少し考えさせて。方法を一緒に探そう」
         npc:
           weight: 1.5
           reason: 話を聞く
@@ -483,9 +624,17 @@ events:
           - { op: trust, from: p_child, to: p_caregiver, delta: -1 }
           - { op: set_flag, key: caregiver_refused }
           - { op: schedule, event: retry_ask, delay_days: 3 }
-        result: 「ごめん、今はお金がかかるのは無理」。それ以上は聞かなかった。ハルは「わかった」とだけ言った。
+        result: |-
+          12,000円。それに交通費。頭の中で、支払いの予定がぐるぐる回った。
+
+          「ごめん。今は、お金がかかるのは無理」
+
+          ハルは「わかった」とだけ言って、用紙をたたんだ。それ以上、何も聞かなかった。
         observed:
-          child: 「ごめん、今はお金がかかるのは無理」。それで話は終わった。
+          child: |-
+            「ごめん。今は、お金がかかるのは無理」
+
+            それで話は終わった。「わかった」と言って、用紙をたたんだ。どうして行きたいのかは、一度も聞かれなかった。
         npc:
           weight: 1
           reason: 家計を守る
@@ -498,9 +647,15 @@ events:
           - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: 夏休みに何かに打ち込みたい（→勉強の講習がよい）, rewritten: true }
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rewritten, considered: false, feedback: brief, review_path: false }
           - { op: schedule, event: retry_ask, delay_days: 3 }
-        result: 「夏は大事な時期だから、塾の夏期講習を考えたら？」と提案した。ハルは黙ってうなずいた。
+        result: |-
+          「絵もいいけど……中2の夏って大事でしょ。どうせお金をかけるなら、塾の夏期講習のほうが、あとで困らないんじゃない？」
+
+          ハルのためを思って言った。ハルは黙ってうなずいた。
         observed:
-          child: 「夏は塾の講習のほうがいいんじゃない？」と言われた。話したかったのは、そういうことじゃなかった。
+          child: |-
+            「絵もいいけど、塾の夏期講習のほうが、あとで困らないんじゃない？」
+
+            うなずくしかなかった。話したかったのは、そういうことじゃなかった。
         npc:
           weight: 0.6
           reason: 将来のためを思う
@@ -513,9 +668,12 @@ events:
           - { op: set_flag, key: weekend_promised }
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: deferred, considered: false, feedback: brief, review_path: true }
           - { op: schedule, event: weekend_talk, delay_days: 7 }
-        result: 今夜は時間も気力もない。「来週末、ちゃんと話そう」と約束した。
+        result: |-
+          今夜は夜勤明けで、頭がうまく回らない。ちゃんと考えたい話だからこそ、今は答えたくなかった。
+
+          「ごめん、来週末にちゃんと話そう。約束する」
         observed:
-          child: 「来週末、ちゃんと話そう」と言われた。
+          child: 「ごめん、来週末にちゃんと話そう。約束する」と言われた。{caregiver}は、目の下にくまができていた。
         npc:
           weight: 0.7
           reason: 落ち着いて話す時間をつくりたい
@@ -528,6 +686,7 @@ events:
     fictional: true
     country: JP
     title: 約束の週末
+    stage: { place: home_living, time: day, cast: [p_child, p_caregiver] }
     actor: caregiver
     tags: [rights]
     rights_articles: [12]
@@ -543,9 +702,17 @@ events:
           - { op: interpret, aspiration: asp_workshop, by: p_caregiver, text: 画家に教わって、5日間じっくり描いてみたい, rewritten: false }
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: pending, considered: true, feedback: brief, review_path: true }
           - { op: schedule, event: caregiver_money, delay_days: 1 }
-        result: 二人でお茶をいれて、講座の話を最後まで聞いた。「方法を一緒に探そう」と伝えた。
+        result: |-
+          土曜の午後。麦茶をいれて、二人でテーブルに座った。
+
+          「この前の話、もう一回聞かせて」
+
+          ハルはスケッチブックを持ってきて、川の絵を何枚も見せてくれた。「方法を一緒に探そう」と伝えた。
         observed:
-          child: "{caregiver}は約束どおり、最後まで聞いてくれた。"
+          child: |-
+            土曜の午後、{caregiver}が麦茶をいれて「この前の話、もう一回聞かせて」と言った。
+
+            スケッチブックを持ってきて、川の絵を見せた。{caregiver}は一枚ずつ、ゆっくりめくった。
         npc: { weight: 2, reason: 約束を守る }
       - id: talk_refuse
         label: 話したうえで「やっぱり無理」と伝える
@@ -554,7 +721,7 @@ events:
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: false, reason: 費用, feedback: brief, review_path: false }
           - { op: set_flag, key: caregiver_refused }
           - { op: schedule, event: retry_ask, delay_days: 2 }
-        result: 「やっぱり、今は無理」と伝えた。
+        result: 考えた末に、「やっぱり、今は無理」と伝えた。ハルの顔は、見られなかった。
         observed:
           child: 「やっぱり、今は無理」と言われた。
         npc:
@@ -568,9 +735,15 @@ events:
         effects:
           - { op: set_flag, key: promise_dropped }
           - { op: schedule, event: retry_ask, delay_days: 2 }
-        result: 週末に急な仕事が入った。帰ってきたときには、ハルはもう寝ていた。
+        result: |-
+          土曜の朝、職場から電話。夜勤の人が熱を出したという。断れなかった。
+
+          帰ってきたのは夜の10時過ぎ。ハルの部屋の電気は、もう消えていた。
         observed:
-          child: "{caregiver}は急な仕事で出かけていった。約束の話は、できなかった。"
+          child: |-
+            「ごめん、急に仕事が入った。ほんとにごめん」
+
+            {caregiver}は、靴をはきながら何度も謝った。約束の話は、できなかった。
         npc: { weight: 1, reason: 仕事を断れない }
     review_status: draft
 
@@ -579,6 +752,7 @@ events:
     fictional: true
     country: JP
     title: あきらめる？
+    stage: { place: child_room, time: night, cast: [p_child] }
     actor: child
     tags: [rights, turning]
     rights_articles: [12]
@@ -586,16 +760,28 @@ events:
       - { op: not_flag, key: applied }
       - { op: not_flag, key: missed }
     narrative:
-      child: 講座のことが、まだ頭から離れない。
+      child:
+        - when: { op: flag, key: mio_close }
+          text: |-
+            講座のことが、まだ頭から離れない。
+
+            ミオに話したら、「え、もう一回言いなよ。一回でだめなんて決まってないじゃん」と言われた。そうかもしれない。そうじゃないかもしれない。
+        - text: 講座のことが、まだ頭から離れない。机の上の申込用紙が、少しずつしわになっていく。
     choices:
       - id: ask_again
+        stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
         label: もう一度、{caregiver}に話してみる
         conditions: [{ op: not_flag, key: asked_again }]
         effects:
           - { op: set_flag, key: asked_again }
           - { op: voice, aspiration: asp_workshop, by: p_child, to: p_caregiver, method: spoken, content: やっぱり、講座に行きたい。どうしたら行けるか一緒に考えてほしい。, received: true }
           - { op: schedule, event: caregiver_response, delay_days: 0 }
-        result: もう一度、言ってみた。今度は「一緒に考えてほしい」と付け加えた。
+        result: |-
+          もう一度、言ってみた。
+
+          「やっぱり、講座に行きたい。お金のことはわかってる。だから、どうしたら行けるか、一緒に考えてほしい」
+
+          言い終わってから、自分の声が震えていたことに気づいた。
         observed:
           caregiver: ハルが、もう一度講座の話をしてきた。「一緒に考えてほしい」と言う。
         npc:
@@ -604,6 +790,7 @@ events:
           modifiers:
             - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 2, reason: 気持ちを表に出しやすい }
       - id: ask_supporter
+        stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
         label: サエキさんに相談する
         conditions: [{ op: flag, key: door_opened }, { op: not, cond: { op: knows, person: p_supporter, fact: asp_workshop } }]
         unavailable_text: 相談できそうな大人が、ほかに思いつかない
@@ -612,13 +799,37 @@ events:
         observed:
           supporter: ハルが「家ではだめって言われたんだけど」と、講座のことを話してくれた。
         npc: { weight: 1.5, reason: 別の大人に相談する }
+      - id: ask_reason
+        stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
+        label: どうしてだめなのか、理由を聞く
+        conditions: [{ op: flag, key: caregiver_refused }, { op: not_flag, key: asked_reason }]
+        effects:
+          - { op: set_flag, key: asked_reason }
+          - { op: voice, aspiration: asp_workshop, by: p_child, to: p_caregiver, method: spoken, content: だめなら、だめな理由をちゃんと聞きたい。, received: true }
+          - { op: schedule, event: caregiver_money, delay_days: 1 }
+        result: |-
+          だめと言われたことより、理由がわからないことのほうが、ずっと引っかかっていた。
+
+          「……だめなら、だめでいい。でも、どうしてだめなのか、ちゃんと聞きたい」
+
+          言ってから、少しこわくなった。でも、聞いていいことのはずだ。
+        observed:
+          caregiver: ハルが「だめなら、だめな理由をちゃんと聞きたい」と言った。あの夜、理由を話していなかったことに気づいた。
+        npc:
+          weight: 0.8
+          reason: 理由を知りたい
+          modifiers:
+            - { when: { op: flag, key: mio_close }, factor: 1.5, reason: 友だちに背中を押された }
       - id: give_up
         label: もういい、とあきらめる
         tags: [silence]
         effects:
           - { op: aspiration, id: asp_workshop, status: held }
           - { op: set_flag, key: gave_up }
-        result: もういいや、と思うことにした。でも、ポスターの写真は消せなかった。
+        result: |-
+          もういいや、と思うことにした。
+
+          申込用紙をくしゃっと丸めて、ゴミ箱に入れた。……少しして、拾い上げて、しわを伸ばした。ポスターの写真も、スマホから消せなかった。
         npc: { weight: 1, reason: これ以上言っても変わらないと感じる }
     review_status: draft
 
@@ -627,13 +838,28 @@ events:
     fictional: true
     country: JP
     title: 家計簿を開く
+    stage: { place: home_kitchen, time: night, cast: [p_caregiver] }
     actor: caregiver
     tags: [turning]
     rights_articles: [31]
     conditions:
       - { op: not_flag, key: missed }
     narrative:
-      caregiver: 家計簿を開く。この夏、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
+      caregiver:
+        - when: { op: flag, key: asked_reason }
+          text: |-
+            「どうしてだめなのか、ちゃんと聞きたい」。ハルの言葉が、ずっと耳に残っている。
+
+            ハルが寝たあと、家計簿を開く。この夏、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。断ったのなら、理由を話す責任がある。
+        - when: { op: flag, key: cg_saw_sketches }
+          text: |-
+            ハルが寝たあと、家計簿を開く。この夏、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
+
+            電卓をたたく手が止まる。この前の夜に見た、スケッチブックの川の絵を思い出していた。
+        - text: |-
+            ハルが寝たあと、家計簿を開く。この夏、自由に使えるのは{money}円。講座の参加費と交通費で13,200円かかる。
+
+            電気代、ハルの部活の靴、職場の歓送迎会。電卓をたたく音だけが、台所に響く。
     choices:
       - id: pay
         label: 家計から出す
@@ -642,9 +868,17 @@ events:
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: accepted, considered: true, feedback: explained, review_path: true }
           - { op: resource, resource: res_art_workshop, status: applied, inform: [p_child] }
           - { op: set_flag, key: applied }
-        result: ほかの出費を少しずつ削ることにした。申込書に名前を書いて、ハルにわたした。
+        result: |-
+          ほかの出費を少しずつ削ることにした。外食を2回やめれば、なんとかなる。
+
+          翌朝、保護者欄に名前を書いた申込書をハルにわたした。「楽しんでおいで。そのかわり、描いたの見せてよ」
         observed:
-          child: "{caregiver}が申込書に名前を書いてくれた。「楽しんでおいで」。"
+          child: |-
+            朝、テーブルの上に申込書があった。保護者欄に、{caregiver}の字で名前が書いてある。
+
+            「楽しんでおいで。そのかわり、描いたの見せてよ」
+
+            うまく返事ができなくて、「……うん」とだけ言った。
         npc:
           weight: 2
           reason: 払えるなら応援したい
@@ -670,14 +904,25 @@ events:
         effects:
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 講座の費用, feedback: explained, review_path: true }
           - { op: set_flag, key: alternative_offered }
-        result: 「この夏はどうしても難しい。ごめん。でも、描くことは応援したい」。図書館や学校でできることを一緒に調べよう、と話した。
+        result: |-
+          次の日の夜、家計簿をハルにも見せた。
+
+          「正直に言うね。この夏は、どうしても13,200円が出せない。ごめん。でも、描くことは応援したい。お金のかからない方法、一緒に探そう」
+
+          ハルは家計簿の数字を、黙ってじっと見ていた。
         observed:
-          child: "{caregiver}は、お金が足りない理由を正直に話してくれた。くやしいけど、ちゃんと聞いてもらえた気がした。"
+          child: |-
+            {caregiver}が、家計簿を見せてくれた。
+
+            「この夏は、どうしても出せない。ごめん。でも、描くことは応援したい。お金のかからない方法、一緒に探そう」
+
+            くやしかった。でも、ちゃんと聞いてもらえた気がした。子どもあつかいされなかった気がした。
         npc:
           weight: 1
           reason: できないことは正直に伝える
           modifiers:
             - { when: { op: var_lt, var: household.money, value: 13200 }, factor: 2, reason: 家計に余裕がない }
+            - { when: { op: flag, key: asked_reason }, factor: 2.5, reason: 理由を聞かれた }
     review_status: draft
 
   # ---------- 支援者の対応 ----------
@@ -686,6 +931,7 @@ events:
     fictional: true
     country: JP
     title: ハルの相談
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
     actor: supporter
     tags: [rights, turning]
     rights_articles: [12, 16]
@@ -694,15 +940,21 @@ events:
         - when: { op: flag, key: caregiver_refused }
           text: ハルが、夏の美術講座に行きたいと話してくれた。家では「無理」と言われたらしい。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
         - text: ハルが、夏の美術講座に行きたいと話してくれた。費用のことを家で言い出せずにいるらしい。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
-      child: サエキさんは、手を止めてこちらを向いた。
+      child: サエキさんは、片づけの手を止めて、隣の椅子を引いた。「座って。ゆっくりでいいよ」
     choices:
       - id: plan_together
         label: じっくり聞いて、一緒に方法を探そうと提案する
         costs: [{ var: person.p_supporter.hours, amount: 2 }]
         effects: *start_plan
-        result: ハルの話を最後まで聞いた。「費用や行き方、一緒に考えよう」。
+        result: |-
+          ハルの話を最後まで聞いた。言葉が途切れても、待った。
+
+          「話してくれて、ありがとう。行きたい気持ち、よくわかった。費用のこと、行き方のこと、一緒に考えよう。ハルさんの気持ちが一番大事だから、勝手には進めないね」
         observed:
-          child: サエキさんは最後まで聞いてくれて、「一緒に考えよう」と言った。
+          child: |-
+            サエキさんは、途中で何も言わずに最後まで聞いてくれた。
+
+            「話してくれて、ありがとう。一緒に考えよう。ハルさんの気持ちが一番大事だから、勝手には進めないね」
         npc:
           weight: 2
           reason: 本人と一緒に考える
@@ -714,9 +966,12 @@ events:
           - { op: set_flag, key: promise_made }
           - { op: decision, aspiration: asp_workshop, by: p_supporter, outcome: deferred, considered: false, feedback: brief, review_path: false }
           - { op: schedule, event: promise_check, delay_days: 7 }
-        result: 「いいね、今度調べておくね」。その日は、ほかの子の対応に追われた。
+        result: |-
+          笑顔で答えた。「いいね！ 今度調べておくね」
+
+          そう言ったとたん、奥の部屋でソウタたちのけんかが始まった。その日は、それきりになった。
         observed:
-          child: 「いいね、今度調べておくね」と言ってくれた。
+          child: 「いいね！ 今度調べておくね」とサエキさんは言った。すぐに、奥の部屋のけんかを止めに走っていった。
         npc:
           weight: 1
           reason: 後で対応しようと考える
@@ -742,6 +997,7 @@ events:
     fictional: true
     country: JP
     title: 保護者からの相談
+    stage: { place: hidamari_office, time: day, cast: [p_supporter] }
     actor: supporter
     tags: [turning]
     narrative:
@@ -764,7 +1020,7 @@ events:
         effects:
           - { op: set_flag, key: promise_made }
           - { op: schedule, event: promise_check, delay_days: 7 }
-        result: 「調べて、また連絡します」と答えた。
+        result: 電話口で、「調べて、また連絡します」と答えた。受話器を置くと、次の面談の時間だった。
         observed:
           caregiver: サエキさんは「調べて、また連絡します」と言った。
         npc:
@@ -779,6 +1035,7 @@ events:
     fictional: true
     country: JP
     title: 約束から1週間
+    stage: { place: hidamari_office, time: day, cast: [p_supporter] }
     actor: supporter
     tags: [turning]
     conditions:
@@ -791,10 +1048,32 @@ events:
         label: 約束どおり、ハルと話して一緒に調べる
         costs: [{ var: person.p_supporter.hours, amount: 2 }]
         effects: *start_plan
-        result: 「この前の講座のこと、ちゃんと話そう」とハルに声をかけた。
+        result: 手帳を見返して、約束を思い出した。ハルに声をかける。「この前の講座のこと、ちゃんと話そう」
         observed:
           child: サエキさんが「この前の講座のこと、ちゃんと話そう」と声をかけてくれた。
         npc: { weight: 1.5, reason: 約束を守る }
+      - id: interim_note
+        label: 時間はとれない。でも「まだ調べている途中」とハルに一言伝える
+        conditions: [{ op: not_flag, key: interim_feedback }]
+        effects:
+          - { op: set_flag, key: interim_feedback }
+          - { op: schedule, event: promise_followup, delay_days: 5 }
+        result: |-
+          今週は、ゆっくり話す時間がとれない。それでも、黙ったままにはしたくなかった。
+
+          帰りぎわのハルに声をかけた。「講座のこと、忘れてないよ。まだ調べている途中。来週の火曜に、ちゃんと話そう」
+        observed:
+          child: |-
+            帰りぎわ、サエキさんが呼び止めた。
+
+            「講座のこと、忘れてないよ。まだ調べている途中。来週の火曜に、ちゃんと話そう」
+
+            まだ何も決まっていない。でも、覚えていてくれた。
+        npc:
+          weight: 1
+          reason: 検討中であることだけでも伝える
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 2, reason: 業務が多く、話す時間がとれない }
       - id: drop
         label: いそがしさに追われ、そのままになる
         effects:
@@ -810,11 +1089,49 @@ events:
             - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 3, reason: 業務が多く手が回らない }
     review_status: draft
 
+  - id: promise_followup
+    version: 1
+    fictional: true
+    country: JP
+    title: 約束の火曜日
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
+    actor: supporter
+    tags: [turning]
+    conditions:
+      - { op: flag, key: interim_feedback }
+      - { op: not_flag, key: missed }
+    narrative:
+      supporter: ハルに「来週の火曜に話そう」と言った、その火曜日。今週、ハルのために使える時間は残り{hours:p_supporter}時間。
+      child: 火曜日。「ひだまり」に行くと、サエキさんが手帳を持って待っていた。
+    choices:
+      - id: followup_talk
+        label: 約束どおり、ハルと話して一緒に調べる
+        costs: [{ var: person.p_supporter.hours, amount: 2 }]
+        effects: *start_plan
+        result: 手帳に書いた「火曜・ハル」の文字を確かめて、席についた。「お待たせ。講座のこと、一緒に調べよう」
+        observed:
+          child: サエキさんは、ほんとうに待っていてくれた。「お待たせ。講座のこと、一緒に調べよう」
+        npc: { weight: 2.5, reason: 伝えた約束を守る }
+      - id: followup_drop
+        label: また急な対応が入り、話せなくなる
+        effects:
+          - { op: set_flag, key: promise_dropped }
+        result: 別の子の急な対応で、その日は終わってしまった。ハルに謝る言葉も、うまく見つからなかった。
+        observed:
+          child: サエキさんは、別の子の対応でずっと奥の部屋にいた。その日は、話せなかった。
+        npc:
+          weight: 0.6
+          reason: 目の前の対応で手いっぱい
+          modifiers:
+            - { when: { op: trait_is, person: p_supporter, key: workload, value: heavy }, factor: 2, reason: 業務が多く手が回らない }
+    review_status: draft
+
   - id: ask_share_consent
     version: 1
     fictional: true
     country: JP
     title: 家の人に話していい？
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
     actor: child
     tags: [rights, turning]
     rights_articles: [12, 16]
@@ -822,14 +1139,17 @@ events:
       - { op: not_flag, key: caregiver_involved }
       - { op: not_flag, key: family_contacted }
     narrative:
-      child: サエキさんが聞いてきた。「応援金のような制度がないか調べてみる。使うには、おうちの人の協力が必要になると思う。おうちの人に、私から話してもいい？」
+      child: |-
+        次の日。サエキさんが、まじめな顔で聞いてきた。
+
+        「応援金みたいな制度がないか、調べてみるね。ただ、使うには、たぶんおうちの人の署名が必要になる。おうちの人に、私から話してもいい？ いやなら、いやって言っていいからね」
       supporter: 制度を使うには、保護者の協力が要りそうだ。ハルに、保護者へ話してよいかを確認した。
     choices:
       - id: consent_yes
         label: 「うん、話していいよ」
         effects:
           - { op: plan, aspiration: asp_workshop, action: consent, consent: granted }
-        result: 少し考えてから、うなずいた。
+        result: サエキさんの目を見て、少し考えてから、うなずいた。この人なら、勝手なことはしない気がした。
         observed:
           supporter: ハルは少し考えてから、うなずいた。
         npc:
@@ -842,7 +1162,10 @@ events:
         effects:
           - { op: plan, aspiration: asp_workshop, action: add_step, step: 本人が保護者に話す（サエキさん同席）, inform: [p_child] }
           - { op: set_flag, key: child_self_tell }
-        result: 「自分で言いたい。でも、一緒にいてほしい」と伝えた。
+        result: |-
+          少し考えてから、言った。
+
+          「……自分で言いたい。でも、一人だと、うまく言えないかもしれない。一緒にいてほしい」
         observed:
           supporter: 「自分で言いたい。でも、一緒にいてほしい」とハルは言った。その形で進めることにした。
         npc:
@@ -872,6 +1195,7 @@ events:
     fictional: true
     country: JP
     title: 使える資源を探す
+    stage: { place: hidamari_office, time: day, cast: [p_supporter] }
     actor: supporter
     tags: [turning]
     conditions:
@@ -907,6 +1231,7 @@ events:
     fictional: true
     country: JP
     title: 先週の続き
+    stage: { place: hidamari_office, time: day, cast: [p_supporter] }
     actor: supporter
     tags: [turning]
     conditions:
@@ -945,6 +1270,7 @@ events:
     fictional: true
     country: JP
     title: 応援金の枠
+    stage: { place: city_office, time: day, cast: [p_supporter] }
     actor: system
     tags: [turning]
     narrative:
@@ -984,6 +1310,7 @@ events:
     fictional: true
     country: JP
     title: 同意がないまま
+    stage: { place: hidamari_office, time: evening, cast: [p_supporter] }
     actor: supporter
     tags: [rights, turning]
     rights_articles: [12, 16, 3]
@@ -1032,6 +1359,7 @@ events:
     fictional: true
     country: JP
     title: やっぱり話す？
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter] }
     actor: child
     tags: [rights]
     rights_articles: [12]
@@ -1057,7 +1385,7 @@ events:
         label: 「やっぱり、やめておく」
         effects:
           - { op: aspiration, id: asp_workshop, status: held }
-        result: 「やっぱり、やめておく」。サエキさんは「わかった」とだけ言った。
+        result: 首を横にふった。「やっぱり、やめておく」。サエキさんは「わかった」とだけ言った。
         observed:
           supporter: ハルは「やっぱり、やめておく」と言った。その選択も尊重した。
         npc: { weight: 1, reason: 今はまだ話したくない }
@@ -1068,6 +1396,7 @@ events:
     fictional: true
     country: JP
     title: 三人で話す
+    stage: { place: hidamari, time: evening, cast: [p_child, p_caregiver, p_supporter] }
     actor: caregiver
     tags: [rights, turning]
     rights_articles: [12, 3, 31]
@@ -1083,8 +1412,16 @@ events:
         - when: { op: flag, key: grant_full }
           text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）は、今年度の枠が埋まっていたそうだ。この夏に使えるお金は残り{money}円。
         - text: サエキさんとハルと三人で話した。ハルは夏の美術講座に行きたいという。市の応援金（架空）を使えば、費用がまかなえるかもしれない、と説明された。今週ゆっくり話せる時間は残り{hours:p_caregiver}時間。
-      child: サエキさんと{caregiver}と三人で、講座のことを話した。
-      supporter: ハルと保護者と三人で話した。
+      child: |-
+        「ひだまり」の小さな相談室。サエキさんと{caregiver}と三人で、テーブルを囲んだ。
+
+        サエキさんが目で合図をくれた。深呼吸をひとつして、自分で言った。
+
+        「夏の美術講座に、行きたいです。川の絵を、ちゃんと描けるようになりたい」
+      supporter: |-
+        「ひだまり」の相談室で、ハルと保護者と三人で話した。
+
+        最初に話したのは、ハル自身だった。「夏の美術講座に、行きたいです」。声は小さかったが、はっきりしていた。
     choices:
       - id: apply_grant
         label: 申請書に署名する
@@ -1097,9 +1434,17 @@ events:
           - { op: resource, resource: res_art_workshop, status: applied, inform: [p_child, p_supporter] }
           - { op: plan, aspiration: asp_workshop, action: complete_step, step: 応援金の枠を確認する, inform: [p_child, p_caregiver] }
           - { op: set_flag, key: applied }
-        result: 申請書に署名した。「やりたいって言ってくれて、よかった」とハルに伝えた。
+        result: |-
+          申請書に署名した。ペンを置いてから、ハルのほうを向いた。
+
+          「やりたいって、言ってくれてよかった。言われなかったら、知らないままだった」
         observed:
-          child: "{caregiver}が申請書に署名してくれた。サエキさんが「一緒に出しに行こう」と笑った。"
+          child: |-
+            {caregiver}が申請書に署名して、こっちを向いた。
+
+            「やりたいって、言ってくれてよかった」
+
+            サエキさんが「一緒に窓口に出しに行こう」と笑った。
           supporter: 保護者が申請書に署名した。ハルと一緒に窓口へ出しに行くことにした。
         npc: { weight: 3, reason: 制度を使って応援する }
       - id: pay_self
@@ -1123,7 +1468,10 @@ events:
           - { op: decision, aspiration: asp_workshop, by: p_caregiver, outcome: rejected, considered: true, reason: 費用と時期, feedback: explained, review_path: true }
           - { op: set_flag, key: alternative_offered }
           - { op: know, person: p_child, fact: res_library_sketch, source: statement, from: p_supporter }
-        result: 今回は難しい理由を、ハルにきちんと説明した。図書館のスケッチ会や、来年の講座を一緒に探そうと話した。
+        result: |-
+          「ごめん。今回は、どうしても難しい」。理由を、ハルにきちんと説明した。
+
+          「でも、来年また講座があったら、そのときは早めに一緒に準備しよう。それまでに、できることを探そう」
         observed:
           child: 今回は行けない理由を、{caregiver}がきちんと説明してくれた。サエキさんが、図書館のスケッチ会のことも教えてくれた。
           supporter: 今回は見送ることになった。理由は本人にも説明され、別の機会を一緒に探すことにした。
@@ -1154,6 +1502,7 @@ events:
     fictional: true
     country: JP
     title: 枠が足りない
+    stage: { place: hidamari_office, time: day, cast: [p_supporter] }
     actor: supporter
     tags: [turning]
     conditions:
@@ -1180,6 +1529,7 @@ events:
     fictional: true
     country: JP
     title: 残業の依頼
+    stage: { place: workplace, time: evening, cast: [p_caregiver] }
     actor: caregiver
     tags: [daily]
     narrative:
@@ -1209,6 +1559,7 @@ events:
     fictional: true
     country: JP
     title: ひだまりの運営会議
+    stage: { place: hidamari_office, time: evening, cast: [p_supporter] }
     actor: supporter
     tags: [daily]
     narrative:
@@ -1238,6 +1589,7 @@ events:
     fictional: true
     country: JP
     title: 申込締切
+    stage: { place: calendar, time: day, cast: [] }
     actor: system
     priority: 10
     tags: [turning]
@@ -1271,6 +1623,7 @@ events:
     fictional: true
     country: JP
     title: 図書館のスケッチ会
+    stage: { place: library, time: day, cast: [p_child] }
     actor: child
     tags: [daily]
     rights_articles: [31]
@@ -1316,13 +1669,21 @@ events:
     fictional: true
     country: JP
     title: 夏の美術講座
+    stage: { place: studio, time: day, cast: [p_child] }
     actor: child
     tags: [daily, turning]
     rights_articles: [31]
     conditions:
       - { op: flag, key: applied }
     narrative:
-      child: 8月4日。バスで30分、となり町の市民文化センター。教室には、同じくらいの年の子が15人。講師の画家が「今日は、上手に描かなくていいです」と言った。
+      child: |-
+        8月4日。バスで30分、となり町の市民文化センター。
+
+        教室には、同じくらいの年の子が15人。知らない顔ばかりで、緊張で手が冷たい。
+
+        講師の画家は、ジーンズに絵の具のしみがついた、白髪まじりの人だった。
+
+        「今日は、上手に描かなくていいです。よく見ること。見たものを、自分の目で信じること。それだけ」
       caregiver: 8月4日。今日からハルの美術講座だ。
       supporter:
         - when: { op: knows, person: p_supporter, fact: asp_workshop }
@@ -1334,7 +1695,14 @@ events:
           - { op: set_flag, key: participated }
           - { op: aspiration, id: asp_workshop, status: realized }
           - { op: resource, resource: res_art_workshop, status: used, inform: [p_caregiver] }
-        result: 5日間、川ばかり描いた。最後の日、講師が「水の色を、よく見ていたね」と言った。
+        result: |-
+          5日間、川ばかり描いた。水は青じゃなかった。空の色と、底の石の色と、光の色が、毎分ちがう。
+
+          最後の日、講師がハルの絵の前で立ち止まった。
+
+          「水の色を、よく見ていたね。きみの絵は、静かだけど、ちゃんと動いてる」
+
+          帰りのバスで、スケッチブックを抱えたまま、少し泣いた。
         observed:
           caregiver: 夕方、帰ってきたハルは、スケッチブックを見せながら、ずっと話していた。
         npc: { weight: 1, reason: 好きなものを描く }
@@ -1344,7 +1712,12 @@ events:
           - { op: set_flag, key: participated }
           - { op: aspiration, id: asp_workshop, status: realized }
           - { op: resource, resource: res_art_workshop, status: used, inform: [p_caregiver] }
-        result: 隣の席の子と、お互いの顔を描き合った。最後の日に連絡先を交換した。
+        result: |-
+          隣の席のリクと、お互いの顔を描き合った。
+
+          「ハルの描くおれ、なんか寂しそうじゃない？」「……そう見えたから」「マジか」
+
+          二人で笑った。最後の日、連絡先を交換した。描くことで、人と話せるんだと知った。
         observed:
           caregiver: 夕方、帰ってきたハルは「友だちができた」と言った。
         npc: { weight: 1, reason: 新しい出会い }
@@ -1355,6 +1728,7 @@ events:
     fictional: true
     country: JP
     title: 夏の終わりに
+    stage: { place: riverside, time: evening, cast: [p_child] }
     actor: child
     tags: [turning]
     rights_articles: [12, 31]
@@ -1377,7 +1751,12 @@ events:
         effects:
           - { op: aspiration, id: asp_workshop, status: changed }
           - { op: schedule, event: change_response, delay_days: 1 }
-        result: 描くのは好き。でも今は、友だちに誘われたバンドが気になっている。それも、いまの自分の気持ちだ。
+        result: |-
+          描くのは好き。それは変わらない。
+
+          でも今は、夏祭りで見たミオのお兄さんのバンドが、頭から離れない。「ドラム、やってみない？」とミオに誘われている。
+
+          それも、いまの自分の気持ちだ。
         npc: { weight: 1, reason: 関心が広がる }
       - id: not_sure
         label: 今は、まだわからない
@@ -1392,29 +1771,41 @@ events:
     fictional: true
     country: JP
     title: 気持ちが変わった
+    stage: { place: home_living, time: evening, cast: [p_child, p_caregiver] }
     actor: caregiver
     tags: [rights]
     rights_articles: [12]
     conditions:
       - { op: knows, person: p_caregiver, fact: asp_workshop }
     narrative:
-      caregiver: ハルが「絵も好きだけど、今はバンドをやってみたい」と言う。
+      caregiver: |-
+        夕ごはんのとき、ハルが言いにくそうに切り出した。
+
+        「あのさ。絵も好きなんだけど……今は、バンドをやってみたい。ミオに、ドラムやらないかって誘われてて」
       child: "{caregiver}に、バンドのことを話した。"
     choices:
       - id: accept_change
         label: 「そっか。やってみたら」と受け止める
         effects:
           - { op: rights, article: 12, status: respected, note: 希望の変更が受け止められた }
-        result: 「そっか。やってみたら」と言った。絵のことは、また描きたくなったら描けばいい。
+        result: |-
+          一瞬、講座のことが頭をよぎった。でも、ハルの顔を見て、言うのをやめた。
+
+          「そっか。やってみたら。……ドラムって、うるさい？」
+
+          ハルが笑った。絵のことは、また描きたくなったら描けばいい。
         observed:
-          child: "{caregiver}は「そっか。やってみたら」と言った。"
+          child: |-
+            「そっか。やってみたら。……ドラムって、うるさい？」
+
+            思わず笑った。言ってよかった。
         npc: { weight: 2, reason: 本人の気持ちを尊重する }
       - id: push_back
         label: 「せっかく講座に行ったのに、もったいない」と言う
         conditions: [{ op: flag, key: participated }]
         effects:
           - { op: set_flag, key: change_not_respected }
-        result: 「せっかく講座に行ったのに、もったいない」と言ってしまった。
+        result: つい、口から出てしまった。「せっかく講座に行ったのに、もったいない」。ハルの顔が、すっと曇った。
         observed:
           child: 「せっかく講座に行ったのに、もったいない」と言われた。
         npc:
@@ -1429,17 +1820,518 @@ events:
     fictional: true
     country: JP
     title: 夏が終わる
+    stage: { place: riverside, time: evening, cast: [p_child] }
     actor: system
     priority: -10
     tags: []
     narrative:
-      child: 8月30日。明日から2学期が始まる。
-      caregiver: 8月30日。明日から、ハルの2学期が始まる。
-      supporter: 8月30日。夏休みが終わる。「ひだまり」にも、またいつもの顔ぶれが戻ってくる。
+      child:
+        - when: { op: aspiration_status, id: asp_workshop, in: [changed] }
+          text: |-
+            8月30日。ミオの家のガレージで、生まれて初めてスティックを握った。
+
+            ドン、と鳴らしたら、思っていたより大きな音がして、二人で笑った。
+
+            スケッチブックは、机の引き出しにしまってある。いつかまた開くかもしれないし、開かないかもしれない。どっちでも、いいと思えた。
+
+            明日から2学期が始まる。
+        - when: { op: flag, key: participated }
+          text: |-
+            8月30日。夕方の川べり。講座で教わった「よく見ること」を思い出しながら、水の色を描く。
+
+            青じゃない。オレンジと、灰色と、少しの緑。5日間で、川の見え方が変わった。
+
+            スケッチブックの最後のページに、日付を書いた。明日から2学期が始まる。
+        - when: { op: summary, key: expressed, value: false }
+          text: |-
+            8月30日。夕方の川べり。スマホの中の、あのポスターの写真を見る。
+
+            結局、誰にも言わなかった。言わなかったのは、自分で決めたことだ。
+
+            でも、もし来年の夏、また同じポスターが貼られたら――そのときは、誰かに言えるかもしれない。明日から2学期が始まる。
+        - when: { op: flag, key: alternative_activity }
+          text: |-
+            8月30日。夕方の川べり。図書館のおじいさんに教わった影のつけ方で、ムギを描いた。
+
+            講座には行けなかった。それは、まだ少しくやしい。でも、この夏に描いた絵は、ちゃんとスケッチブックに残っている。
+
+            明日から2学期が始まる。
+        - text: |-
+            8月30日。夕方の川べり。いろいろあった夏だった。
+
+            言えたこと、言えなかったこと。届いたこと、届かなかったこと。川は、いつもと同じ速さで流れている。
+
+            明日から2学期が始まる。
+      caregiver:
+        - when: { op: flag, key: participated }
+          text: |-
+            8月30日。ハルの部屋の壁に、講座で描いた川の絵が一枚、貼ってある。
+
+            夜勤明けの朝、その前で少しだけ立ち止まるのが、最近の習慣になった。
+
+            明日から、ハルの2学期が始まる。
+        - when: { op: flag, key: shared_past }
+          text: |-
+            8月30日。夕ごはんのあと、ハルが自分から、夏休みの話をしてくれた。
+
+            昔、行きたかった学校の話をしたあの夜から、少しだけ、話す時間が増えた気がする。
+
+            明日から、ハルの2学期が始まる。
+        - when: { op: knows, person: p_caregiver, fact: asp_workshop }
+          text: |-
+            8月30日。ハルはもう、講座のことを口にしない。
+
+            あの夜のハルの顔を、ときどき思い出す。あれで、よかったのだろうか。
+
+            明日から、ハルの2学期が始まる。
+        - text: |-
+            8月30日。ハルの机に、スケッチブックが一冊増えていた。
+
+            何を描いているのか、今度、聞いてみようか。明日から、ハルの2学期が始まる。
+      supporter:
+        - when: { op: flag, key: gap_reported }
+          text: |-
+            8月30日。地域の連絡会から、議事録が届いた。最後に一行だけ、「体験活動応援金の枠の拡充を、来年度に向けて検討する」とあった。
+
+            ハル一人のためではない。でも、ハルの夏がなかったら、この一行はなかった。
+
+            明日から2学期。「ひだまり」に、またいつもの顔ぶれが戻ってくる。
+        - when: { op: all, of: [{ op: flag, key: participated }, { op: knows, person: p_supporter, fact: asp_workshop }] }
+          text: |-
+            8月30日。閉館間際、ハルがスケッチブックを持ってやってきた。
+
+            「講座で描いたやつ。見せるって、約束したから」
+
+            川の絵だった。水の色が、オレンジと青でできていた。明日から2学期が始まる。
+        - when: { op: summary, key: promise_dropped, value: true }
+          text: |-
+            8月30日。ハルと交わした「調べておくね」が、行動にならないまま夏が終わった。
+
+            明日から2学期。ハルは、また「ひだまり」に来てくれるだろうか。来てくれたら、まず謝ろうと思う。
+        - text: |-
+            8月30日。夏休みが終わる。
+
+            この夏、「ひだまり」に来た子どもたち、一人ひとりの顔を思い浮かべる。明日から2学期。また、いつもの顔ぶれが戻ってくる。
     choices:
       - id: close
         label: 物語を閉じる
         effects:
           - { op: end }
         npc: { weight: 1, reason: 終了 }
+    review_status: draft
+
+  # ---------- 日常（追加: 人物と暮らしを描く） ----------
+  - id: art_class
+    version: 1
+    fictional: true
+    country: JP
+    title: 美術の時間
+    stage: { place: classroom, time: day, cast: [p_child], extras: [friend, kids, teacher] }
+    actor: child
+    tags: [daily]
+    rights_articles: [31]
+    narrative:
+      child: |-
+        月曜の5時間目は美術。先週描いた水彩画が返ってきた。窓から見える校庭を描いたものだ。
+
+        後ろの席から、ミオが身を乗り出してきた。ミオは同じクラスで、声が大きくて、いつも何かに夢中になっている。
+
+        「ねえ、ハルのやつ見せて。……え、うま。空の色、どうやって出したの？」
+    choices:
+      - id: show_mio
+        label: スケッチブックの川の絵も、ミオに見せる
+        effects:
+          - { op: set_flag, key: mio_close }
+        result: |-
+          少し迷ってから、かばんのスケッチブックを開いた。家の近くの川の絵が、何枚も続いている。
+
+          ミオは一枚ずつ、声に出して感想を言った。「これ好き。これも好き。ハルの絵って、静かなのに、ずっと見てられる」
+
+          誰かに見せるのは、初めてだった。
+        npc:
+          weight: 1
+          reason: 好きなものを分かち合う
+          modifiers:
+            - { when: { op: trait_is, person: p_child, key: temperament, value: open }, factor: 2, reason: 気持ちを表に出しやすい }
+      - id: shrug
+        label: 「別に、適当に塗っただけ」と返す
+        result: 「別に。適当に塗っただけ」。ミオは「ふーん、天才じゃん」と笑って、前を向いた。本当は、空の色には三日かかった。
+        npc: { weight: 1, reason: 照れくさい }
+    review_status: draft
+
+  - id: hidamari_day
+    version: 1
+    fictional: true
+    country: JP
+    title: 「ひだまり」の一日
+    stage: { place: hidamari, time: evening, cast: [p_supporter], extras: [kids, kids, kids] }
+    actor: supporter
+    tags: [daily]
+    narrative:
+      supporter: |-
+        6月2日。「ひだまり」の6月が始まった。今日来た子は19人。スタッフは、自分ともう一人だけ。
+
+        宿題の丸つけ、けんかの仲裁、「おなかすいた」の声。中1のソウタは、また学校に行けなかったらしく、入口でうろうろしている。
+
+        今週、ハルたち一人ひとりに使える時間は、どうしても限られる。
+    choices:
+      - id: watch_all
+        label: 全体に目を配りながら、宿題を見て回る
+        result: 一人ひとりと二言三言ずつ話しながら、閉館まで部屋を回った。隅の席のハルは、今日もノートに何か描いていた。声はかけられなかった。
+        npc: { weight: 1, reason: 全体を見る }
+      - id: sit_with_sota
+        label: ソウタの隣に座って、じっくり話を聞く（今週の時間−1）
+        costs: [{ var: person.p_supporter.hours, amount: 1 }]
+        result: |-
+          ソウタの隣に座った。最初の30分、ソウタは何も話さなかった。それでいいと思った。
+
+          帰りぎわ、「……明日も来ていい？」と言った。「もちろん」と答えた。
+        npc: { weight: 1, reason: 今いちばん困っている子を優先する }
+    review_status: draft
+
+  - id: caregiver_sketchbook
+    version: 1
+    fictional: true
+    country: JP
+    title: 夜のテーブル
+    stage: { place: home_kitchen, time: night, cast: [p_caregiver] }
+    actor: caregiver
+    tags: [daily]
+    narrative:
+      caregiver: |-
+        夜の11時。仕事から帰ると、台所のテーブルにハルのスケッチブックが置きっぱなしになっていた。
+
+        表紙は、雨でふやけて波打っている。
+    choices:
+      - id: close_it
+        label: 勝手に見るのはやめて、ハルの部屋の前に置いておく
+        result: ハルのものだ。勝手に見るのはやめた。部屋のドアの前にそっと置いた。中から、寝息が聞こえた。
+        npc: { weight: 1, reason: 子どものものを尊重する }
+      - id: look_through
+        label: 少しだけ、めくってみる
+        effects:
+          - { op: know, person: p_caregiver, fact: child_likes_drawing, source: observation }
+          - { op: set_flag, key: cg_saw_sketches }
+        result: |-
+          一枚目は、近所の野良猫のムギ。二枚目も、三枚目も、家の前の川だった。朝の川、雨の川、夕方の川。
+
+          いつのまに、こんなに描いていたんだろう。ハルの「好き」を、ちゃんと知らなかった気がした。
+        npc: { weight: 1, reason: 子どものことを知りたい }
+    review_status: draft
+
+  - id: walk_home
+    version: 1
+    fictional: true
+    country: JP
+    title: 雨の帰り道
+    stage: { place: riverside, time: day, cast: [p_child], extras: [friend] }
+    actor: child
+    tags: [daily]
+    narrative:
+      child:
+        - when: { op: flag, key: has_form }
+          text: |-
+            雨の帰り道。ミオと傘を並べて、川沿いの道を歩く。
+
+            「ねえ、夏休み何する？ うちのお兄ちゃん、夏祭りのステージでバンドやるんだって。ドラム、めっちゃ下手なんだけど」
+
+            かばんの中で、四つ折りの申込用紙がかさっと鳴った。
+        - text: |-
+            雨の帰り道。ミオと傘を並べて、川沿いの道を歩く。
+
+            「ねえ、夏休み何する？ うちのお兄ちゃん、夏祭りのステージでバンドやるんだって。ドラム、めっちゃ下手なんだけど」
+
+            図書館で見たポスターの川の絵が、ふと頭に浮かんだ。
+    choices:
+      - id: tell_mio
+        label: 美術講座のことを、ミオに話してみる
+        effects:
+          - { op: set_flag, key: practiced_saying }
+          - { op: set_flag, key: mio_close }
+        result: |-
+          「……夏に、美術の講座があって。ちょっと、行ってみたいかも」
+
+          ミオは立ち止まって、傘をくるっと回した。「いいじゃん！ 家の人に言った？」
+
+          「まだ。お金かかるし、だめって言われそう」
+
+          「言ってみなよ。だめって言われたら、そのとき考えればいいじゃん」
+
+          言葉にしてみたら、思っていたより、ずっと「行きたい」気持ちだった。
+        npc:
+          weight: 1
+          reason: 友だちになら話せる
+          modifiers:
+            - { when: { op: flag, key: mio_close }, factor: 2, reason: ミオとは打ち解けている }
+      - id: change_topic
+        label: 「別に、ふつうに過ごすかな」と答える
+        result: 「別に、ふつうに過ごすかな」。ミオは「ハルはいつもそれ」と笑った。川の水が、雨で茶色くにごっていた。
+        npc: { weight: 1, reason: まだ口に出す気になれない }
+    review_status: draft
+
+  - id: tanabata
+    version: 1
+    fictional: true
+    country: JP
+    title: 七夕の短冊
+    stage: { place: hidamari, time: evening, cast: [p_child, p_supporter], extras: [kids] }
+    actor: child
+    tags: [daily]
+    rights_articles: [12, 31]
+    narrative:
+      child:
+        - when: { op: flag, key: applied }
+          text: |-
+            7月6日。「ひだまり」の入口に、笹が飾られた。小学生たちが、色とりどりの短冊を下げている。
+
+            「ハルさんも書いてね」とサエキさんにペンを渡された。講座まで、あと1か月。
+        - when: { op: flag, key: missed }
+          text: |-
+            7月6日。「ひだまり」の入口に、笹が飾られた。小学生たちが、色とりどりの短冊を下げている。
+
+            「ハルさんも書いてね」とサエキさんにペンを渡された。講座の締切は、もう過ぎてしまった。
+        - text: |-
+            7月6日。「ひだまり」の入口に、笹が飾られた。小学生たちが、色とりどりの短冊を下げている。
+
+            「ハルさんも書いてね」とサエキさんにペンを渡された。
+      supporter: |-
+        7月6日。七夕の笹を飾った。短冊には「ゲームがほしい」「テストで100点」「お母さんの病気がなおりますように」。
+
+        ハルにもペンを渡した。
+    choices:
+      - id: wish_safe
+        label: 当たりさわりのないことを書く
+        result: 「健康第一」と書いて、いちばん上の枝に下げた。ミオに見せたら「おじいちゃんか」と言われた。
+        observed:
+          supporter: ハルの短冊には「健康第一」とあった。ちょっと笑ってしまった。
+        npc: { weight: 1, reason: 本音は書きにくい }
+      - id: wish_drawing
+        label: 絵のことを書く
+        effects:
+          - { op: voice, aspiration: asp_workshop, by: p_child, to: null, method: written, content: 絵が、もっとうまくなりますように, received: false }
+        result: |-
+          少し考えてから、小さな字で書いた。
+
+          「絵が、もっとうまくなりますように」
+
+          名前は書かなかった。いちばん下の、目立たない枝に下げた。
+        observed:
+          supporter: 笹のいちばん下の枝に、名前のない短冊があった。「絵が、もっとうまくなりますように」。見覚えのある、細い字だった。
+        npc:
+          weight: 1
+          reason: 願いを形にする
+          modifiers:
+            - { when: { op: flag, key: mio_close }, factor: 1.5, reason: 好きなことを口にできるようになってきた }
+    review_status: draft
+
+  - id: caregiver_memory
+    version: 1
+    fictional: true
+    country: JP
+    title: 休憩室で
+    stage: { place: workplace, time: evening, cast: [p_caregiver], extras: [coworker] }
+    actor: caregiver
+    tags: [daily]
+    narrative:
+      caregiver: |-
+        7月11日。職場の休憩室。同僚が、娘を夏のキャンプに行かせる話をしている。「高いけどさ、本人が行きたいって言うから」
+
+        ふと、昔のことを思い出した。中学生のころ、本当は行きたい学校があった。家にお金がなくて、言い出せないまま、別の道を選んだ。
+
+        あのとき、誰かに言っていたら、何か変わっただろうか。
+    choices:
+      - id: keep_it
+        label: 昔のことは、胸にしまっておく
+        result: 昔のことだ。今さら言っても仕方がない。缶コーヒーを飲みほして、午後の仕事に戻った。
+        npc: { weight: 1, reason: 過去のことは話さない }
+      - id: tell_past
+        label: 帰ったら、ハルにその話をしてみる（今週の時間−1）
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: shared_past }
+          - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
+          - { op: trust, from: p_caregiver, to: p_child, delta: 1 }
+        result: |-
+          夕ごはんのあと、ハルに話した。中学生のころ、行きたい学校があったこと。言い出せなかったこと。
+
+          「だからさ。ハルは、言いたいことがあったら言ってね。全部はかなえられないかもしれないけど、聞くから」
+
+          ハルは、箸を持ったまま、黙ってうなずいた。
+        observed:
+          child: |-
+            夕ごはんのあと、{caregiver}が、昔の話をしてくれた。中学生のころ、行きたい学校があったのに、言い出せなかったこと。
+
+            「だからさ。ハルは、言いたいことがあったら言ってね。全部はかなえられないかもしれないけど、聞くから」
+
+            {caregiver}にも、自分と同じ年のころがあったんだ、と思った。
+        npc:
+          weight: 1
+          reason: 自分の経験を伝えたい
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: values, value: child_choice }, factor: 1.5, reason: 子どもの希望を大事にしたい }
+    review_status: draft
+
+  - id: summer_start
+    version: 1
+    fictional: true
+    country: JP
+    title: 夏休みのはじまり
+    stage: { place: riverside, time: day, cast: [p_child] }
+    actor: child
+    tags: [daily]
+    rights_articles: [31]
+    narrative:
+      child: |-
+        7月22日。夏休みが始まった。梅雨が明けて、空が急に高くなった。
+
+        セミの声。川の水は、すっかり澄んでいる。土手の草むらから、ムギがのっそり出てきて、あくびをした。
+    choices:
+      - id: draw_river
+        label: スケッチブックを持って、土手で川を描く
+        effects:
+          - { op: set_flag, key: drew_river }
+        result: |-
+          土手に座って、川を描いた。ムギが足もとで丸くなった。
+
+          2時間たっても、水の光がうまく描けない。それでも、ずっと描いていたかった。
+        npc: { weight: 2, reason: 描くことが好き }
+      - id: pool_with_mio
+        label: ミオに誘われて、市民プールに行く
+        effects:
+          - { op: set_flag, key: mio_close }
+        result: 市民プールで、ミオと日が暮れるまで遊んだ。帰りのアイスが、溶けるのが早すぎた。「夏祭り、一緒に行こうね」と約束した。
+        npc: { weight: 1, reason: 友だちと過ごす }
+    review_status: draft
+
+  - id: supporter_training
+    version: 1
+    fictional: true
+    country: JP
+    title: 研修の日
+    stage: { place: classroom, time: day, cast: [p_supporter], extras: [coworker] }
+    actor: supporter
+    tags: [daily, rights]
+    rights_articles: [12]
+    narrative:
+      supporter: |-
+        7月27日。市の研修室で、子どもの権利についての研修があった。
+
+        講師が言った。「子どもの意見を聞くことは、子どもの言うとおりにすることではありません。聞いて、真剣に考えて、結果と理由を返すことです」
+
+        ノートに書きとめながら、この夏の「ひだまり」の子たちの顔を思い浮かべた。
+    choices:
+      - id: take_notes
+        label: 研修の内容を、スタッフ会議で共有する
+        result: スタッフ会議で研修の内容を共有した。もう一人のスタッフは「わかるけど、人が足りないよね」とため息をついた。そのとおりだった。
+        npc: { weight: 1, reason: 学びを共有する }
+      - id: voice_box
+        label: 「ひだまり」に、子どもが「やってみたいこと」を書ける箱をつくる
+        effects:
+          - { op: set_flag, key: voice_box }
+        result: |-
+          入口に、手作りの箱を置いた。「やってみたいこと、なんでも書いてね。ちゃんと読んで、返事をします」
+
+          一週間で、12枚の紙が入った。「卓球台がほしい」「料理をしてみたい」「将来のことを相談したい」。
+        observed:
+          child: 「ひだまり」の入口に、「やってみたいこと」を書いて入れる箱ができた。「ちゃんと読んで、返事をします」と書いてある。
+        npc: { weight: 1, reason: 声を聞く仕組みをつくる }
+    review_status: draft
+
+  - id: festival
+    version: 1
+    fictional: true
+    country: JP
+    title: 夏祭り
+    stage: { place: festival, time: night, cast: [p_child, p_caregiver], extras: [friend, kids] }
+    actor: caregiver
+    tags: [daily]
+    narrative:
+      caregiver: |-
+        8月9日。今夜は川沿いの夏祭りだ。ハルが「ミオと行く」と言っている。
+
+        今日はシフトの交代を頼まれている。今週、ゆっくり過ごせる時間は残り{hours:p_caregiver}時間。
+      child: 8月9日。川沿いの夏祭り。提灯が、風で揺れている。
+    choices:
+      - id: go_together
+        label: シフトを断って、途中まで一緒に行く（今週の時間−1）
+        costs: [{ var: person.p_caregiver.hours, amount: 1 }]
+        effects:
+          - { op: set_flag, key: band_seed }
+          - { op: trust, from: p_child, to: p_caregiver, delta: 1 }
+        result: |-
+          シフトは断った。ハルとミオと三人で、屋台を回った。かき氷を三つ買った。
+
+          ステージでは、ミオのお兄さんのバンドが演奏していた。正直、ドラムはかなりずれていた。でも、ハルはずっとステージを見ていた。
+        observed:
+          child: |-
+            {caregiver}が「途中まで一緒に行く」と言って、ついてきた。ミオと三人で、かき氷を食べた。
+
+            ステージで、ミオのお兄さんのバンドが演奏していた。ドラムの音が、おなかに響いた。なんだか、目が離せなかった。
+        npc:
+          weight: 1
+          reason: 子どもとの時間をつくる
+          modifiers:
+            - { when: { op: flag, key: shared_past }, factor: 1.5, reason: 最近、ハルと話せるようになってきた }
+      - id: work_shift
+        label: シフトに入る。ハルにお小づかいを渡す
+        stage: { place: festival, time: night, cast: [p_child], extras: [friend, kids] }
+        effects:
+          - { op: set_flag, key: band_seed }
+        result: 交代のシフトに入った。ハルには千円札を渡した。夜、帰りのバスの窓から、遠くの花火が小さく見えた。
+        observed:
+          child: |-
+            {caregiver}は仕事で来られなかった。千円札を一枚もらって、ミオと二人で屋台を回った。
+
+            ステージで、ミオのお兄さんのバンドが演奏していた。ドラムの音が、おなかに響いた。なんだか、目が離せなかった。
+        npc:
+          weight: 1
+          reason: 仕事を休めない
+          modifiers:
+            - { when: { op: trait_is, person: p_caregiver, key: shift, value: night_some }, factor: 2, reason: 夜勤のシフトがある }
+    review_status: draft
+
+  - id: supporter_note
+    version: 1
+    fictional: true
+    country: JP
+    title: 業務日誌
+    stage: { place: hidamari_office, time: evening, cast: [p_supporter] }
+    actor: supporter
+    tags: [daily]
+    narrative:
+      supporter:
+        - when: { op: knows, person: p_supporter, fact: asp_workshop }
+          text: |-
+            8月24日。閉館後、業務日誌をつける。この夏、ハルのためにできたこと、できなかったことを思い返す。
+
+            ハルが2学期も「ひだまり」に来られるように、何か残しておけるだろうか。
+        - text: |-
+            8月24日。閉館後、業務日誌をつける。この夏、19人の子どもたちと過ごした。
+
+            隅の席でいつも絵を描いていたハルとは、結局あまり話せなかった。
+    choices:
+      - id: log_only
+        label: 日誌に記録して、今日は帰る
+        result: 日誌を閉じて、電気を消した。窓の外で、秋の虫が鳴き始めていた。
+        npc: { weight: 1, reason: 一日の終わり }
+      - id: leave_note
+        label: ハルの席に、手書きのメモを残す
+        effects:
+          - { op: trust, from: p_child, to: p_supporter, delta: 1 }
+        result: |-
+          小さなメモを書いて、ハルのいつもの席に置いた。
+
+          「2学期も、いつでもおいで。描いた絵、また見せてね。 サエキ」
+        observed:
+          child: |-
+            「ひだまり」のいつもの席に、メモが置いてあった。
+
+            「2学期も、いつでもおいで。描いた絵、また見せてね。 サエキ」
+
+            メモは、スケッチブックの最後のページにはさんだ。
+        npc:
+          weight: 1
+          reason: つながりを残す
+          modifiers:
+            - { when: { op: knows, person: p_supporter, fact: child_likes_drawing }, factor: 2, reason: ハルが絵を描くのを知っている }
     review_status: draft

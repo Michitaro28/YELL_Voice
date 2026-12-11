@@ -198,6 +198,37 @@ const NarrativeVariantSchema = z.object({ when: ConditionSchema.optional(), text
 const NarrativeSchema = z.partialRecord(RoleSchema, z.union([z.string(), z.array(NarrativeVariantSchema).min(1)]));
 export type Narrative = z.infer<typeof NarrativeSchema>;
 
+/** 場面の絵（表示専用。ゲームの判定には使わない）。 */
+export const PLACES = [
+  'home_kitchen',
+  'home_living',
+  'child_room',
+  'library',
+  'hidamari',
+  'hidamari_office',
+  'city_office',
+  'workplace',
+  'studio',
+  'riverside',
+  'calendar',
+  'classroom',
+  'festival',
+] as const;
+/** 場面に描く脇役（ゲーム世界の人物データではない、絵の上だけの人物）。 */
+export const EXTRAS = ['friend', 'kids', 'teacher', 'coworker'] as const;
+export const StageSchema = z
+  .object({
+    place: z.enum(PLACES),
+    time: z.enum(['morning', 'day', 'evening', 'night']).default('day'),
+    /** 場面に描く人物。ここに描かれるのは、その場にいて誰からも見える人だけ。 */
+    cast: z.array(Id).default([]),
+    /** 脇役（友だちのミオ、ほかの子、先生、同僚）。絵の上だけの人物。 */
+    extras: z.array(z.enum(EXTRAS)).default([]),
+  })
+  .strict();
+export type Stage = z.infer<typeof StageSchema>;
+export type Place = Stage['place'];
+
 export const ChoiceSchema = z
   .object({
     id: Id,
@@ -205,6 +236,8 @@ export const ChoiceSchema = z
     conditions: z.array(ConditionSchema).default([]),
     /** 条件を満たさないときに選択肢を表示する場合の理由文。省略時は非表示。 */
     unavailable_text: z.string().optional(),
+    /** この選択の結果の場面が、イベントの場面と違うとき（例: 居間で話しかける）。 */
+    stage: StageSchema.optional(),
     costs: z.array(z.object({ var: VarPathSchema, amount: z.number().int().positive() }).strict()).default([]),
     effects: z.array(EffectSchema).default([]),
     /** 選んだ本人に表示する結果。 */
@@ -228,6 +261,7 @@ export type Choice = z.infer<typeof ChoiceSchema>;
 
 export const SensitivitySchema = z.enum(['none', 'mild', 'moderate', 'severe']);
 
+
 export const EventSchema = z
   .object({
     id: Id,
@@ -246,6 +280,7 @@ export const EventSchema = z
     tags: z.array(z.string()).default([]),
     conditions: z.array(ConditionSchema).default([]),
     narrative: NarrativeSchema,
+    stage: StageSchema.optional(),
     choices: z.array(ChoiceSchema).min(1),
     /** 選べる選択肢が一つもないときに使う安全な代替。 */
     fallback: z.object({ text: RoleText, effects: z.array(EffectSchema).default([]) }).strict().optional(),
@@ -419,6 +454,45 @@ export const SourceSchema = z
   .strict();
 export type Source = z.infer<typeof SourceSchema>;
 
+const RealityItemSchema = z
+  .object({
+    label: z.string().optional(),
+    title: z.string().optional(),
+    text: z.string().optional(),
+    value: z.number().optional(),
+    unit: z.string().optional(),
+    who: z.enum(['child', 'caregiver', 'supporter', 'friend']).nullable().optional(),
+  })
+  .strict();
+
+/** 「ゲームの外の、ほんとうのこと」。現実の統計・文書・実践を、出典つきで紹介するカード。 */
+export const RealityCardSchema = z
+  .object({
+    id: Id,
+    placement: z.union([z.enum(['ending', 'help']), z.array(z.enum(['ending', 'help'])).min(1)]).transform((p) => (Array.isArray(p) ? p : [p])),
+    order: z.number().int().default(0),
+    show_when: ConditionSchema.optional(),
+    title: z.string(),
+    text: z.string(),
+    figure: z
+      .object({
+        kind: z.enum(['pictogram', 'bars', 'number', 'steps', 'list']),
+        unit: z.string().optional(),
+        items: z.array(RealityItemSchema).min(1),
+      })
+      .strict()
+      .optional(),
+    caveat: z.string(),
+    source_ref: Id,
+    review_status: ReviewStatusSchema,
+  })
+  .strict();
+export type RealityCard = z.infer<typeof RealityCardSchema> & {
+  /** 出典が第二者確認済み（verified）か。開発版でだけ false のカードが残る。 */
+  verified: boolean;
+  source: { title: string; publisher: string; published: string | null; url: string };
+};
+
 export type CompiledContent = {
   contentVersion: string;
   scenario: Scenario;
@@ -428,4 +502,5 @@ export type CompiledContent = {
   rights: RightsArticle[];
   contacts: Contact[];
   sources: Source[];
+  reality: RealityCard[];
 };

@@ -9,6 +9,7 @@
   --color-child: #b4532a;
   --color-caregiver: #1f6f6a;
   --color-supporter: #3d4f9c;
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif;
   --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif;
 }
 
@@ -29,7 +30,7 @@ body {
   border-radius: 4px;
 }
 
-.prose-story p + p {
+.prose-story > * + * {
   margin-top: 0.9em;
 }
 
@@ -53,3 +54,150 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .fade-up {
   animation: fade-up 0.35s ease-out both;
 }
+
+/* ---- 場面の絵の動き（動きを減らす設定では上のルールですべて止まる） ---- */
+/* 既定は図形自身の枠を基準に変形する。原点を px で指定するもの（ランプ・葉・花・時計）は view-box を使う。 */
+.fig-breathe, .fig-blink, .fig-marker, .shake-in, .coin-drop, .sparkle, .fig-enter, .pip-used {
+  transform-box: fill-box;
+}
+.bubble-pop { transform-box: view-box; }
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.8px); } }
+.fig-breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.fig-blink { animation: blink 4.5s infinite; transform-origin: 50% 50%; }
+@keyframes marker { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.fig-marker { animation: marker 1.4s ease-in-out infinite; }
+@keyframes fig-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fig-enter { animation: fig-enter 0.5s ease-out both; }
+
+@keyframes bubble-pop { 0% { opacity: 0; transform: scale(0.3); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+.bubble-pop { animation: bubble-pop 0.45s ease-out both; }
+@keyframes shake-in {
+  0% { opacity: 0; transform: translateX(0); }
+  30% { opacity: 1; transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+  100% { opacity: 1; transform: none; }
+}
+.shake-in { animation: shake-in 0.6s ease-out both; }
+@keyframes voice-reach { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.voice-reach { stroke-dashoffset: 1; animation: voice-reach 1.1s ease-in-out forwards; }
+@keyframes voice-lost {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  55% { stroke-dashoffset: 0.45; opacity: 1; }
+  100% { stroke-dashoffset: 0.45; opacity: 0; }
+}
+.voice-lost { stroke-dashoffset: 1; animation: voice-lost 2s ease-out forwards; }
+@keyframes fade-late { from { opacity: 0; } to { opacity: 1; } }
+.fade-late { animation: fade-late 0.6s ease-out both; }
+@keyframes dot-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.dot-bounce { animation: dot-bounce 1s ease-in-out infinite; }
+
+@keyframes rain { from { transform: translateY(-6px); } to { transform: translateY(10px); } }
+.rain { animation: rain 0.7s linear infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes cloud-drift { from { transform: translateX(-4px); } to { transform: translateX(6px); } }
+.cloud-drift { animation: cloud-drift 9s ease-in-out infinite alternate; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(2px); } 40% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-6px); } }
+.steam { animation: steam 2.4s ease-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.lamp-sway { animation: sway 6s ease-in-out infinite; transform-box: view-box; }
+.leaf-sway { animation: sway 4s ease-in-out infinite; transform-box: view-box; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.clock-hand { animation: spin 12s linear infinite; transform-box: view-box; }
+@keyframes ray { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.sun-ray { animation: ray 2.6s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+.screen-glow { animation: glow 3s ease-in-out infinite; }
+.number-blink { animation: ray 1.6s ease-in-out infinite; }
+@keyframes shimmer { 0%, 100% { transform: translateX(0); opacity: 0.4; } 50% { transform: translateX(4px); opacity: 0.9; } }
+.shimmer { animation: shimmer 3s ease-in-out infinite; }
+@keyframes dragonfly {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(14px, -6px); }
+  50% { transform: translate(26px, 2px); }
+  75% { transform: translate(10px, 8px); }
+  100% { transform: translate(0, 0); }
+}
+.dragonfly { animation: dragonfly 7s ease-in-out infinite; }
+@keyframes circle-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+.circle-draw { stroke-dasharray: 1; animation: circle-draw 1s 0.4s ease-out both; }
+
+/* 状況パネル */
+@keyframes pip-used { 0% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.pip-used { animation: pip-used 0.6s ease-out both; }
+@keyframes coin-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.coin-drop { animation: coin-drop 0.4s ease-out both; }
+@keyframes plant-grow { from { transform: scaleY(0.2); opacity: 0.3; } to { transform: scaleY(1); opacity: 1; } }
+.plant-grow { animation: plant-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1.1) both; transform-box: view-box; }
+@keyframes bloom { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.bloom { animation: bloom 0.8s 0.5s ease-out both; transform-box: view-box; }
+@keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
+.sparkle { animation: sparkle 1.8s ease-in-out infinite; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(-8px) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.letter-in { animation: letter-in 0.6s ease-out both; }
+@keyframes cal-today { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+.cal-today { animation: cal-today 1.6s ease-in-out infinite; z-index: 1; }
+
+/* 文章と選択肢を順に出す */
+@keyframes para-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.para-in { animation: para-in 0.55s ease-out both; }
+
+/* エンディングの声のゆくえ図 */
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s ease-in-out forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.7s ease-out both; }
+
+/* 動きを止めたときも、最後の状態（線が引き終わった状態）で見えるようにする */
+@media (prefers-reduced-motion: reduce) {
+  .voice-reach, .draw-line, .circle-draw { stroke-dashoffset: 0 !important; }
+  .voice-lost { stroke-dashoffset: 0.45 !important; opacity: 0.5 !important; }
+}
+html.reduce-motion .voice-reach, html.reduce-motion .draw-line, html.reduce-motion .circle-draw { stroke-dashoffset: 0 !important; }
+html.reduce-motion .voice-lost { stroke-dashoffset: 0.45 !important; opacity: 0.5 !important; }
+
+/* トップページの絵（くり返し） */
+@keyframes voice-loop {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  40% { stroke-dashoffset: 0; opacity: 1; }
+  80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.voice-loop { stroke-dasharray: 1; stroke-dashoffset: 1; animation: voice-loop 3.2s ease-in-out infinite; }
+@keyframes pop-loop {
+  0%, 35% { opacity: 0; transform: scale(0.3); }
+  45% { opacity: 1; transform: scale(1.1); }
+  50%, 80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.pop-loop { animation: pop-loop 3.2s ease-out infinite; transform-box: view-box; }
+@keyframes bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.bubble-float { animation: bubble-float 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-loop { stroke-dashoffset: 0 !important; }
+}
+html.reduce-motion .voice-loop { stroke-dashoffset: 0 !important; }
+
+@keyframes firework { 0%, 20% { opacity: 0; transform: scale(0.2); } 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.15); } }
+.firework { animation: firework 3.9s ease-out infinite; transform-box: view-box; }
+
+/* ---- エンディング ---- */
+.voice-travel { transform-box: view-box; transform: translateX(var(--dx)); animation: voice-travel 2s cubic-bezier(.45,.05,.35,1) both; }
+@keyframes voice-travel { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
+/* 画面に入ったら、下からふわっと出る（動きを減らす設定では最初から表示） */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease-out, transform .6s ease-out; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+html.reduce-motion .reveal { opacity: 1; transform: none; }
+@keyframes heart-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.heart-pop { animation: heart-pop .4s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2) rotate(-12deg); } 60% { opacity: 1; transform: scale(.92) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+.stamp { animation: stamp .5s ease-out both; }
+@keyframes sub-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sub-in { animation: sub-in .45s ease-out both; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.nudge { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-grow { transform-origin: left center; animation: bar-grow .9s cubic-bezier(.2,.7,.3,1) both; }

@@ -21,7 +21,18 @@ export const ROLE_LABEL: Record<Role, string> = {
   supporter: '支援者',
 };
 
-export type ProjectedLogEntry = { seq: number; day: number; date: string; text: string; event: string };
+export type ProjectedLogEntry = {
+  seq: number;
+  day: number;
+  date: string;
+  text: string;
+  event: string;
+  choice: string | null;
+  /** この出来事で行動した人。自分なら mine。相手の行動なら名前（誰の返事かを示す）。 */
+  mine: boolean;
+  actorRole: Role | null;
+  actorName: string | null;
+};
 
 export type RoleView = {
   role: Role;
@@ -35,7 +46,8 @@ export type RoleView = {
   knowledge: { fact: string; text: string; source: string }[];
   /** 自分が把握している希望。子ども本人は自分の希望、他者は「伝えられた／推測した」内容のみ。 */
   aspirations: { id: string; text: string; status?: string; how: string }[];
-  relations: { name: string; text: string }[];
+  /** 自分から見た相手との近さ（自分の気持ちなので本人に見せてよい）。 */
+  relations: { name: string; text: string; level: number }[];
   plan: { status: string; consent: string; steps: { text: string; done: boolean }[] } | null;
   resources: { name: string; status: string }[];
 };
@@ -75,7 +87,20 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
 
   const log = s.history
     .filter((h) => h.texts[role])
-    .map((h) => ({ seq: h.seq, day: h.day, date: dayToDate(content, h.day), text: h.texts[role]!, event: h.event }));
+    .map((h) => {
+      const actorP = h.actor === 'system' ? undefined : Object.values(s.people).find((p) => p.role === h.actor);
+      return {
+        seq: h.seq,
+        day: h.day,
+        date: dayToDate(content, h.day),
+        text: h.texts[role]!,
+        event: h.event,
+        choice: h.choice,
+        mine: h.actor === role,
+        actorRole: h.actor === 'system' ? null : h.actor,
+        actorName: actorP ? renderText(actorP.name, s, content) : null,
+      };
+    });
 
   const knowledge = s.knowledge
     .filter((k) => k.person === me && k.source !== 'self' && content.scenario.facts[k.fact] && !isAspiration(s, k.fact))
@@ -102,7 +127,7 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
 
   const relations = s.relationships
     .filter((r) => r.from === me)
-    .map((r) => ({ name: renderText(s.people[r.to]?.name ?? r.to, s, content), text: trustText(trustOf(s, me, r.to)) }));
+    .map((r) => ({ name: renderText(s.people[r.to]?.name ?? r.to, s, content), text: trustText(trustOf(s, me, r.to)), level: trustOf(s, me, r.to) }));
 
   // 支援計画: 所有者は最新の状態、それ以外の人は「知らされた時点の写し」だけを見る。
   const ownPlan = s.supportPlans.find((p) => p.owner === me);

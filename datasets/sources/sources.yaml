@@ -1,4 +1,159 @@
-# 出典台帳（設計書 §12）。現時点で検証済みの統計・制度データは収録していない。
-# 候補は docs/DATA_RESEARCH_PLAN.md を参照。review_status: verified の出典だけを
-# evidence_kind: observed / research_estimate の値の根拠として参照できる（ビルド時に検証）。
-[]
+# 出典台帳（設計書 §12）。
+# review_status:
+#   candidate … 原典（PDF・公式ページ）の本文で、値・定義・母集団・利用条件を一次確認した。第二者の確認待ち。
+#               本番ビルドでは、これを根拠にした表示（content/reality）を除外する。開発版では「確認待ち」と表示する。
+#   verified  … 第二者が原典で確認した（docs/DATA_RESEARCH_PLAN.md の手順 2）。
+# 文章・画像は転載しない。値の引用と、要約（公式訳ではない）だけを使う。
+# 個別の事例は使わず、複数の公開資料から読みとれる「よくある流れ」を架空の場面に組み立てる（docs/ADVOCACY_CASES.md）。
+
+- source_id: cfc_taiken_2023_none
+  title: 子どもの「体験格差」実態調査 最終報告書 ダイジェスト版
+  publisher: 公益社団法人チャンス・フォー・チルドレン
+  url: https://cfc.or.jp/wp-content/uploads/2023/07/taikenreport_digest.pdf
+  survey_year: "2022"
+  published: "2023-07-04"
+  retrieved: "2026-12-11"
+  population: 小学1〜6年生の子どもがいる世帯の保護者（調査会社モニターへのWEB調査、有効回答2,097）
+  region: 日本全国
+  denominator: 世帯年収300万円未満 n=1025、300〜599万円 n=530、600万円以上 n=542
+  unit: "%"
+  definition: 直近1年間に、学校外の体験活動（スポーツ・運動、文化芸術活動、自然体験、社会体験、文化的体験）を何もしていない子どもの割合。語学・そろばん・塾などの学習活動は含まない（ダイジェスト版 p4・p6、最終報告書 P13・P19）
+  value: 300万円未満 29.9%／300〜599万円 20.2%／600万円以上 11.3%（約2.6倍）
+  missing: null
+  license: 著作物。引用する際は「出所：公益社団法人チャンス・フォー・チルドレン」と明記。全文・一部の転載・複製は許諾が必要（ダイジェスト版 p37）。数値の引用のみ行い、図・文章は転載しない
+  application: エンディングの「ゲームの外の、ほんとうのこと」で参考として表示。ハル（中学2年）とは対象年齢が異なることを併記。ゲーム内の確率には使っていない
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: cfc_taiken_2023_reasons
+  title: 子どもの「体験格差」実態調査 最終報告書 ダイジェスト版
+  publisher: 公益社団法人チャンス・フォー・チルドレン
+  url: https://cfc.or.jp/wp-content/uploads/2023/07/taikenreport_digest.pdf
+  survey_year: "2022"
+  published: "2023-07-04"
+  retrieved: "2026-12-11"
+  population: 子どもがやってみたいと思う学校外の体験をさせてあげられなかった経験がある保護者のうち、世帯年収300万円未満（n=503）
+  region: 日本全国
+  denominator: n=503（複数選択）
+  unit: "%"
+  definition: させてあげられなかった理由（複数選択）（ダイジェスト版 p8、最終報告書 P39）
+  value: 経済的な余裕がない 56.3%／時間的な余裕がない（送迎・付き添いなど）51.5%／家の近くに参加できる活動がない 26.6%／精神的・体力的な余裕がない 20.7%／どのような活動があるかわからない 14.3%
+  missing: null
+  license: cfc_taiken_2023_none と同じ
+  application: 講座に参加しなかった夏のエンディングで参考として表示。ゲーム内の「送迎・時間・情報が届かない」という障壁の描き方の参考（確率には使っていない）
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: cfc_taiken_2023_culture
+  title: 子どもの「体験格差」実態調査 最終報告書 ダイジェスト版
+  publisher: 公益社団法人チャンス・フォー・チルドレン
+  url: https://cfc.or.jp/wp-content/uploads/2023/07/taikenreport_digest.pdf
+  survey_year: "2022"
+  published: "2023-07-04"
+  retrieved: "2026-12-11"
+  population: cfc_taiken_2023_none と同じ
+  region: 日本全国
+  denominator: 300万円未満 n=1025、600万円以上 n=542（複数選択）
+  unit: "%"
+  definition: 各種の文化芸術活動・文化的体験に参加している子どもの割合（ダイジェスト版 p12・p15、最終報告書 P23・P29）
+  value: 音楽 7.5%→17.5%（2.3倍）／アート・造形・工作 1.2%→3.0%／動物園・水族館・博物館・美術館見学 28.8%→40.0%（いずれも300万円未満→600万円以上）
+  missing: null
+  license: cfc_taiken_2023_none と同じ
+  application: エンディングで参考として表示（美術に関わる体験の差）
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: crc_gc12_2009
+  title: 一般的意見第12号（2009年）意見を聴かれる子どもの権利（CRC/C/GC/12）
+  publisher: 国連子どもの権利委員会
+  url: https://hrlibrary.umn.edu/crc/gencom12.html
+  survey_year: null
+  published: "2009"
+  retrieved: "2026-12-11"
+  population: null
+  region: 国際
+  denominator: null
+  unit: null
+  definition: 第16段落（意見を表明しないことも子どもの選択）、第28段落（ただ聞くだけでは不十分で、真剣に考慮する）、第40〜47段落（実施の5つのステップ：準備・聴取・能力の評価・考慮された重みについての情報（フィードバック）・苦情と救済）、第45段落（決定した人は結果を子どもに知らせ、意見がどう考慮されたかを説明する）
+  value: null
+  missing: 英語原文（ミネソタ大学人権図書館の転載）で確認。法務省の日本語訳はこの環境から取得できず、訳語は未照合。要約は公式訳ではない
+  license: 国連文書。短い要約・段落番号の参照のみ
+  application: 「声のゆくえ」の6段階（とくに「結果や理由が返ってきた」）の根拠の説明、話さない選択を尊重する描き方、相談先ページの「声が届くまでの5つのステップ」
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: kumamoto_advocacy_2022
+  title: 熊本県子どもの権利擁護推進事業 2022年度モデル事業実施報告書
+  publisher: 熊本県子ども家庭福祉課／子どもアドボカシーセンター熊本 Me:vo
+  url: https://www.pref.kumamoto.jp/uploaded/life/171124_404630_misc.pdf
+  survey_year: "2022"
+  published: null
+  retrieved: "2026-12-11"
+  population: null
+  region: 熊本県
+  denominator: null
+  unit: null
+  definition: 子どもアドボカシーの担い手5種類（セルフ・インフォーマル・ピア・フォーマル・独立）（p6）、子どもアドボカシーの6原則（独立性・エンパワメント・子ども主導・守秘・平等・子どもの参画）と守秘の例外（生命・身体に危害が及ぶおそれ）（p7〜8）、「話さないことも子どもの権利」「本人の了解なしに施設の先生に話さない」という実践（p13）
+  value: null
+  missing: 発行日の記載を確認できず
+  license: 公開報告書。要約のみ使用し、文章は転載しない
+  application: 相談先ページの「子どもアドボカシーって？」、支援者が本人の同意を確かめる場面・気持ちを言葉にする手助けの描き方
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: fukuoka_advocacy_r7
+  title: 令和７年度こどもの意見表明等支援事業の実績報告について
+  publisher: 福岡県
+  url: https://www.pref.fukuoka.lg.jp/uploaded/attachment/293135.pdf
+  survey_year: 令和6〜7年度
+  published: null
+  retrieved: "2026-12-11"
+  population: 一時保護施設・児童養護施設・ファミリーホーム・児童自立支援施設で、こども意見表明等支援員が面接したこども
+  region: 福岡県
+  denominator: 面接件数 2,713（年度末時点の累計）
+  unit: 件
+  definition: 面接件数と、そのうち意見表明（児童相談所・施設・審議機関へ）に至った件数（p3）。課題として、中高生は部活等で訪問時に会いにくいこと、意見表明後のフォローアップの方法が施設等によって異なること（p5）
+  value: 面接 2,713件のうち意見表明 163件（6.0%）
+  missing: 発行日の記載を確認できず。地域で暮らす子どもの数字ではない
+  license: 公開資料。数値と要約のみ使用し、事例の文章は転載しない
+  application: 相談先ページで「何度も話して、やっと言えることもある」ことの参考として表示
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: tokyo_community_advocacy_2025
+  title: 地域における子どもアドボカシーの取組 ―心の声を聴き、こどもと「ともに」声をあげる―（東京子供応援協議会 総会 資料）
+  publisher: 一般社団法人子どもの声からはじめよう（東京都 生活文化局 掲載）
+  url: https://www.seikatubunka.metro.tokyo.lg.jp/documents/d/seikatubunka/2025-06-23-132446-755
+  survey_year: null
+  published: "2025-06-25"
+  retrieved: "2026-12-11"
+  population: null
+  region: 東京都
+  denominator: null
+  unit: null
+  definition: 意見形成支援（気持ちカード等のツール）・意見表明支援（伝えることの確認書等）・意見実現支援（意見に添えない場合も理由を説明し、検討中であることや今後の予定もフィードバックする）（p35〜36）。近い関係だからこそ言えないことがあり、第三者が聴く意味（p44）
+  value: null
+  missing: null
+  license: 講演資料。要約のみ使用し、文章・図は転載しない
+  application: 支援者の「気持ちカード」「途中経過を伝える」選択肢、相談先ページの説明
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: osaka_naraigoto_r8
+  title: 大阪市習い事・塾代助成事業（令和8年度 利用者向け案内）
+  publisher: 大阪市習い事・塾代助成事業運営事務局（大阪市の委託）
+  url: http://www.juku-osaka.com/
+  survey_year: 令和8年度
+  published: null
+  retrieved: "2026-12-11"
+  population: 大阪市内に住む小学5年生〜中学3年生を養育している人
+  region: 大阪市
+  denominator: null
+  unit: 円／月
+  definition: 学習塾や、文化（音楽・美術など）・スポーツの教室の費用を、1人あたり月額1万円を上限に助成
+  value: 月額1万円上限
+  missing: 調査担当（自動取得）の報告のみで、作成者は原文を直接読んでいない。所得制限の有無の変遷は未確認
+  license: 公式案内。要約のみ
+  application: 相談先ページで「現実にもある仕組みの例」として紹介する候補（ゲーム内の応援金は架空）
+  evidence_kind: observed
+  review_status: candidate

@@ -7,6 +7,7 @@ import {
   ContactSchema,
   EndingThemeSchema,
   EventSchema,
+  RealityCardSchema,
   ResourceSchema,
   RightsArticleSchema,
   ScenarioSchema,
@@ -15,6 +16,7 @@ import {
   type Condition,
   type Effect,
   type GameEvent,
+  type RealityCard,
 } from '@/schemas/content';
 import { PLACEHOLDER_RE } from '@/engine/text';
 import { z } from 'zod';
@@ -26,6 +28,7 @@ export type RawContent = {
   contacts: unknown;
   resources: unknown;
   sources: unknown;
+  reality: unknown;
 };
 
 export class ContentError extends Error {
@@ -72,6 +75,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
   const contacts = parse(z.array(ContactSchema), raw.contacts, 'contacts', problems) ?? [];
   const resources = parse(z.array(ResourceSchema), raw.resources, 'resources', problems) ?? [];
   const sources = parse(z.array(SourceSchema), raw.sources, 'sources', problems) ?? [];
+  const realityRaw = parse(z.array(RealityCardSchema), raw.reality ?? [], 'reality', problems) ?? [];
   if (!scenario) throw new ContentError(problems);
 
   // ---- 参照整合性 ----
@@ -224,6 +228,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     ev.conditions.forEach((c) => checkCondition(c, w));
     for (const r of ev.rights_articles) if (!articles.has(r)) problems.push(`${w}: 第${r}条 が権利データにない`);
     for (const ref of ev.source_refs) checkSource(ref, w);
+    for (const p of ev.stage?.cast ?? []) if (!personIds.has(p)) problems.push(`${w}: stage.cast の人物 ${p} が未定義`);
     if (ev.actor === 'system' && ev.choices.some((c) => c.npc === undefined))
       problems.push(`${w}: system イベントの選択肢には npc.reason が必要`);
     if ((ev.sensitivity === 'moderate' || ev.sensitivity === 'severe') && !ev.skip_choice)
@@ -249,6 +254,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
       if (choiceIds.has(c.id)) problems.push(`${w}: choice id 重複 ${c.id}`);
       choiceIds.add(c.id);
       checkText(c.label, cw);
+      for (const p of c.stage?.cast ?? []) if (!personIds.has(p)) problems.push(`${cw}: stage.cast の人物 ${p} が未定義`);
       if (c.result) checkText(c.result, cw);
       for (const t of Object.values(c.observed)) if (t) checkText(t, cw);
       c.conditions.forEach((x) => checkCondition(x, cw));
@@ -283,6 +289,24 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     if (r.fictional && !r.name.includes('架空')) problems.push(`resource ${r.id}: 架空の資源は名称に（架空）を含める`);
   }
 
+  // 現実の統計・実践のカード: 出典は台帳に必須。第二者確認前（verified 以外）は本番ビルドから除外する（設計書 §12）。
+  const reality: RealityCard[] = [];
+  const realityIds = new Set<string>();
+  for (const c of realityRaw) {
+    if (realityIds.has(c.id)) problems.push(`reality ${c.id}: id が重複`);
+    realityIds.add(c.id);
+    const src = sourceById.get(c.source_ref);
+    if (!src) {
+      problems.push(`reality ${c.id}: 出典台帳にない source_ref ${c.source_ref}`);
+      continue;
+    }
+    if (src.review_status === 'rejected') problems.push(`reality ${c.id}: 不採用の出典 ${c.source_ref}`);
+    const verified = src.review_status === 'verified';
+    if (opts.production && !verified) continue;
+    reality.push({ ...c, verified, source: { title: src.title, publisher: src.publisher, published: src.published, url: src.url } });
+  }
+  reality.sort((a, b) => a.order - b.order);
+
   if (problems.length > 0) throw new ContentError(problems);
 
   const body = {
@@ -294,6 +318,7 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     // 公開されるのは確認済みの相談先のみ
     contacts: contacts.filter((c) => c.review_status === 'verified'),
     sources,
+    reality,
   };
   const contentVersion = `${scenario.id}@${scenario.version}-${createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 10)}`;
   return { contentVersion, ...body };
