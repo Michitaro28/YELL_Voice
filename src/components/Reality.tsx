@@ -3,6 +3,7 @@
  * 「ゲームの外の、ほんとうのこと」のカード。現実の統計・国際文書・子どもアドボカシーの実践を、
  * 出典つきで、絵と動きで見せる。数字はかならず文字でも出す（絵だけに意味を持たせない）。
  */
+import { useId } from 'react';
 import type { RealityCard } from '@/schemas/content';
 import { Face, type Look } from '@/visual/Figure';
 import { CountFromZero, Reveal } from './EndingParts';
@@ -11,11 +12,12 @@ const ACCENT = '#d9734e';
 const WHO_LOOK: Record<string, Look> = { child: 'child', caregiver: 'guardian', supporter: 'supporter', friend: 'friend' };
 
 export function RealityCards({ cards, heading, lead }: { cards: RealityCard[]; heading: string; lead?: string }) {
+  const hid = useId();
   if (cards.length === 0) return null;
   return (
-    <section aria-labelledby="reality-h" className="space-y-4">
+    <section aria-labelledby={hid} className="space-y-4">
       <div className="text-center">
-        <h2 id="reality-h" className="font-serif text-2xl font-bold">
+        <h2 id={hid} className="font-serif text-2xl font-bold">
           {heading}
         </h2>
         {lead && <p className="mt-1 text-sm text-muted">{lead}</p>}
@@ -39,6 +41,12 @@ export function RealityCardView({ card }: { card: RealityCard }) {
       <div className="p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[#e3ecf5] px-2 py-0.5 text-xs font-bold text-[#36597d]">ほんとうのデータ・実践</span>
+          {card.region && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f2ec] px-2 py-0.5 text-xs font-bold text-[#2f6a45]">
+              <GlobeIcon />
+              {card.region}
+            </span>
+          )}
           {!card.verified && (
             <span className="rounded-full border border-[#c9a03a] px-2 py-0.5 text-xs text-[#7a5a1c]" title="出典の第二者確認がまだのため、公開版には表示されません">
               確認待ち（開発版のみ）
@@ -67,6 +75,63 @@ export function RealityCardView({ card }: { card: RealityCard }) {
 }
 
 type Fig = NonNullable<RealityCard['figure']>;
+
+const STEP_COLS: Record<number, string> = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4', 5: 'sm:grid-cols-5' };
+
+function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4">
+        <circle cx="8" cy="8" r="6.3" />
+        <path d="M1.7 8h12.6M8 1.7c2 2 2 10.6 0 12.6M8 1.7c-2 2-2 10.6 0 12.6" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 順位：「of か国」をマスの列にして、その国の位置まで印がすべっていく。左ほど上位。
+ * 数字はかならず文字でも出す。
+ */
+function RankFigure({ figure }: { figure: Fig }) {
+  const of = figure.of ?? 1;
+  return (
+    <div className="space-y-3">
+      {figure.items.map((it, k) => {
+        const v = it.value ?? 1;
+        const pos = ((v - 0.5) / of) * 100;
+        const good = v <= of / 3;
+        const color = good ? '#2f8a83' : v > (of * 2) / 3 ? '#c0392b' : '#d9a441';
+        return (
+          <div key={k}>
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-bold">{it.label}</span>
+              <span className="tabular-nums">
+                {of}か国中 <span className="font-serif text-xl font-bold" style={{ color }}>{v}</span>
+                {figure.unit}
+              </span>
+            </div>
+            <div className="relative mt-1 h-6" aria-hidden="true">
+              <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 gap-px">
+                {Array.from({ length: of }, (_, i) => (
+                  <span key={i} className="h-2 flex-1 rounded-sm" style={{ background: i === v - 1 ? color : '#eee7dc' }} />
+                ))}
+              </div>
+              <span
+                className="rank-slide absolute top-0 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-white shadow"
+                style={{ left: `${pos}%`, background: color, animationDelay: `${0.2 + k * 0.2}s` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+      <p className="flex justify-between text-xs text-muted" aria-hidden="true">
+        <span>← 上位</span>
+        <span>下位 →</span>
+      </p>
+    </div>
+  );
+}
 
 function Figure({ figure }: { figure: Fig }) {
   switch (figure.kind) {
@@ -100,6 +165,8 @@ function Figure({ figure }: { figure: Fig }) {
         </ul>
       );
     }
+    case 'rank':
+      return <RankFigure figure={figure} />;
     case 'number':
       return (
         <ul className="flex flex-wrap gap-3">
@@ -117,7 +184,7 @@ function Figure({ figure }: { figure: Fig }) {
       );
     case 'steps':
       return (
-        <ol className="grid gap-2 sm:grid-cols-5">
+        <ol className={`grid gap-2 ${STEP_COLS[figure.items.length] ?? 'sm:grid-cols-5'}`}>
           {figure.items.map((it, k) => (
             <li key={k} className="rise relative rounded-xl bg-paper p-3" style={{ animationDelay: `${k * 0.15}s` }}>
               <span className="grid h-7 w-7 place-items-center rounded-full text-sm font-bold text-white" style={{ background: ACCENT }} aria-hidden="true">

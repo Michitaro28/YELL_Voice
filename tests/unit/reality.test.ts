@@ -42,6 +42,24 @@ describe('ほんとうのデータ・実践のカード', () => {
   });
 });
 
+describe('日本以外の実践・環境のカード', () => {
+  it('「世界では？」のカードには国・地域の札があり、出典は確認待ち以上', () => {
+    const world = content.reality.filter((c) => c.placement.includes('world'));
+    expect(world.length).toBeGreaterThanOrEqual(5);
+    for (const c of world) expect(c.region, c.id).toBeTruthy();
+  });
+
+  it('順位の図は、順位をつけた国の数の範囲に収まる（範囲外はビルドで止める）', () => {
+    for (const c of content.reality.filter((x) => x.figure?.kind === 'rank')) {
+      for (const it of c.figure!.items) expect(it.value!).toBeLessThanOrEqual(c.figure!.of!);
+    }
+    const raw = loadRawContent();
+    const reality = structuredClone(raw.reality) as { id: string; figure?: { of?: number } }[];
+    reality.find((c) => c.id === 'world_unicef_rc19')!.figure!.of = 10;
+    expect(() => compileContent({ ...raw, reality })).toThrow(ContentError);
+  });
+});
+
 describe('子どもアドボカシーの実践から組み立てた場面', () => {
   it('断られたあと「理由を聞く」と、養育者が理由を説明しやすくなる（説明が返る）', () => {
     const s = run('child', { decide_to_tell: 'tell_caregiver', caregiver_response: 'refuse_cost', retry_ask: 'ask_reason', caregiver_money: 'explain_no' });

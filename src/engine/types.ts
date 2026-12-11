@@ -130,6 +130,8 @@ export type AwaitingChoice = {
   /** プレイヤー視点の本文（描画済み）。 */
   text: string;
   choices: { id: string; label: string; available: boolean; reason?: string }[];
+  /** 選べない出来事（受けとめるしかない）。 */
+  forced: boolean;
 };
 
 export type WorldState = {
@@ -140,6 +142,8 @@ export type WorldState = {
   day: number;
   /** キー付き乱数を使うため状態は持たない（seed から毎回導出）。 */
   rngState: null;
+  /** 世界生成の結果（generation の key → value）。UI へは前提（premise）を通してだけ出す。 */
+  generated: Record<string, string>;
   playerId: string;
   role: Role;
   people: Record<string, Person>;

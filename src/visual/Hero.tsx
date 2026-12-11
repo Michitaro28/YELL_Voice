@@ -65,9 +65,9 @@ export function HeroScene() {
 }
 
 /** 視点選びのカード用の小さな人物。 */
-export function Portrait({ look }: { look: Look }) {
+export function Portrait({ look, className = 'h-20 w-12' }: { look: Look; className?: string }) {
   return (
-    <svg viewBox="-24 -84 48 90" className="h-20 w-12 shrink-0" aria-hidden="true">
+    <svg viewBox="-24 -84 48 90" className={`${className} shrink-0`} aria-hidden="true">
       <Figure look={look} x={0} y={0} />
     </svg>
   );

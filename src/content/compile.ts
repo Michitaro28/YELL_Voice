@@ -132,6 +132,13 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     }
   }
 
+  const generation = scenario.generation;
+  function checkGenerated(key: string, value: string, where: string) {
+    const g = generation.find((x) => x.key === key);
+    if (!g) problems.push(`${where}: 世界生成に ${key} がない`);
+    else if (!g.options.some((o) => o.value === value)) problems.push(`${where}: ${key} に値 ${value} はない`);
+  }
+
   const checkCondition = (c: Condition, where: string) =>
     walkConditions(c, (x) => {
       switch (x.op) {
@@ -145,6 +152,9 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
           break;
         case 'trait_is':
           if (!traitKeys.has(`${x.person}.${x.key}`)) problems.push(`${where}: trait ${x.person}.${x.key} が未定義`);
+          break;
+        case 'generated_is':
+          checkGenerated(x.key, x.value, where);
           break;
         case 'knows':
         case 'knows_via':
@@ -222,6 +232,15 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
     }
   };
 
+  const premiseIds = new Set<string>();
+  for (const p of scenario.premise) {
+    if (premiseIds.has(p.id)) problems.push(`premise ${p.id}: id が重複`);
+    premiseIds.add(p.id);
+    if (p.when) checkGenerated(p.when.key, p.when.value, `premise ${p.id}`);
+    if (Object.keys(p.text).length === 0) problems.push(`premise ${p.id}: どの視点の本文もない`);
+    for (const t of Object.values(p.text)) if (t) checkText(t, `premise ${p.id}`);
+  }
+
   const scheduled = new Set(scenario.initial_events.map((x) => x.event));
   for (const ev of events) {
     const w = `event ${ev.id}`;
@@ -233,6 +252,13 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
       problems.push(`${w}: system イベントの選択肢には npc.reason が必要`);
     if ((ev.sensitivity === 'moderate' || ev.sensitivity === 'severe') && !ev.skip_choice)
       problems.push(`${w}: 深刻な場面には skip_choice が必要`);
+    // 選べない出来事: 受けとめる選択肢が一つだけ。条件やコストで「選べない」状態にしない。
+    if (ev.forced) {
+      if (ev.choices.length !== 1) problems.push(`${w}: forced イベントの選択肢は一つだけ`);
+      else if (ev.choices[0]!.conditions.length > 0 || ev.choices[0]!.costs.length > 0)
+        problems.push(`${w}: forced イベントの選択肢には条件やコストを付けない`);
+      if (ev.actor === 'system') problems.push(`${w}: forced は人物の出来事に使う（system は元から選べない）`);
+    }
     if (ev.skip_choice) {
       const skip = ev.choices.find((c) => c.id === ev.skip_choice);
       if (!skip) problems.push(`${w}: skip_choice が選択肢にない`);
@@ -301,6 +327,11 @@ export function compileContent(raw: RawContent, opts: { production?: boolean } =
       continue;
     }
     if (src.review_status === 'rejected') problems.push(`reality ${c.id}: 不採用の出典 ${c.source_ref}`);
+    if (c.figure?.kind === 'rank') {
+      const of = c.figure.of;
+      if (!of) problems.push(`reality ${c.id}: rank には of（順位をつけた数）が必要`);
+      else if (c.figure.items.some((it) => !it.value || it.value < 1 || it.value > of)) problems.push(`reality ${c.id}: 順位が 1〜${of} の範囲にない`);
+    }
     const verified = src.review_status === 'verified';
     if (opts.production && !verified) continue;
     reality.push({ ...c, verified, source: { title: src.title, publisher: src.publisher, published: src.published, url: src.url } });

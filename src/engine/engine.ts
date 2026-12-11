@@ -33,6 +33,7 @@ export function createGame(content: CompiledContent, params: NewGameParams, opts
     seed: params.seed,
     day: 0,
     rngState: null,
+    generated: {},
     playerId: player.id,
     role: params.role,
     people: Object.fromEntries(
@@ -77,6 +78,7 @@ export function createGame(content: CompiledContent, params: NewGameParams, opts
       g.options.map((o) => ({ item: o, weight: o.weight })),
       keyedRandom(params.seed, `gen:${g.key}`),
     );
+    s.generated[g.key] = opt.value;
     if (g.person && g.trait) {
       const p = s.people[g.person];
       if (!p) throw new EngineError(`generation: unknown person ${g.person}`);
@@ -189,6 +191,7 @@ export function advance(content: CompiledContent, input: WorldState, opts: Engin
         choices: evaluated
           .filter((c) => c.visible)
           .map((c) => ({ id: c.choice.id, label: renderText(c.choice.label, s, content), available: c.available, reason: c.reason })),
+        forced: ev.forced,
       };
       s.awaiting = awaiting;
       return s;

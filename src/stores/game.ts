@@ -25,6 +25,8 @@ type GameStore = {
   batchFrom: number;
   /** 直前の選択をする前の状態（結果で「変わったこと」を見せるため。表示専用）。 */
   before: WorldState | null;
+  /** 「この夏の前提」を読んだか。始めたとき・別視点でやり直したときに出す（再開時は出さない）。 */
+  introSeen: boolean;
   start: (seed: string, role: Role, saveMode: 'none' | 'local') => void;
   load: (state: WorldState, saveId: string, notice?: string) => void;
   pick: (choiceId: string) => void;
@@ -34,6 +36,8 @@ type GameStore = {
   clearNotice: () => void;
   /** 結果を一件読み終えた。 */
   ack: (seq: number) => void;
+  /** 前提を読み終えた。 */
+  beginSummer: () => void;
 };
 
 function digest(s: WorldState, label: string): TimelineDigest {
@@ -71,6 +75,7 @@ export const useGame = create<GameStore>((set, get) => ({
   seenSeq: 0,
   batchFrom: 0,
   before: null,
+  introSeen: true,
   start: (seed, role, saveMode) => {
     let state: WorldState;
     try {
@@ -81,9 +86,9 @@ export const useGame = create<GameStore>((set, get) => ({
       return;
     }
     const saveId = newSaveId();
-    set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null, ...fresh(state) });
+    set({ state, saveMode, saveId, notice: save(state, saveMode, saveId), previous: null, startError: null, introSeen: false, ...fresh(state) });
   },
-  load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null, ...fresh(state) }),
+  load: (state, saveId, notice) => set({ state, saveId, saveMode: 'local', notice: notice ?? null, previous: null, introSeen: true, ...fresh(state) }),
   pick: (choiceId) => {
     const { state, saveMode, saveId } = get();
     if (!state) return;
@@ -113,11 +118,12 @@ export const useGame = create<GameStore>((set, get) => ({
       return;
     }
     const saveId = newSaveId();
-    set({ state: next, previous: prev, saveId, notice: save(next, saveMode, saveId), ...fresh(next) });
+    set({ state: next, previous: prev, saveId, notice: save(next, saveMode, saveId), introSeen: false, ...fresh(next) });
   },
   quit: () => set({ state: null, saveId: null, notice: null, previous: null, startError: null }),
   clearNotice: () => set({ notice: null }),
   ack: (seq) => set({ seenSeq: Math.max(get().seenSeq, seq) }),
+  beginSummer: () => set({ introSeen: true }),
 }));
 
 /** 始めた・読み込んだ直後は、それまでの記録を読み終えたものとして扱う。 */

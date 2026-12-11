@@ -69,6 +69,7 @@ export type Condition =
   | { op: 'trust_gte'; from: string; to: string; value: number }
   | { op: 'trust_lt'; from: string; to: string; value: number }
   | { op: 'trait_is'; person: string; key: string; value: string }
+  | { op: 'generated_is'; key: string; value: string }
   | { op: 'knows'; person: string; fact: string }
   | { op: 'knows_via'; person: string; fact: string; source: KnowledgeSource }
   | { op: 'aspiration_status'; id: string; in: AspirationStatus[] }
@@ -87,6 +88,8 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ op: z.literal('trust_gte'), from: Id, to: Id, value: z.number() }).strict(),
     z.object({ op: z.literal('trust_lt'), from: Id, to: Id, value: z.number() }).strict(),
     z.object({ op: z.literal('trait_is'), person: Id, key: Id, value: z.string() }).strict(),
+    /** 世界生成（generation）で何が出たか。人物の性質に属さない前提（家計など）に使う。 */
+    z.object({ op: z.literal('generated_is'), key: Id, value: z.string() }).strict(),
     z.object({ op: z.literal('knows'), person: Id, fact: Id }).strict(),
     z.object({ op: z.literal('knows_via'), person: Id, fact: Id, source: KnowledgeSourceSchema }).strict(),
     z.object({ op: z.literal('aspiration_status'), id: Id, in: z.array(AspirationStatusSchema).min(1) }).strict(),
@@ -113,8 +116,11 @@ export const FeedbackSchema = z.enum(['none', 'brief', 'explained']);
 export const EffectSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('set_flag'), key: Id }).strict(),
   z.object({ op: z.literal('clear_flag'), key: Id }).strict(),
-  /** 結果が負になる場合は失敗（原子的に巻き戻す）。債務は別モデル。 */
-  z.object({ op: z.literal('add_var'), var: VarPathSchema, delta: z.number().int() }).strict(),
+  /**
+   * 結果が負になる場合は失敗（原子的に巻き戻す）。債務は別モデル。
+   * min を指定すると、その値より下がらない（選べない出来事で「あるだけ減る」を表す）。
+   */
+  z.object({ op: z.literal('add_var'), var: VarPathSchema, delta: z.number().int(), min: z.number().int().min(0).optional() }).strict(),
   z
     .object({ op: z.literal('schedule'), event: Id, delay_days: z.number().int().min(0).max(365), priority: z.number().int().optional() })
     .strict(),
@@ -273,6 +279,8 @@ export const EventSchema = z
     /** once=true は一度だけ発生。false でも同一イベントの重複予約はしない。 */
     once: z.boolean().default(true),
     priority: z.number().int().default(0),
+    /** 選べない出来事。本人の意思と関係なく起きる（選択肢は一つで、条件・コストなし）。 */
+    forced: z.boolean().default(false),
     sensitivity: SensitivitySchema.default('none'),
     /** 深刻な場面（moderate 以上）で「とばす」を選んだときの選択肢。 */
     skip_choice: Id.optional(),
@@ -293,6 +301,8 @@ export type GameEvent = z.infer<typeof EventSchema>;
 const GenOptionSchema = z
   .object({
     value: z.string(),
+    /** 説明ページでの呼び名（表示専用）。 */
+    label: z.string().optional(),
     weight: z.number().positive(),
     vars: z.record(VarPathSchema, z.number().int().min(0)).default({}),
     flags: z.array(Id).default([]),
@@ -338,11 +348,29 @@ export const ScenarioSchema = z
         z
           .object({
             key: Id,
+            /** 説明ページでの見出し（表示専用）。 */
+            title: z.string().optional(),
             person: Id.optional(),
             trait: Id.optional(),
             evidence_kind: EvidenceKindSchema,
             note: z.string(),
             options: z.array(GenOptionSchema).min(1),
+          })
+          .strict(),
+      )
+      .default([]),
+    /**
+     * この夏の前提（本人が選んだものではない初期条件）。視点ごとに、その人が知りうることだけを書く。
+     * when は世界生成の結果。出やすさは generation の重みから示す（統計ではなくゲーム上の仮定）。
+     */
+    premise: z
+      .array(
+        z
+          .object({
+            id: Id,
+            icon: z.enum(['family', 'town', 'day', 'night', 'money', 'heart', 'clock', 'hand']),
+            when: z.object({ key: Id, value: z.string() }).strict().optional(),
+            text: RoleText,
           })
           .strict(),
       )
@@ -469,15 +497,22 @@ const RealityItemSchema = z
 export const RealityCardSchema = z
   .object({
     id: Id,
-    placement: z.union([z.enum(['ending', 'help']), z.array(z.enum(['ending', 'help'])).min(1)]).transform((p) => (Array.isArray(p) ? p : [p])),
+    /** ending=エンディング、help=相談先ページ（日本）、world=相談先ページの「世界では？」 */
+    placement: z
+      .union([z.enum(['ending', 'help', 'world']), z.array(z.enum(['ending', 'help', 'world'])).min(1)])
+      .transform((p) => (Array.isArray(p) ? p : [p])),
+    /** 国・地域の札（例: ノルウェー、EU）。日本の資料では省略。 */
+    region: z.string().optional(),
     order: z.number().int().default(0),
     show_when: ConditionSchema.optional(),
     title: z.string(),
     text: z.string(),
     figure: z
       .object({
-        kind: z.enum(['pictogram', 'bars', 'number', 'steps', 'list']),
+        kind: z.enum(['pictogram', 'bars', 'number', 'steps', 'list', 'rank']),
         unit: z.string().optional(),
+        /** rank のとき、順位をつけた国の数。 */
+        of: z.number().int().positive().optional(),
         items: z.array(RealityItemSchema).min(1),
       })
       .strict()

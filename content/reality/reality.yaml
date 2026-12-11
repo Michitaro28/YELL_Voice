@@ -146,3 +146,109 @@
   caveat: 大阪市「習い事・塾代助成事業」（令和8年度）の案内の要約。くわしい条件は、各自治体の案内で確かめてください。
   source_ref: osaka_naraigoto_r8
   review_status: draft
+
+# ---------- 世界では？（日本以外の実践・子どもを取り巻く環境） ----------
+
+- id: world_unicef_rc19
+  placement: world
+  region: OECD・EU
+  order: 60
+  title: 日本の子どもは、体は元気。でも心は？
+  text: ユニセフが、豊かな国々の子どもの幸せを「心の健康」「体の健康」「スキル（学力や人と関わる力）」で比べました。日本は体の健康で1位でしたが、心の健康は36か国中32位でした。
+  figure:
+    kind: rank
+    of: 36
+    unit: 位
+    items:
+      - { label: 体の健康, value: 1 }
+      - { label: スキル, value: 12 }
+      - { label: 総合, value: 14 }
+      - { label: 心の健康（生活満足度など）, value: 32 }
+  caveat: 15歳の生活満足度や10代の自殺率などを使った順位（2018〜2022年のデータ）。日本は、この間に生活満足度が大きく上がった唯一の国でもあります。順位は国どうしの比べ方の一つで、一人ひとりの子どものことではありません。
+  source_ref: unicef_rc19_2025
+  review_status: draft
+
+- id: world_gc17
+  placement: [world, ending]
+  region: 国連
+  order: 65
+  show_when: { op: summary, key: realized, value: false }
+  title: 絵や音楽にふれることも、子どもの権利
+  text: 子どもの権利条約の第31条は、休み・遊び・文化・芸術に参加する権利です。国連の子どもの権利委員会は、それをはばむものとして、こんなことを挙げています。そして国に、すべての子どもに機会を保障するよう求めています。
+  figure:
+    kind: list
+    items:
+      - { title: お金がかかる, text: 参加の費用を払えないと、いちばん貧しい子どもが取り残される }
+      - { title: 行く手段がない, text: 交通手段がない・遠い }
+      - { title: 勉強に追われる, text: 塾や宿題が、自分で選ぶ時間をうばってしまう }
+      - { title: 予定がつまりすぎ, text: 大人が決めた予定ばかりで、自分で決める時間がない }
+  caveat: 一般的意見第17号（2013年）第6章B・第7章の要約。公式訳ではありません。
+  source_ref: crc_gc17_2013
+  review_status: draft
+
+- id: world_lundy
+  placement: [world, ending]
+  region: アイルランド・EU
+  order: 70
+  show_when: { op: all, of: [{ op: summary, key: expressed, value: true }, { op: summary, key: considered, value: false }] }
+  title: 「言えた」だけでは足りない ― 参加の4つの要素
+  text: アイルランドでは、子どもの参加を考えるときに、この4つを確かめる考え方（ランディ・モデル）を国の枠組みにしています。EU も、各国のことばに訳して広めています。ゲームの「声のゆくえ」も、同じ流れです。
+  figure:
+    kind: steps
+    items:
+      - { title: 場所, text: 安心して、意見を言える場がある }
+      - { title: 声, text: 言えるように、情報や手助けがある（言わない自由も） }
+      - { title: 聞き手, text: 決める立場の人が、ちゃんと聴く }
+      - { title: 影響, text: 意見が、決めることに本当に影響する }
+  caveat: EU Children's Participation Platform の説明の要約。公式訳ではありません。
+  source_ref: lundy_model_eu
+  review_status: draft
+
+- id: world_ombudsman
+  placement: world
+  region: ノルウェー
+  order: 80
+  title: 子どもが直接たよれる「オンブズパーソン」
+  text: ノルウェーには、世界で最初の「子どもオンブズパーソン」があります。国から独立した立場で、子どもの権利が守られているかを見張り、子どもの声を、決める人たちに届けます。
+  figure:
+    kind: list
+    items:
+      - { who: child, title: 子どもが自分で連絡できる, text: オンライン・メール・電話で、だれでも }
+      - { who: supporter, title: 権利について答え、つなぐ, text: 助けてくれる人とつながる手伝いをする }
+      - { title: 国の決まりを見張る, text: 法律や国の決めたことに、子どもの立場から意見を言う }
+  caveat: 公式ページの要約。決定をくつがえす権限はありません。日本では、自治体ごとに子どもの権利の相談・救済の機関を置いているところがあります。
+  source_ref: barneombudet_about
+  review_status: draft
+
+- id: world_active_offer
+  placement: world
+  region: ウェールズ（イギリス）
+  order: 85
+  title: 「頼めば」ではなく「最初から知らせる」
+  text: ウェールズでは、施設や里親のもとで暮らすことになった子どもや、虐待のおそれで会議が開かれる子どもに、独立した専門のアドボケイト（声を支える人）と話せることを、大人の側から申し出ます。これを「アクティブ・オファー」といいます。
+  figure:
+    kind: steps
+    items:
+      - { title: 大きなことが決まる前, text: 暮らす場所や守り方が話し合われる }
+      - { title: こちらから知らせる, text: 「あなたの声を支える人がいるよ」 }
+      - { title: 声を支える人と話す, text: 家族とも役所とも別の立場の人 }
+  caveat: ウェールズ政府の声明（2022年）の要約。子どもが断れるかどうかなどの細かい決まりは、この声明には書かれていません。
+  source_ref: wales_active_offer_2022
+  review_status: draft
+
+- id: world_eurostat
+  placement: world
+  region: EU
+  order: 90
+  title: 習いごとや遠足に行けないことも「暮らしの欠け」と数える
+  text: EU では、新しい服や本だけでなく、習いごとなどの余暇活動、学校の遠足、友だちを招くことなど17項目のうち、お金がなくて3つ以上できない子どもを数えています。2024年は、16歳未満の子どもの13.6%でした。
+  figure:
+    kind: bars
+    unit: "%"
+    items:
+      - { label: EU 全体, value: 13.6 }
+      - { label: 親の学歴が中学校まで, value: 39.1 }
+      - { label: 親が大学などを卒業, value: 5.6 }
+  caveat: EU の生活状況調査（EU-SILC、2024年）。日本では同じ方法では数えていないため、日本の数字とは比べられません。
+  source_ref: eurostat_child_deprivation_2024
+  review_status: draft

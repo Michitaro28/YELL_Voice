@@ -3,88 +3,17 @@
  * エンディングの部品。文字を減らし、絵と動きで「この夏に何が起きたか」を伝える。
  * 文字はつねに併記する（絵だけに意味を持たせない）。動きを減らす設定では、最後の状態をすぐに見せる。
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CONTENT } from '@/content';
 import { renderText } from '@/engine/text';
 import type { WorldState } from '@/engine/types';
 import type { Role } from '@/schemas/content';
-import { useSettings } from '@/stores/settings';
+import { CountFromZero, Reveal } from './Motion';
 import { ROLE_HEX } from '@/visual/entries';
 import { Face, lookForRole, type Look } from '@/visual/Figure';
 import { HopePlant } from '@/visual/Widgets';
 
-function useReducedMotion() {
-  const reduce = useSettings((s) => s.reduceMotion);
-  const [prefers, setPrefers] = useState(false);
-  useEffect(() => {
-    setPrefers(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  }, []);
-  return reduce || prefers;
-}
-
-/** 画面に入ったときに一度だけ true になる。 */
-function useInView<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, inView] as const;
-}
-
-/** スクロールして画面に入ったら、下からふわっと出す。 */
-export function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
-  const [ref, inView] = useInView<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`reveal ${inView ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}s` }}>
-      {children}
-    </div>
-  );
-}
-
-/** 0 から数え上げる数字（画面に入ったときに始まる）。 */
-export function CountFromZero({ value }: { value: number }) {
-  const reduce = useReducedMotion();
-  const [ref, inView] = useInView<HTMLSpanElement>();
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce || value === 0) {
-      setShown(value);
-      return;
-    }
-    let raf = 0;
-    const t0 = performance.now();
-    const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 900);
-      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value, reduce]);
-  return (
-    <span ref={ref} aria-hidden="true">
-      {(inView ? shown : 0).toLocaleString('ja-JP')}
-    </span>
-  );
-}
+export { CountFromZero, Reveal };
 
 /**
  * 夏の終わりの結びの文を、ノベルゲームの字幕のように一段落ずつ見せる。

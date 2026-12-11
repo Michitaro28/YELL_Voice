@@ -52,60 +52,158 @@ scenario:
     - { person: p_child, fact: res_art_workshop, source: observation }
   generation:
     - key: caregiver_kind
+      title: 養育者はだれ？
       person: p_caregiver
       trait: kind
       evidence_kind: game_assumption
       note: 養育者の続柄。統計に基づく割合ではなく、多様な家庭を描くための均等な仮置き。
       options:
-        - { value: mother, weight: 1 }
-        - { value: father, weight: 1 }
-        - { value: grandmother, weight: 1 }
+        - { value: mother, label: お母さん, weight: 1 }
+        - { value: father, label: お父さん, weight: 1 }
+        - { value: grandmother, label: おばあちゃん, weight: 1 }
     - key: caregiver_shift
+      title: 養育者の勤務
       person: p_caregiver
       trait: shift
       evidence_kind: game_assumption
       note: 勤務形態。夜勤があると、子どもとゆっくり話せる時間が週4→2時間に減るという仮定。
       options:
-        - { value: day, weight: 2, vars: { person.p_caregiver.weekly_hours: 4 } }
-        - { value: night_some, weight: 1, vars: { person.p_caregiver.weekly_hours: 2 } }
+        - { value: day, label: 日勤, weight: 2, vars: { person.p_caregiver.weekly_hours: 4 } }
+        - { value: night_some, label: 夜勤あり, weight: 1, vars: { person.p_caregiver.weekly_hours: 2 } }
     - key: caregiver_values
+      title: 養育者の考え方
       person: p_caregiver
       trait: values
       evidence_kind: game_assumption
       note: 養育者の価値観。行動の重みにだけ影響し、善悪の分類ではない。
       options:
-        - { value: child_choice, weight: 1 }
-        - { value: education_first, weight: 1 }
-        - { value: unsure, weight: 1 }
+        - { value: child_choice, label: 本人の選択を大切に, weight: 1 }
+        - { value: education_first, label: 勉強を優先, weight: 1 }
+        - { value: unsure, label: 迷っている, weight: 1 }
     - key: household_money
+      title: この夏に使えるお金
       evidence_kind: game_assumption
       note: この夏（6〜8月）に家計から自由に使えるお金。月ごとの収入・支出は扱わない。所得統計ではない仮置き。講座（13,200円）が払える／払えない両方の家庭を生むための値。
       options:
-        - { value: tight, weight: 1, vars: { household.money: 6000 } }
-        - { value: middle, weight: 1, vars: { household.money: 15000 } }
-        - { value: room, weight: 1, vars: { household.money: 30000 } }
+        - { value: tight, label: "6,000円", weight: 1, vars: { household.money: 6000 } }
+        - { value: middle, label: "15,000円", weight: 1, vars: { household.money: 15000 } }
+        - { value: room, label: "30,000円", weight: 1, vars: { household.money: 30000 } }
     - key: supporter_workload
+      title: 支援者の忙しさ
       person: p_supporter
       trait: workload
       evidence_kind: game_assumption
       note: 支援者の業務量。ハルのために使える時間が週6→3時間に減るという仮定。
       options:
-        - { value: normal, weight: 1, vars: { person.p_supporter.weekly_hours: 6 } }
-        - { value: heavy, weight: 1, vars: { person.p_supporter.weekly_hours: 3 } }
+        - { value: normal, label: ふつう（週6時間）, weight: 1, vars: { person.p_supporter.weekly_hours: 6 } }
+        - { value: heavy, label: 忙しい（週3時間）, weight: 1, vars: { person.p_supporter.weekly_hours: 3 } }
     - key: child_temperament
+      title: ハルの話し方
       person: p_child
       trait: temperament
       evidence_kind: game_assumption
       note: 気持ちを言葉にするまでの時間。性格の良し悪しではない。
       options:
-        - { value: open, weight: 1 }
-        - { value: reserved, weight: 1 }
+        - { value: open, label: 言葉にしやすい, weight: 1 }
+        - { value: reserved, label: 時間がかかる, weight: 1 }
     - key: caregiver_knows_supporter
+      title: 養育者と支援者は顔見知り？
       evidence_kind: game_assumption
       note: 養育者と支援者が顔見知りかどうか。
       options:
-        - { value: "yes", weight: 1, flags: [caregiver_knows_supporter] }
-        - { value: "no", weight: 1 }
+        - { value: "yes", label: 顔見知り, weight: 1, flags: [caregiver_knows_supporter] }
+        - { value: "no", label: まだ会っていない, weight: 1 }
+  # この夏の前提: プレイヤーが選んだものではない初期条件。視点ごとに、その人が知りうることだけを書く。
+  premise:
+    - id: pr_family
+      icon: family
+      text:
+        child: 中学2年。{caregiver}と二人で暮らしている。
+        caregiver: 中学2年のハルと、二人で暮らしている。介護の仕事をしながら、家のことも一人でやっている。
+        supporter: 地域の学習スペース「ひだまり」で働いている。中学2年のハルは、放課後によく来る子のひとり。
+    - id: pr_town
+      icon: town
+      text:
+        child: 町に美術館や絵の教室はない。いちばん近い文化施設まで、バスで30分かかる。
+        caregiver: 町に習いごとの教室は少ない。いちばん近い文化施設まで、バスで30分かかる。
+        supporter: この町には、子どもが文化や芸術にふれられる場所が少ない。いちばん近い文化施設まで、バスで30分。
+    - id: pr_shift_day
+      icon: day
+      when: { key: caregiver_shift, value: day }
+      text:
+        child: "{caregiver}の仕事は日勤。夕方には帰ってくるけれど、疲れていることが多い。"
+        caregiver: 仕事は日勤。ハルとゆっくり話せるのは、週に4時間くらい。
+    - id: pr_shift_night
+      icon: night
+      when: { key: caregiver_shift, value: night_some }
+      text:
+        child: "{caregiver}は週に何日か夜勤がある。その夜は、一人で夕ごはんを食べる。"
+        caregiver: 週に何日か夜勤がある。ハルとゆっくり話せるのは、週に2時間くらい。
+    - id: pr_money_tight
+      icon: money
+      when: { key: household_money, value: tight }
+      text:
+        child: 家のお金に余裕がないことは、なんとなくわかっている。
+        caregiver: この夏、家計から自由に使えるお金は6,000円ほど。急な出費があれば、それで終わり。
+    - id: pr_money_middle
+      icon: money
+      when: { key: household_money, value: middle }
+      text:
+        child: 家のお金のことは、よくわからない。聞いたこともない。
+        caregiver: この夏、家計から自由に使えるお金は15,000円ほど。大きな買い物をすれば、ほとんど残らない。
+    - id: pr_money_room
+      icon: money
+      when: { key: household_money, value: room }
+      text:
+        child: 家のお金のことは、よくわからない。困っている様子は、あまりない。
+        caregiver: この夏、家計から自由に使えるお金は30,000円ほど。少しなら、ハルのために使える。
+    - id: pr_open
+      icon: heart
+      when: { key: child_temperament, value: open }
+      text:
+        child: 思ったことは、わりと口に出せるほう。
+    - id: pr_reserved
+      icon: heart
+      when: { key: child_temperament, value: reserved }
+      text:
+        child: 気持ちを言葉にするまで、時間がかかるほう。言いかけて、やめてしまうこともある。
+    - id: pr_values_choice
+      icon: heart
+      when: { key: caregiver_values, value: child_choice }
+      text:
+        caregiver: ハルが自分で選ぶことを、大切にしたいと思っている。
+    - id: pr_values_edu
+      icon: heart
+      when: { key: caregiver_values, value: education_first }
+      text:
+        caregiver: まずは勉強が大事だと思っている。習いごとは、成績が落ち着いてから。
+    - id: pr_values_unsure
+      icon: heart
+      when: { key: caregiver_values, value: unsure }
+      text:
+        caregiver: ハルに何をさせてあげるのがいいのか、正直よくわからない。
+    - id: pr_work_normal
+      icon: clock
+      when: { key: supporter_workload, value: normal }
+      text:
+        supporter: 毎日20人近い子が来るなかで、ハルのために使える時間は週6時間ほど。
+    - id: pr_work_heavy
+      icon: clock
+      when: { key: supporter_workload, value: heavy }
+      text:
+        supporter: 人手が足りない。ハルのために使える時間は、週3時間ほどしかない。
+    - id: pr_know_yes
+      icon: hand
+      when: { key: caregiver_knows_supporter, value: "yes" }
+      text:
+        caregiver: ひだまりのサエキさんとは、前に一度あいさつしたことがある。
+        supporter: ハルの{caregiver}とは、前に一度あいさつしたことがある。
+    - id: pr_know_no
+      icon: hand
+      when: { key: caregiver_knows_supporter, value: "no" }
+      text:
+        caregiver: ハルが通っている「ひだまり」のスタッフとは、まだ会ったことがない。
+        supporter: ハルの家の人とは、まだ会ったことがない。
   labels:
     caregiver:
       person: p_caregiver
@@ -121,12 +219,16 @@ scenario:
     - { event: walk_home, day: 4 }
     - { event: decide_to_tell, day: 5 }
     - { event: caregiver_overtime, day: 8 }
+    - { event: sudden_expense, day: 12 }
+    - { event: shift_change, day: 15 }
+    - { event: colleague_leave, day: 17 }
     - { event: hidamari_budget, day: 10 }
     - { event: deadline, day: 29, priority: 10 }
     - { event: tanabata, day: 35 }
     - { event: caregiver_memory, day: 40 }
     - { event: alt_sketch, day: 45 }
     - { event: summer_start, day: 51 }
+    - { event: heat_alert, day: 57 }
     - { event: supporter_training, day: 56 }
     - { event: workshop, day: 64 }
     - { event: festival, day: 69 }
@@ -2334,4 +2436,143 @@ events:
           reason: つながりを残す
           modifiers:
             - { when: { op: knows, person: p_supporter, fact: child_likes_drawing }, factor: 2, reason: ハルが絵を描くのを知っている }
+    review_status: draft
+
+  # ---------- 選べない出来事（本人の意思と関係なく起きる） ----------
+  - id: sudden_expense
+    version: 1
+    fictional: true
+    country: JP
+    title: 急な出費
+    forced: true
+    stage: { place: home_kitchen, time: night, cast: [p_caregiver] }
+    actor: caregiver
+    tags: [forced, money]
+    conditions:
+      - { op: generated_is, key: household_money, value: tight }
+    narrative:
+      caregiver: |-
+        洗濯機が、ガタンと大きな音を立てて止まった。もう動かない。
+
+        修理を頼むと、3,000円かかると言われた。洗濯機がなければ、仕事の制服も洗えない。
+    choices:
+      - id: pay_repair
+        label: 修理を頼む（この夏に使えるお金から3,000円）
+        effects:
+          - { op: add_var, var: household.money, delta: -3000, min: 0 }
+        result: 修理の人が来て、洗濯機はまた回りはじめた。財布の中は、さっきより軽い。
+        observed:
+          child: 洗濯機が壊れて、修理の人が来た。{caregiver}は、レシートをしばらく見ていた。
+        npc: { weight: 1, reason: 生活に欠かせない }
+    review_status: draft
+
+  - id: shift_change
+    version: 1
+    fictional: true
+    country: JP
+    title: 夜勤が増える
+    forced: true
+    stage: { place: workplace, time: evening, cast: [p_caregiver], extras: [coworker] }
+    actor: caregiver
+    tags: [forced, time]
+    conditions:
+      - { op: trait_is, person: p_caregiver, key: shift, value: night_some }
+    narrative:
+      caregiver: |-
+        職場で、主任に呼ばれた。
+
+        「ごめんね、一人辞めちゃって。来週から、夜勤を月に2回増やしてもらえる？」
+
+        断れる立場ではない。ハルと話せる時間が、また少し減る。
+    choices:
+      - id: accept_shift
+        label: 引き受けるしかない（ハルと話せる時間 −1時間／週）
+        effects:
+          - { op: add_var, var: person.p_caregiver.weekly_hours, delta: -1, min: 1 }
+          - { op: add_var, var: person.p_caregiver.hours, delta: -1, min: 0 }
+          - { op: set_flag, key: more_night_shift }
+          - { op: schedule, event: night_alone, delay_days: 2 }
+        result: 「わかりました」と答えた。帰りのバスで、ハルの顔が浮かんだ。
+        observed:
+          child: 「来週から、夜勤が少し増えるんだ。ごめんね」と{caregiver}が言った。
+        npc: { weight: 1, reason: 職場の事情で断れない }
+    review_status: draft
+
+  - id: night_alone
+    version: 1
+    fictional: true
+    country: JP
+    title: ひとりの夕ごはん
+    forced: true
+    stage: { place: home_kitchen, time: night, cast: [p_child] }
+    actor: child
+    tags: [forced, daily]
+    narrative:
+      child: |-
+        今日は{caregiver}の夜勤の日。テーブルには、ラップをかけたおかずと、メモが一枚。
+
+        「チンして食べてね。戸じまりよろしく」
+
+        テレビをつけて、ひとりで食べた。話したいことは、あしたまでとっておく。
+    choices:
+      - id: eat_alone
+        label: ひとりで食べる
+        effects:
+          - { op: set_flag, key: ate_alone }
+        result: お皿を洗って、メモの裏に「ごちそうさま」と書いておいた。
+        observed:
+          caregiver: 朝、家に帰ると、メモの裏に「ごちそうさま」と書いてあった。
+        npc: { weight: 1, reason: ほかに選べることがない }
+    review_status: draft
+
+  - id: colleague_leave
+    version: 1
+    fictional: true
+    country: JP
+    title: 同僚の休職
+    forced: true
+    stage: { place: hidamari_office, time: evening, cast: [p_supporter] }
+    actor: supporter
+    tags: [forced, time]
+    narrative:
+      supporter: |-
+        同僚のスタッフが、体調をくずして休職することになった。
+
+        その人が担当していた子どもたちの連絡や記録も、来週からサエキさんが引き受ける。ハルのために使える時間は、そのぶん減る。
+    choices:
+      - id: take_over
+        label: 引き継ぐしかない（ハルに使える時間 −1時間／週）
+        effects:
+          - { op: add_var, var: person.p_supporter.weekly_hours, delta: -1, min: 2 }
+          - { op: add_var, var: person.p_supporter.hours, delta: -1, min: 0 }
+          - { op: set_flag, key: colleague_left }
+        result: 引き継ぎのファイルが、机に三冊積まれた。
+        observed:
+          child: ひだまりのスタッフが一人、しばらく休むことになったらしい。サエキさんは、いつもより忙しそうだ。
+        npc: { weight: 1, reason: 人手が足りない }
+    review_status: draft
+
+  - id: heat_alert
+    version: 1
+    fictional: true
+    country: JP
+    title: 熱中症警戒アラート
+    forced: true
+    stage: { place: home_living, time: day, cast: [p_child] }
+    actor: child
+    tags: [forced, daily]
+    narrative:
+      child: |-
+        朝のニュースで、熱中症警戒アラートが出た。学校からも「不要な外出はひかえて」とメールが来た。
+
+        今週、川へムギを描きにいく予定だったのに。
+    choices:
+      - id: stay_in
+        label: 家ですごす（今週の自由な時間 −3時間）
+        effects:
+          - { op: add_var, var: person.p_child.hours, delta: -3, min: 0 }
+        result: 窓から見える空を、何枚も描いた。同じ青は、一枚もなかった。
+        observed:
+          supporter: 猛暑で、今週はひだまりに来る子が少ない。
+        npc: { weight: 1, reason: 天気は選べない }
     review_status: draft

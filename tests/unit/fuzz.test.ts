@@ -32,5 +32,5 @@ describe('多数シードの自動試行', () => {
     }
     expect([...themes].sort()).toEqual(content.endings.map((t) => t.id).sort());
     expect([...events].sort()).toEqual(Object.keys(content.events).sort());
-  });
+  }, 30_000); // 750回の通しプレイ。出来事が増えると時間がかかるので余裕を持たせる
 });

@@ -157,3 +157,119 @@
   application: 相談先ページで「現実にもある仕組みの例」として紹介する候補（ゲーム内の応援金は架空）
   evidence_kind: observed
   review_status: candidate
+
+# ---------- 日本以外（2026-12-11 追加。いずれも原典のページ・PDF本文で一次確認。第二者確認待ち） ----------
+
+- source_id: unicef_rc19_2025
+  title: Child Well-Being in an Unpredictable World（Innocenti Report Card 19）Executive Summary
+  publisher: UNICEF Innocenti（Global Office of Research and Foresight）
+  url: https://www.unicef.or.jp/library/pdf/labo_rc19_executivesummary.pdf
+  survey_year: "2018–2022"
+  published: "2025-05"
+  retrieved: "2026-12-11"
+  population: OECD・EU の43か国の子ども。総合順位が付いたのは36か国（オーストラリア・ベルギー・イスラエル・ノルウェー・アメリカは生活満足度のデータがなく完全な順位なし。キプロス・ルクセンブルクは除外）
+  region: OECD・EU 43か国
+  denominator: 総合順位 36か国
+  unit: 位
+  definition: 心の健康（15歳の生活満足度・10代の自殺率）、体の健康（子どもの死亡率・過体重）、スキル（15歳の読解・数学の基礎学力、社会的スキル）の3分野と総合の順位（Executive Summary p2 Table 1）
+  value: 日本 総合14位／心の健康32位／体の健康1位／スキル12位（36か国中。1位はオランダ）
+  missing: 日本の生活満足度の数値そのものは Executive Summary にない（日本は2018→2022年に生活満足度が大きく上がった唯一の国、p4）
+  license: 公表資料。順位の引用のみ行い、図表・文章は転載しない
+  application: エンディング（心の面）と相談先ページ「世界では？」で、日本の子どもを取り巻く環境を国際比較で示す。ゲーム内の確率には使っていない
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: eurostat_child_deprivation_2024
+  title: Children - material deprivation（Statistics Explained）
+  publisher: Eurostat（欧州委員会統計局）
+  url: https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Children_-_material_deprivation
+  survey_year: "2024"
+  published: "2025-05"
+  retrieved: "2026-12-11"
+  population: EU の16歳未満の子ども（EU-SILC。データ抽出 2025年5月）
+  region: EU
+  denominator: EU の16歳未満の子ども
+  unit: "%"
+  definition: 子ども向けの17項目（新しい服、本、外遊びの道具、習いごとなどの余暇活動、学校の遠足、休暇など12項目と、世帯の5項目）のうち、お金がなくて3つ以上が欠けている子どもの割合（データセット ilc_chmd01・ilc_chmd03）
+  value: EU 全体 13.6%（2024年）／親の学歴が中学校まで 39.1%／親が大学など 5.6%
+  missing: 余暇活動（習いごと等）の項目単独の EU 値はこのページにない
+  license: Eurostat の著作権表示により、出典を明記すれば再利用可（CC BY 4.0）。値の引用のみ行う
+  application: 相談先ページ「世界では？」で、習いごとや遠足に行けないことも「子どもの暮らしの欠け」として数える考え方を紹介
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: crc_gc17_2013
+  title: General comment No. 17 (2013) on the right of the child to rest, leisure, play, recreational activities, cultural life and the arts (art. 31)（CRC/C/GC/17）
+  publisher: 国連子どもの権利委員会
+  url: https://hrlibrary.umn.edu/crc/gencom17.html
+  survey_year: null
+  published: "2013-04-17"
+  retrieved: "2026-12-11"
+  population: null
+  region: 国際
+  denominator: null
+  unit: null
+  definition: 第31条（休み・遊び・文化的生活・芸術）の解説。参加をはばむものとして、費用・交通手段・学業成績へのプレッシャー（塾や宿題が自由な時間を奪う）、貧困を挙げ、すべての子どもに文化・芸術活動への機会を保障するよう求める（第3章、第6章B、第7章、第8章。ミネソタ大学人権図書館の写しは段落番号がないため章で示す）
+  value: null
+  missing: 公式訳はない。段落番号は国連の公式文書（CRC/C/GC/17）で確認が必要
+  license: 国連文書。要約のみ（公式訳ではない）
+  application: エンディングと相談先ページ「世界では？」で、講座に行けない理由（お金・交通・時間）が権利の問題として国際的に扱われていることを示す
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: lundy_model_eu
+  title: The Lundy Model（EU Children's Participation Platform）
+  publisher: 欧州委員会 司法・消費者総局（EU Children's Participation Platform）
+  url: https://eu-for-children.europa.eu/about/lundy-model
+  survey_year: null
+  published: null
+  retrieved: "2026-12-11"
+  population: null
+  region: EU・アイルランド
+  denominator: null
+  unit: null
+  definition: 子どもの参加の4つの要素。Space（安心して意見を言える場）、Voice（言えるように支える）、Audience（決める人がよく聴く）、Influence（意見が決定に実際の影響をもつ）。ローラ・ランディ教授が考案。アイルランド政府の Hub na nÓg が国の参加の枠組みにしている
+  value: null
+  missing: ページに公開日の記載なし。原論文（Lundy 2007）は未確認
+  license: ページに再利用条件の記載なし。要約のみ
+  application: 相談先ページ「世界では？」とエンディングで、ゲームの「声のゆくえ」（言えた→聞かれた→考えられた→返事）と同じ考え方を紹介
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: barneombudet_about
+  title: About the Ombudsperson for Children
+  publisher: Barneombudet（ノルウェー子どもオンブズパーソン）
+  url: https://barneombudet.no/english
+  survey_year: null
+  published: null
+  retrieved: "2026-12-11"
+  population: null
+  region: ノルウェー
+  denominator: null
+  unit: null
+  definition: 世界で最初の子どもオンブズパーソン。独立した機関として、国が子どもの権利条約を守っているか見守り、子どもの意見を決める人に届ける。子どもは誰でもオンライン・メール・電話で直接連絡できる。権限のある機関の決定をくつがえすことはできない
+  value: null
+  missing: このページには設立年の記載がない（ノルウェー政府のページは取得できなかった）
+  license: 公式ページ。要約のみ
+  application: 相談先ページ「世界では？」で、子どもが直接相談できる公的な仕組みの例として紹介
+  evidence_kind: observed
+  review_status: candidate
+
+- source_id: wales_active_offer_2022
+  title: "Written Statement: National Approach to Statutory Advocacy for Children and Young People"
+  publisher: ウェールズ政府（Julie Morgan 社会サービス担当副大臣）
+  url: https://www.gov.wales/written-statement-national-approach-statutory-advocacy-children-and-young-people
+  survey_year: null
+  published: "2022-07-15"
+  retrieved: "2026-12-11"
+  population: 社会的養護のもとに入る子ども、虐待のおそれの調査で最初の子ども保護会議が開かれる子ども
+  region: ウェールズ（イギリス）
+  denominator: null
+  unit: null
+  definition: 「アクティブ・オファー」。対象の子どもには、法定の独立した専門アドボケイトによるアドボカシーを受けられることを、こちらから申し出る（制定法上のガイダンスと規則に基づく）。2015年からの取り組み
+  value: null
+  missing: 誰が申し出るか、子どもが断れるかはこの声明に記載なし
+  license: 公式声明。要約のみ
+  application: 相談先ページ「世界では？」で、子どもが「頼めば」ではなく「最初から知らされる」仕組みの例として紹介
+  evidence_kind: observed
+  review_status: candidate

@@ -166,3 +166,41 @@ export function projectFor(content: CompiledContent, s: WorldState, role: Role):
 function isAspiration(s: WorldState, fact: string) {
   return s.aspirations.some((a) => a.id === fact);
 }
+
+export type PremiseItem = {
+  id: string;
+  icon: 'family' | 'town' | 'day' | 'night' | 'money' | 'heart' | 'clock' | 'hand';
+  text: string;
+  /** 世界生成で決まった前提の出やすさ（ゲーム上の仮定）。固定の前提は null。 */
+  odds: string | null;
+};
+
+/**
+ * この夏の前提（本人が選んだものではない初期条件）。その視点の本文がある項目だけを返す。
+ * 生成結果（generated）そのものは出さず、内容側で視点ごとに書かれた文だけを見せる。
+ */
+export function premiseFor(content: CompiledContent, s: WorldState, role: Role): PremiseItem[] {
+  const out: PremiseItem[] = [];
+  for (const p of content.scenario.premise) {
+    const text = p.text[role];
+    if (!text) continue;
+    if (p.when && s.generated[p.when.key] !== p.when.value) continue;
+    let odds: string | null = null;
+    if (p.when) {
+      const g = content.scenario.generation.find((x) => x.key === p.when!.key);
+      const opt = g?.options.find((o) => o.value === p.when!.value);
+      if (g && opt) odds = oddsText(opt.weight / g.options.reduce((a, o) => a + o.weight, 0));
+    }
+    out.push({ id: p.id, icon: p.icon, text: renderText(text, s, content), odds });
+  }
+  return out;
+}
+
+/** 確率を「3回に1回」のような言い方にする（10回以内で表せないときは「およそ n 割」）。 */
+export function oddsText(p: number): string {
+  for (let d = 2; d <= 10; d++) {
+    const n = Math.round(p * d);
+    if (n > 0 && Math.abs(n / d - p) < 1e-9) return `${d}回に${n}回`;
+  }
+  return `およそ${Math.round(p * 10)}割`;
+}

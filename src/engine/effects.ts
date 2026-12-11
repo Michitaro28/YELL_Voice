@@ -37,7 +37,7 @@ export function applyEffect(s: WorldState, content: CompiledContent, e: Effect, 
       s.flags = s.flags.filter((f) => f !== e.key);
       return;
     case 'add_var':
-      writeVar(s, e.var, readVar(s, e.var) + e.delta);
+      writeVar(s, e.var, Math.max(e.min ?? -Infinity, readVar(s, e.var) + e.delta));
       return;
     case 'schedule':
       scheduleEvent(s, content, e.event, day + e.delay_days, e.priority);

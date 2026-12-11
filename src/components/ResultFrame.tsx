@@ -64,7 +64,9 @@ export function ResultFrame({
 
   const hex = isMyPick ? ROLE_HEX[state.role] : speaker ? speaker.hex : '#6b645c';
   const badge = isMyPick
-    ? 'あなたの選択'
+    ? ev?.forced
+      ? '選べない出来事'
+      : 'あなたの選択'
     : speaker
       ? `${speaker.name}の${responded ? '返事' : '様子'}`
       : 'できごと';

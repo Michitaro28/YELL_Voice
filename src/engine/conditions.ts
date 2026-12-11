@@ -60,6 +60,8 @@ export function evalCondition(c: Condition, s: WorldState, content: CompiledCont
       return trustOf(s, c.from, c.to) < c.value;
     case 'trait_is':
       return s.people[c.person]?.traits[c.key] === c.value;
+    case 'generated_is':
+      return s.generated[c.key] === c.value;
     case 'knows':
       return s.knowledge.some((k) => k.person === c.person && k.fact === c.fact);
     case 'knows_via':

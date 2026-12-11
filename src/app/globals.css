@@ -201,3 +201,50 @@ html.reduce-motion .reveal { opacity: 1; transform: none; }
 .nudge { animation: nudge 1.4s ease-in-out infinite; }
 @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .bar-grow { transform-origin: left center; animation: bar-grow .9s cubic-bezier(.2,.7,.3,1) both; }
+
+/* ---- 前提カード・選べない出来事 ---- */
+@keyframes card-flip { 0% { opacity: 0; transform: perspective(700px) rotateY(75deg); } 100% { opacity: 1; transform: none; } }
+.card-flip { animation: card-flip .6s ease-out both; }
+@keyframes lock-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+.lock-shake { animation: lock-shake .45s ease-in-out .3s 2; transform-origin: 50% 40%; transform-box: fill-box; }
+
+/* ---- 全ページ共通の動き（D-024） ---- */
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .45s ease-out both; }
+/* 値が変わった欄を一瞬光らせる */
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(217, 164, 65, .0); background-color: #fff; } 25% { box-shadow: 0 0 0 4px rgba(217, 164, 65, .45); background-color: #fff8e6; } 100% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0); background-color: #fff; } }
+@keyframes flash-b { 0% { box-shadow: 0 0 0 0 rgba(217, 164, 65, .0); background-color: #fff; } 25% { box-shadow: 0 0 0 4px rgba(217, 164, 65, .45); background-color: #fff8e6; } 100% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0); background-color: #fff; } }
+.flash { animation: flash 1.4s ease-out; }
+.flash-b { animation: flash-b 1.4s ease-out; }
+/* 選んだ人物が跳ねる */
+@keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px) scale(1.04); } 55% { transform: translateY(0) scale(.98, 1.02); } }
+.hop { animation: hop .6s ease-out; }
+/* 大事なボタンのまわりに波紋 */
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(31, 36, 48, .35); } 70% { box-shadow: 0 0 0 14px rgba(31, 36, 48, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 36, 48, 0); } }
+.pulse-ring { animation: pulse-ring 2.2s ease-out infinite; }
+@keyframes dice { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
+.dice { animation: dice .5s ease-out; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.floaty { animation: floaty 3s ease-in-out infinite; }
+/* 吹き出しの点が道をたどる */
+@keyframes dot-travel { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.dot-travel { animation: dot-travel 2.6s ease-in-out infinite; }
+/* メニューの現在地の下線 */
+.nav-link { position: relative; }
+.nav-link::after { content: ''; position: absolute; left: .75rem; right: .75rem; bottom: .3rem; height: 3px; border-radius: 2px; background: currentColor; transform: scaleX(0); transition: transform .3s ease-out; }
+.nav-link:hover::after { transform: scaleX(.5); }
+.nav-link[aria-current='page']::after { transform: scaleX(1); }
+/* 夏の進み具合 */
+.progress-fill { transition: width .8s cubic-bezier(.2,.7,.3,1); }
+/* カードを持ち上げる（選んだとき） */
+.lift { transition: transform .25s ease-out, box-shadow .25s ease-out; }
+.lift-on { transform: translateY(-4px); box-shadow: 0 10px 24px -12px rgba(31, 36, 48, .45); }
+@media (prefers-reduced-motion: reduce) { .lift-on { transform: none; } }
+html.reduce-motion .lift-on { transform: none; }
+/* 画面に入るまでは、中の動きを止めておく（入ってから始まる） */
+.reveal:not(.in) *, .reveal:not(.in) { animation-play-state: paused; }
+/* 順位の印が、左（1位）から自分の位置まですべる */
+@keyframes rank-slide { from { left: 0; opacity: 0; } 15% { opacity: 1; } }
+.rank-slide { animation: rank-slide 1.2s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes globe-spin { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+.globe-spin { animation: globe-spin 14s linear infinite; }

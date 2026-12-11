@@ -2,16 +2,18 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/content';
-import { projectFor, ROLE_LABEL, type ProjectedLogEntry, type RoleView } from '@/engine/projection';
+import { premiseFor, projectFor, ROLE_LABEL, type ProjectedLogEntry, type RoleView } from '@/engine/projection';
 import { dayToDate } from '@/engine/text';
 import type { WorldState } from '@/engine/types';
 import { exportJson, newSaveId, toSaveRecord } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
 import { calendarMarks, DEADLINE_DAY, ROLE_HEX, stageOfEntry } from '@/visual/entries';
 import { decisionsVisibleTo, SceneStage, voicesVisibleTo } from '@/visual/Stage';
+import { LockIcon, PremiseIcon } from '@/visual/PremiseIcon';
 import { HopePlant, HoursPips, LetterIcon, MoneyCoins, SummerCalendar, TrustDots } from '@/visual/Widgets';
 import { downloadText } from './download';
 import { ResultFrame, speakerOf } from './ResultFrame';
+import { useFlash } from './Motion';
 import { Story } from './Story';
 
 const ROLE_BORDER = { child: 'border-child', caregiver: 'border-caregiver', supporter: 'border-supporter' } as const;
@@ -59,9 +61,12 @@ export function PlayScreen() {
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-5">
         <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-8 ${ROLE_BORDER[state.role]} bg-white px-4 py-2`}>
-          <p className="text-sm">
-            <span className="font-bold">{ROLE_LABEL[state.role]}の視点</span>（{view.me.name}）・{view.date}
-          </p>
+          <div className="min-w-0 flex-1 text-sm">
+            <p>
+              <span className="font-bold">{ROLE_LABEL[state.role]}の視点</span>（{view.me.name}）・{view.date}
+            </p>
+            <SummerProgress day={view.day} role={state.role} />
+          </div>
           <div className="flex gap-2 text-sm">
             <button
               className="rounded border border-line px-2 py-1"
@@ -129,28 +134,59 @@ export function PlayScreen() {
                 </div>
               ) : (
                 <>
+                  {aw.forced && (
+                    <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-stone-800 px-3 py-1 text-sm font-bold text-white">
+                      <LockIcon size={18} className="lock-shake" color="#fff" />
+                      選べない出来事
+                    </p>
+                  )}
                   <div className="mt-3 text-[1.05rem]">
                     <Story text={aw.text} stagger baseDelay={0.3} bubbles />
                   </div>
-                  <ul className="mt-5 space-y-2">
-                    {aw.choices.map((c, i) => (
-                      <li key={c.id} className="para-in" style={{ animationDelay: `${choiceDelay + i * 0.12}s` }}>
-                        <button
-                          className="w-full rounded-lg border-2 border-ink px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md disabled:border-line disabled:font-normal disabled:text-muted disabled:shadow-none"
-                          disabled={!c.available}
-                          aria-describedby={c.reason ? `why-${c.id}` : undefined}
-                          onClick={() => pick(c.id)}
-                        >
-                          {c.label}
-                        </button>
-                        {c.reason && (
-                          <p id={`why-${c.id}`} className="mt-1 pl-2 text-sm text-muted">
-                            選べない理由：{c.reason}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  {aw.forced ? (
+                    <div className="para-in mt-5 rounded-lg border-2 border-dashed border-stone-400 bg-stone-50 p-4" style={{ animationDelay: `${choiceDelay}s` }}>
+                      <p className="text-sm text-muted">これは、あなたが選んだことではありません。ほかの道はなく、受けとめるしかありません。</p>
+                      <button
+                        className="mt-3 w-full rounded-lg border-2 border-ink bg-white px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md"
+                        onClick={() => pick(aw.choices[0]!.id)}
+                      >
+                        {aw.choices[0]!.label}
+                      </button>
+                    </div>
+                  ) : (
+                    <ul className="mt-5 space-y-2">
+                      {aw.choices.map((c, i) => (
+                        <li key={c.id} className="para-in" style={{ animationDelay: `${choiceDelay + i * 0.12}s` }}>
+                          {c.available ? (
+                            <button
+                              className="w-full rounded-lg border-2 border-ink px-4 py-3 text-left font-bold transition hover:bg-paper hover:shadow-md"
+                              onClick={() => pick(c.id)}
+                            >
+                              {c.label}
+                            </button>
+                          ) : (
+                            <button
+                              className="w-full cursor-not-allowed rounded-lg border-2 border-dashed border-stone-300 bg-stone-100 px-4 py-3 text-left text-muted"
+                              disabled
+                              aria-describedby={c.reason ? `why-${c.id}` : undefined}
+                            >
+                              <span className="flex items-start gap-2">
+                                <LockIcon size={20} className="mt-0.5" />
+                                <span>
+                                  <span className="line-through decoration-stone-400">{c.label}</span>
+                                  {c.reason && (
+                                    <span id={`why-${c.id}`} className="mt-1 block text-sm no-underline">
+                                      選べない理由：{c.reason}
+                                    </span>
+                                  )}
+                                </span>
+                              </span>
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </>
               )}
             </div>
@@ -211,7 +247,7 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
         </p>
       </Panel>
 
-      <Panel title="時間とお金">
+      <Panel title="時間とお金" flashKey={`${view.me.hours}/${view.me.weeklyHours}/${view.money}`}>
         <p className="mb-1">{view.role === 'child' ? '自由な時間' : view.role === 'caregiver' ? 'ハルと話せる時間' : 'ハルに使える時間'}</p>
         <HoursPips hours={view.me.hours} weekly={view.me.weeklyHours} role={view.role} />
         <p className="mt-1 text-xs text-muted">
@@ -226,7 +262,10 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
         )}
       </Panel>
 
-      <Panel title={view.role === 'child' ? '自分の希望' : view.role === 'supporter' ? 'ケース：把握している希望' : '子どもについて把握している希望'}>
+      <Panel
+        title={view.role === 'child' ? '自分の希望' : view.role === 'supporter' ? 'ケース：把握している希望' : '子どもについて把握している希望'}
+        flashKey={view.aspirations.map((a) => `${a.id}:${a.status ?? ''}`).join()}
+      >
         {view.aspirations.length === 0 ? (
           <div className="flex items-center gap-3">
             {view.role === 'child' && <HopePlant status={undefined} size={56} />}
@@ -253,7 +292,7 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
       </Panel>
 
       {view.plan && (
-        <Panel title="支援計画">
+        <Panel title="支援計画" flashKey={`${view.plan.status}/${view.plan.steps.filter((x) => x.done).length}/${view.plan.steps.length}`}>
           <p className="mb-1">
             <span className={`mr-1 inline-block h-2 w-2 rounded-full ${view.plan.status === '進行中' ? 'bg-emerald-500' : 'bg-stone-400'}`} aria-hidden="true" />
             {view.plan.status}・{view.plan.consent}
@@ -278,7 +317,7 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
       )}
 
       {view.knowledge.length > 0 && (
-        <Panel title="知っていること">
+        <Panel title="知っていること" flashKey={String(view.knowledge.length)}>
           <ul className="space-y-1">
             {view.knowledge.map((k, i) => (
               <li key={i}>
@@ -291,7 +330,7 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
       )}
 
       {view.resources.length > 0 && (
-        <Panel title="知っている資源">
+        <Panel title="知っている資源" flashKey={view.resources.map((r) => r.status).join()}>
           <ul className="space-y-1">
             {view.resources.map((r, i) => (
               <li key={i}>
@@ -303,7 +342,9 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
         </Panel>
       )}
 
-      <Panel title="関係">
+      <PremisePanel state={state} />
+
+      <Panel title="関係" flashKey={view.relations.map((r) => r.level).join()}>
         <ul className="space-y-1">
           {view.relations.map((r, i) => (
             <li key={i} className="flex items-center justify-between gap-2">
@@ -321,9 +362,45 @@ function Dashboard({ view, state }: { view: RoleView; state: WorldState }) {
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+/** この夏の前提（選んでいない条件）。いつでも見返せるように、たたんで置く。 */
+function PremisePanel({ state }: { state: WorldState }) {
+  const items = premiseFor(CONTENT, state, state.role);
+  if (items.length === 0) return null;
   return (
-    <section className="rounded-lg border border-line bg-white p-3">
+    <details className="rounded-lg border border-line bg-white p-3">
+      <summary className="cursor-pointer font-bold">この夏の前提（選んでいない条件）</summary>
+      <ul className="mt-2 space-y-2">
+        {items.map((p) => (
+          <li key={p.id} className="flex items-start gap-2">
+            <PremiseIcon kind={p.icon} color={ROLE_HEX[state.role]} size={26} />
+            <span>{p.text}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** 夏（シナリオ期間）のどこにいるかを、伸びる帯で見せる。 */
+function SummerProgress({ day, role }: { day: number; role: WorldState['role'] }) {
+  const end = CONTENT.scenario.end_day;
+  const pct = Math.min(100, Math.round((day / end) * 100));
+  return (
+    <div className="mt-1.5 flex items-center gap-2" aria-label={`夏の${pct}%まで進んだ`}>
+      <span aria-hidden="true">🌱</span>
+      <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-paper">
+        <div className="progress-fill h-full rounded-full" style={{ width: `${Math.max(2, pct)}%`, backgroundColor: ROLE_HEX[role] }} />
+      </div>
+      <span aria-hidden="true">🌻</span>
+    </div>
+  );
+}
+
+function Panel({ title, children, flashKey = '' }: { title: string; children: React.ReactNode; flashKey?: string }) {
+  const n = useFlash(flashKey);
+  return (
+    // 中身を作り直さずに光らせ直すため、同じ動きの2つのクラスを交互に付ける
+    <section className={`rounded-lg border border-line bg-white p-3 ${n === 0 ? '' : n % 2 ? 'flash' : 'flash-b'}`}>
       <h3 className="mb-2 font-bold">{title}</h3>
       {children}
     </section>

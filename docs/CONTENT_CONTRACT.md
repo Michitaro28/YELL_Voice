@@ -13,6 +13,7 @@
   actor: caregiver              # child | caregiver | supporter | system
   once: false                   # 既定 true。false でも重複予約はされない
   priority: 0                   # 同日内で大きいほど先
+  forced: false                 # true = 選べない出来事（選択肢は一つ・条件/コストなし・system 以外）
   sensitivity: none             # moderate/severe は skip_choice 必須（skip_choice には条件・コストを付けない）
   rights_articles: [12, 3]      # content/rights にある条文のみ
   tags: [rights, turning]       # turning は振り返りの「転機」に出る
@@ -35,11 +36,15 @@
 
 場面の絵：`stage: { place, time, cast, extras }`（表示専用。判定には使わない）。`place` は home_kitchen / home_living / child_room / library / hidamari / hidamari_office / city_office / workplace / studio / riverside / calendar / classroom / festival、`time` は morning / day / evening / night、`cast` はその場にいて誰からも見える人物ID。`extras` は背景の人物（friend / kids / teacher / coworker）で、世界の人物ではなく関係・状態を持たない。選択肢にも `stage` を書くと、その選択の結果の場面になる（例: 居間で話しかける）。
 
+選べない出来事：`forced: true` の出来事は、プレイヤーの番でも「選べない出来事」として錠前の印つきで出し、ボタンは一つだけ（受けとめる）。ラベルに何が減るかを書く（例：`引き受けるしかない（ハルと話せる時間 −1時間／週）`）。減らす量が残りより多いときは `add_var` の `min` で下限を付ける。
+
+この夏の前提：`scenario.premise` に `{ id, icon, when?, text }` を書く。`when: { key, value }` は世界生成（generation）の結果で、出やすさは重みから「3回に1回」のように示す（ゲーム上の仮定）。`text` は視点ごとで、キーのない視点には出ない。その人が知りえないこと（子どもにとっての家計の金額、他人の価値観など）は書かない。`icon` は family / town / day / night / money / heart / clock / hand。
+
 差し込み語：`{caregiver}`（labels で定義）、`{money}`、`{hours:人物ID}`、`{name:人物ID}`。
 
 ## 条件（op）
 
-`flag` / `not_flag` / `var_gte` / `var_lt` / `trust_gte` / `trust_lt` / `trait_is` / `knows` / `knows_via` / `aspiration_status` / `chance` / `summary`（エンディング用）/ `all` / `any` / `not`
+`flag` / `not_flag` / `var_gte` / `var_lt` / `trust_gte` / `trust_lt` / `trait_is` / `generated_is`（世界生成の結果。人物の性質でない前提＝家計など）/ `knows` / `knows_via` / `aspiration_status` / `chance` / `summary`（エンディング用）/ `all` / `any` / `not`
 
 `chance` は `evidence_kind` 必須。`observed` / `research_estimate` は出典台帳の `source_ref` 必須、`game_assumption` は `note` 必須。
 
@@ -50,7 +55,7 @@
 | op | 意味 |
 |---|---|
 | set_flag / clear_flag | フラグ |
-| add_var | 数値の増減（負になるとエラー→全体を巻き戻し） |
+| add_var | 数値の増減（負になるとエラー→全体を巻き戻し）。`min` を付けると、その値より下げない |
 | schedule | N日後にイベントを予約。予約済みなら重複させず、より早い日なら前倒しする |
 | know | 人物が事実を知る（self / observation / statement / hearsay / inference）。資源について知らされた人は、その時点の資源の状態も知る |
 | trust | 方向付きの信頼（0〜5） |
@@ -66,4 +71,4 @@
 
 ## 検証（`npm run validate`）
 
-型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice（条件・コストなし）、世界生成の人物・変数、相談先の確認情報、到達不能イベント、fallback エンディングの存在。
+型、ID 重複、人物・事実・資源・条文・イベントの参照、差し込み語、出典ルール、深刻な場面の skip_choice（条件・コストなし）、世界生成の人物・変数、前提の when と generated_is の値、forced（選択肢一つ・条件/コストなし）、相談先の確認情報、到達不能イベント、fallback エンディングの存在。

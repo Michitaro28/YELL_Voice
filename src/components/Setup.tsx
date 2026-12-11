@@ -16,15 +16,16 @@ import {
 } from '@/persistence/saves';
 import { useGame } from '@/stores/game';
 import { Portrait } from '@/visual/Hero';
+import { ROLE_HEX } from '@/visual/entries';
 import { downloadText } from './download';
 
 /** 視点選びの絵。養育者の見た目は世界のたねで決まるので、ここでは特定しない絵にする。 */
 const ROLE_LOOK = { child: 'child', caregiver: 'guardian', supporter: 'supporter' } as const;
 
-const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string }> = {
-  child: { who: 'ハル（中学2年）', desc: '絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。', border: 'border-child' },
-  caregiver: { who: 'ハルの養育者', desc: '仕事をしながら家計をやりくりしている。ハルと話せる時間は多くない。', border: 'border-caregiver' },
-  supporter: { who: 'サエキさん（地域の学習スペースのスタッフ）', desc: '何人もの子に関わる。使える時間と権限には限りがある。', border: 'border-supporter' },
+const ROLE_INTRO: Record<Role, { who: string; desc: string; border: string; tint: string }> = {
+  child: { who: 'ハル（中学2年）', desc: '絵を描くのが好き。ある日、夏の美術講座のポスターを見つける。', border: 'border-child', tint: 'bg-[#fdf1ea]' },
+  caregiver: { who: 'ハルの養育者', desc: '仕事をしながら家計をやりくりしている。ハルと話せる時間は多くない。', border: 'border-caregiver', tint: 'bg-[#eaf5f3]' },
+  supporter: { who: 'サエキさん（地域の学習スペースのスタッフ）', desc: '何人もの子に関わる。使える時間と権限には限りがある。', border: 'border-supporter', tint: 'bg-[#eef0fa]' },
 };
 
 export function Setup() {
@@ -36,6 +37,7 @@ export function Setup() {
   const [saveMode, setSaveMode] = useState<'none' | 'local'>('none');
   const [saves, setSaves] = useState<SaveRecord[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [rolls, setRolls] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const seedId = useId();
 
@@ -64,85 +66,128 @@ export function Setup() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">{CONTENT.scenario.title}</h1>
+      <div className="rise">
+        <p className="text-xs tracking-widest text-muted">シナリオ</p>
+        <h1 className="font-serif text-3xl font-bold">{CONTENT.scenario.title}</h1>
         <p className="mt-2 text-muted">{CONTENT.scenario.summary}</p>
       </div>
 
       <form
-        className="space-y-6"
+        className="space-y-8"
         onSubmit={(e) => {
           e.preventDefault();
           if (seedValid) start(seed, role, saveMode);
         }}
       >
         <fieldset>
-          <legend className="font-bold">だれの視点で生きる？</legend>
-          <p className="text-sm text-muted">3つの視点は、同じ世界・同じ出来事を共有しています。</p>
+          <legend className="flex items-center gap-2 font-bold">
+            <StepNo n={1} />
+            だれの視点で生きる？
+          </legend>
+          <p className="mt-1 text-sm text-muted">3つの視点は、同じ世界・同じ出来事を共有しています。</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {(['child', 'caregiver', 'supporter'] as const).map((r) => (
+            {(['child', 'caregiver', 'supporter'] as const).map((r, i) => {
+              const on = role === r;
+              return (
+                <div key={r} className="para-in" style={{ animationDelay: `${i * 0.1}s` }}>
+                <label
+                  className={`lift relative block h-full cursor-pointer rounded-xl border-2 border-l-8 ${ROLE_INTRO[r].border} p-4 focus-within:ring-2 focus-within:ring-ink ${
+                    on ? `lift-on ring-2 ring-ink ${ROLE_INTRO[r].tint}` : 'border-line bg-white hover:bg-paper'
+                  }`}
+                  style={{ borderLeftColor: ROLE_HEX[r] }}
+                >
+                  {on && (
+                    <span className="stamp absolute right-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">
+                      ✓ えらんだ
+                    </span>
+                  )}
+                  <span className="flex flex-col items-center gap-2 text-center">
+                    <span key={on ? 'on' : 'off'} className={on ? 'hop' : ''}>
+                      <Portrait look={ROLE_LOOK[r]} className="h-28 w-16" />
+                    </span>
+                    <span>
+                      <input type="radio" name="role" value={r} checked={on} onChange={() => setRole(r)} className="mr-2 accent-[#1f2430]" />
+                      <span className="text-lg font-bold">{ROLE_LABEL[r]}</span>
+                    </span>
+                    <span className="block text-sm">{ROLE_INTRO[r].who}</span>
+                    <span className="block text-sm text-muted">{ROLE_INTRO[r].desc}</span>
+                  </span>
+                </label>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor={seedId} className="flex items-center gap-2 font-bold">
+            <StepNo n={2} />
+            世界のたね（シード）
+          </label>
+          <p className="mt-1 text-sm text-muted">
+            同じたね・同じ選択なら、同じ結果になります。たねは架空の世界の初期条件（家計や勤務など）だけを決め、あなたの情報は含みません。
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <input
+              id={seedId}
+              value={seed}
+              onChange={(e) => setSeed(e.target.value.trim())}
+              className="w-48 rounded-lg border-2 border-line bg-white px-3 py-2 font-mono focus:border-ink focus:outline-none"
+              aria-invalid={!seedValid}
+              aria-describedby={`${seedId}-hint`}
+              maxLength={32}
+            />
+            <button
+              type="button"
+              className="flex items-center gap-2 rounded-lg border-2 border-line bg-white px-3 py-2 text-sm hover:border-ink"
+              onClick={() => {
+                setSeed(randomSeed());
+                setRolls((n) => n + 1);
+              }}
+            >
+              <DiceIcon key={rolls} spin={rolls > 0} />
+              ランダム
+            </button>
+          </div>
+          <p id={`${seedId}-hint`} className={`mt-1 text-xs ${seedValid ? 'text-muted' : 'font-bold text-red-700'}`}>
+            半角英数字・-・_ で32文字まで
+          </p>
+        </div>
+
+        <fieldset>
+          <legend className="flex items-center gap-2 font-bold">
+            <StepNo n={3} />
+            保存する？
+          </legend>
+          <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            {(
+              [
+                ['none', '保存しないで遊ぶ', '学校などの共有端末におすすめ。ページを閉じると消えます。', 'leaf'],
+                ['local', 'このブラウザに自動で保存する', '同じ端末を使う人には見える可能性があります。いつでも削除できます。', 'box'],
+              ] as const
+            ).map(([mode, title, desc, icon]) => (
               <label
-                key={r}
-                className={`cursor-pointer rounded-lg border-2 border-l-8 ${ROLE_INTRO[r].border} bg-white p-4 ${
-                  role === r ? 'ring-2 ring-ink' : 'border-line'
+                key={mode}
+                className={`lift flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 focus-within:ring-2 focus-within:ring-ink ${
+                  saveMode === mode ? 'lift-on border-ink bg-white' : 'border-line bg-white/60 hover:bg-white'
                 }`}
               >
-                <span className="flex gap-3">
-                  <Portrait look={ROLE_LOOK[r]} />
-                  <span>
-                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mr-2" />
-                    <span className="font-bold">{ROLE_LABEL[r]}</span>
-                    {role === r && <span className="ml-2 text-xs">（選択中）</span>}
-                    <span className="mt-1 block text-sm">{ROLE_INTRO[r].who}</span>
-                    <span className="mt-1 block text-sm text-muted">{ROLE_INTRO[r].desc}</span>
-                  </span>
+                <input type="radio" name="save" checked={saveMode === mode} onChange={() => setSaveMode(mode)} className="mt-1.5 accent-[#1f2430]" />
+                <SaveIcon kind={icon} />
+                <span>
+                  <span className="block font-bold">{title}</span>
+                  <span className="block text-muted">{desc}</span>
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
 
-        <div>
-          <label htmlFor={seedId} className="font-bold">
-            世界のたね（シード）
-          </label>
-          <p className="text-sm text-muted">
-            同じたね・同じ選択なら、同じ結果になります。たねは架空の世界の初期条件だけを表し、あなたの情報は含みません。
-          </p>
-          <div className="mt-2 flex gap-2">
-            <input
-              id={seedId}
-              value={seed}
-              onChange={(e) => setSeed(e.target.value.trim())}
-              className="w-48 rounded border border-line bg-white px-3 py-2 font-mono"
-              aria-invalid={!seedValid}
-              aria-describedby={`${seedId}-hint`}
-              maxLength={32}
-            />
-            <button type="button" className="rounded border border-line bg-white px-3 py-2 text-sm" onClick={() => setSeed(randomSeed())}>
-              ランダム
-            </button>
-          </div>
-          <p id={`${seedId}-hint`} className="mt-1 text-xs text-muted">
-            半角英数字・-・_ で32文字まで
-          </p>
-        </div>
-
-        <fieldset>
-          <legend className="font-bold">保存する？</legend>
-          <div className="mt-2 space-y-1 text-sm">
-            <label className="flex items-start gap-2">
-              <input type="radio" name="save" checked={saveMode === 'none'} onChange={() => setSaveMode('none')} className="mt-1.5" />
-              <span>保存しないで遊ぶ（学校などの共有端末におすすめ。ページを閉じると消えます）</span>
-            </label>
-            <label className="flex items-start gap-2">
-              <input type="radio" name="save" checked={saveMode === 'local'} onChange={() => setSaveMode('local')} className="mt-1.5" />
-              <span>このブラウザに自動で保存する（同じ端末を使う人には見える可能性があります。いつでも削除できます）</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <button type="submit" disabled={!seedValid} className="rounded-full bg-ink px-8 py-3 font-bold text-white disabled:opacity-40">
+        <button
+          type="submit"
+          disabled={!seedValid}
+          className="pulse-ring rounded-full bg-ink px-10 py-4 text-lg font-bold text-white transition hover:scale-105 disabled:animate-none disabled:opacity-40"
+        >
           この視点ではじめる
         </button>
       </form>
@@ -221,5 +266,45 @@ export function Setup() {
         </div>
       </section>
     </div>
+  );
+}
+
+function StepNo({ n }: { n: number }) {
+  return (
+    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-sm font-bold text-white" aria-hidden="true">
+      {n}
+    </span>
+  );
+}
+
+function DiceIcon({ spin }: { spin: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" className={`h-5 w-5 ${spin ? 'dice' : ''}`} aria-hidden="true">
+      <rect x="2" y="2" width="16" height="16" rx="4" fill="#fff" stroke="#1f2430" strokeWidth="1.6" />
+      <circle cx="6.5" cy="6.5" r="1.4" fill="#d9734e" />
+      <circle cx="10" cy="10" r="1.4" fill="#2f8a83" />
+      <circle cx="13.5" cy="13.5" r="1.4" fill="#4a5bb0" />
+    </svg>
+  );
+}
+
+function SaveIcon({ kind }: { kind: 'leaf' | 'box' }) {
+  return (
+    <svg viewBox="0 0 32 32" className="h-9 w-9 shrink-0" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="#f6efe3" />
+      <g fill="none" stroke="#1f2430" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {kind === 'leaf' ? (
+          <>
+            <path d="M9 22c0-8 6-13 14-13 0 8-5 14-13 14" />
+            <path d="M9 23l7-7" />
+          </>
+        ) : (
+          <>
+            <path d="M8 12l8-4 8 4v9l-8 4-8-4z" />
+            <path d="M8 12l8 4 8-4M16 16v9" />
+          </>
+        )}
+      </g>
+    </svg>
   );
 }
